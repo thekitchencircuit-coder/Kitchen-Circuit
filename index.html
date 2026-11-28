@@ -325,6 +325,7 @@ html.tvmode .bsvg.bk-md .bsn{fill:#93C5FD}html.tvmode .bsvg.bk-wd .bsn{fill:#FCA
 .cstb tr.cs-md td.csn{border-left:6pt solid #2563EB;color:#1E40AF}.cstb tr.cs-wd td.csn{border-left:6pt solid #DC2626;color:#991B1B}
 @media print{.cstb tr td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px}.hdr h1{margin-right:auto}.thm{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap}html.tvmode .hdr .thm{display:none}
+.dm .wu{display:block;font-size:.75rem;color:var(--muted)}
 .skl{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}.skl a{color:var(--accent);cursor:pointer;text-decoration:underline}.skl form{display:grid;gap:8px;max-width:320px;margin-top:8px}.skl input{padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.skl button{padding:9px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600}
 </style>
 </head>
@@ -342,7 +343,7 @@ html.tvmode .bsvg.bk-md .bsn{fill:#93C5FD}html.tvmode .bsvg.bk-wd .bsn{fill:#FCA
 /* ===== Event format: everything below is generated from CFG, which the scorekeeper can edit ===== */
 var DEFCFG={
   start:960,courts:[1,3,4,5,6,7,9,10,12,13],close:1200,ovc:[3,4],ovclose:1260,erc:[],erclose:1080,
-  rrSlot:20,poSlot:25,goldSlot:20,
+  rrSlot:20,poSlot:25,goldSlot:20,warm:0,
   divs:[{name:"MD Open",pools:2,size:5,adv:3},{name:"MD DUPR 9",pools:2,size:5,adv:3},{name:"WD DUPR 9",pools:2,size:5,adv:3}],
   bronze:true,goldBo:3,
   rules:{rr:"1 game to 11, win by 2, cap 13",qf:"1 game to 15, win by 2, cap 17",sf:"1 game to 15, win by 2, cap 17",br:"1 game to 15, win by 2, cap 17",gold:"Best of 3, games to 11, win by 2, cap 15",
@@ -392,7 +393,7 @@ function build(){
   });
   /* lay the games out on courts, slot by slot */
   var len={rr:CFG.rrSlot,qf:CFG.poSlot,sf:CFG.poSlot,br:CFG.poSlot,gold:CFG.goldSlot};
-  var todo=games.concat(PO),placed={},t=CFG.start,s=0,guard=0,lastEnd=t,rrEnd=t;T=[];
+  var todo=games.concat(PO),placed={},t=CFG.start,s=0,guard=0,lastEnd=t,rrEnd=t,seen={},WU=Math.max(0,+CFG.warm||0);T=[];
   while(todo.length&&guard++<400){
     var rrLeft={};todo.forEach(function(g){if(g.kind==="rr")rrLeft[g.di]=(rrLeft[g.di]||0)+1;});
     var free=COURTS.slice().sort(function(x,y){return CEND[x]-CEND[y]||x-y;}),used={},picks=[],NP=Object.keys(POOLS).length||1;
@@ -409,7 +410,7 @@ function build(){
         if(rrLeft[g.di])return;
         if(g.deps.some(function(dp){return !(dp in placed);}))return;
       }
-      var L2=len[g.kind],ci=-1;
+      var L2=len[g.kind]+(g.kind==="rr"&&WU&&(!seen[g.a]||!seen[g.b])?WU:0),ci=-1;g.wu=L2>len[g.kind];
       if(g.kind==="gold"&&g.g>1){var pv=PO.filter(function(x){return x.id==="P"+g.di+"g"+(g.g-1);})[0];if(pv){var pi2=free.indexOf(pv.court);if(pi2>=0&&CEND[pv.court]-t>=L2)ci=pi2;}}
       if(ci<0)for(var i=0;i<free.length;i++){if(CEND[free[i]]-t>=L2){ci=i;break;}}
       if(ci<0)return;
@@ -417,7 +418,7 @@ function build(){
       if(g.kind==="rr"){used[g.a]=used[g.b]=1;}
     });
     if(!picks.length){if(COURTS.every(function(c){return CEND[c]-t<CFG.rrSlot;}))break;t+=5;continue;}
-    var sl=0;picks.forEach(function(g){placed[g.id]=s;sl=Math.max(sl,len[g.kind]);todo.splice(todo.indexOf(g),1);if(g.kind==="rr")M.push(g);});
+    var sl=0;picks.forEach(function(g){placed[g.id]=s;sl=Math.max(sl,len[g.kind]+(g.wu?WU:0));if(g.kind==="rr"){seen[g.a]=seen[g.b]=1;}todo.splice(todo.indexOf(g),1);if(g.kind==="rr")M.push(g);});
     T.push(hhmm(t));lastEnd=t+sl;if(picks.some(function(g){return g.kind==="rr";}))rrEnd=t+sl;
     t+=sl;s++;
   }
@@ -428,6 +429,7 @@ function build(){
 function dk(di){var n=String((CFG.divs[di]||{}).name||DIVN[di]||"").toUpperCase();return /(^|\W)MD(\W|$)|MEN'?S/.test(n)?"md":/(^|\W)WD(\W|$)|WOMEN'?S/.test(n)?"wd":"";}
 function dkn(name){var i=DIVN.indexOf(name);return i>=0?dk(i):"";}
 function dtag(di){var k=dk(di);return k?'<span class="dtag dt-'+k+'">'+k.toUpperCase()+'</span>':'';}
+function isWU(id){if(!(+CFG.warm))return false;for(var i=0;i<M.length;i++)if(M[i].id===id)return !!M[i].wu;return false;}
 function CLS(di){var k=dk(di);return k?"dv-"+k:["o","d","w","x"][di%4];}
 
 
@@ -831,6 +833,7 @@ function fmtBox(full){
   var mp=Math.max.apply(null,CFG.divs.map(function(d){return d.pools;}));h+='<li><b>Ties in a pool:</b> if teams have the same number of wins, head-to-head decides (the team that won the game between them ranks higher). If that doesn\'t settle it, point differential, then points scored.</li>';
   h+='<li>Playoff seeds are ranked by wins, then point differential, then points scored'+(mp>2?', across all pools':mp===2?', across both pools':'')+'.</li>';
   if(CFG.bronze)h+='<li>The two semifinal losers play for bronze.</li>';
+  if(+CFG.warm)h+='<li><b>Warm-up:</b> every team gets a '+(+CFG.warm)+'-minute warm-up on court before their first match.</li>';
   h+='</ul><table class="fmtt"><tr><th class="l">Round</th><th class="l">Scoring</th></tr><tr><td class="l">Round robin</td><td class="l">'+esc(R.rr)+'</td></tr>';
   if(CFG.divs.some(function(d){return d.n>=6;}))h+='<tr><td class="l">Quarterfinals</td><td class="l">'+esc(R.qf)+'</td></tr>';
   if(CFG.divs.some(function(d){return d.n>=4;}))h+='<tr><td class="l">Semifinals</td><td class="l">'+esc(R.sf)+'</td></tr>';
@@ -924,7 +927,8 @@ function vFormat(){
   h+='<label>Overflow courts close at<input type="time" data-cf="ovclose" value="'+m2t(D.ovclose)+'"'+dis+'></label>';
   h+='<label>Round robin slot (min)<input type="number" min="10" max="60" data-cf="rrSlot" value="'+D.rrSlot+'"'+dis+'></label>';
   h+='<label>QF / SF / bronze slot (min)<input type="number" min="10" max="60" data-cf="poSlot" value="'+D.poSlot+'"'+dis+'></label>';
-  h+='<label>Gold game slot (min)<input type="number" min="10" max="60" data-cf="goldSlot" value="'+D.goldSlot+'"'+dis+'></label></div>';
+  h+='<label>Gold game slot (min)<input type="number" min="10" max="60" data-cf="goldSlot" value="'+D.goldSlot+'"'+dis+'></label>';
+  h+='<label>Warm-up before each team\'s first match (min)<input type="number" min="0" max="15" data-cf="warm" value="'+(+D.warm||0)+'"'+dis+'></label></div>';
   h+='<h3>Divisions</h3><table class="dvt"><tr><th class="l">Name</th><th>Pools</th><th>Teams /pool</th><th>Advance /pool</th><th></th></tr>';
   D.divs.forEach(function(d,i){
     h+='<tr><td class="l"><input type="text" data-dv="'+i+'" data-k="name" value="'+esc(d.name)+'"'+dis+'></td>'+
@@ -1462,7 +1466,7 @@ function dayList(me){
     else if(started(g.id)){var L=refLive(g.id),s=L?L.st:null;st='Live'+(s?' '+(g.a===me?s.o.a+'&ndash;'+s.o.b:s.o.b+'&ndash;'+s.o.a):'');cls='lv';}
     else if(g.id===nextId){st='Next';cls='nx';}
     else{st='Later';cls='';}
-    h+='<div class="dr '+cls+'"><span class="dt">'+(g.po?esc(phLabel(g)):'Ct '+g.court)+'<small>'+(g.po?'Ct '+g.court:T[g.slot].replace(" PM",""))+'</small></span><span class="dm">vs '+esc(nm(opp))+'</span><span class="ds">'+st+'</span></div>';
+    h+='<div class="dr '+cls+'"><span class="dt">'+(g.po?esc(phLabel(g)):'Ct '+g.court)+'<small>'+(g.po?'Ct '+g.court:T[g.slot].replace(" PM",""))+'</small></span><span class="dm">vs '+esc(nm(opp))+(isWU(g.id)&&!x?'<small class="wu">Starts with a '+CFG.warm+'-min warm-up</small>':'')+'</span><span class="ds">'+st+'</span></div>';
   });
   var di=PDIV[pool];
   if(!mine.some(function(g){return g.po;}))h+='<div class="dr"><span class="dt">Playoffs</span><span class="dm">'+(poOn(di)&&seeds(di).indexOf(me)<0?'Not this time':'If you advance, your games appear here')+'</span><span class="ds"></span></div>';
@@ -1640,7 +1644,7 @@ var CSROWS=7;
 function csRow(g,i){
   var ph=["",""];if(g&&g.po){var R=resolve(g.di).R[g.id]||{};ph=[R.pa||"",R.pb||""];}
   function team(t,p){return t?'<b>'+esc(nm(t))+'</b>'+(tnm(t)&&plnames(t)?'<small>'+esc(plnames(t))+'</small>':''):(p?'<em>'+esc(p)+'</em>':'<span class="csline"></span>');}
-  var info=g?(g.po?esc(g.lab.replace(DIVN[g.di]+" ","")):(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return 'Pool '+(m?m[1]+' &middot; Rd '+(+m[2]+1):'');})()):'';
+  var info=g?(g.po?esc(g.lab.replace(DIVN[g.di]+" ","")):(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return 'Pool '+(m?m[1]+' &middot; Rd '+(+m[2]+1):'');})())+(isWU(g.id)?'<br><b>+ '+CFG.warm+'-min warm-up</b>':''):'';
   return '<tr'+(g&&dk(g.di)?' class="cs-'+dk(g.di)+'"':'')+'><td class="csn">'+(i+1)+'</td><td class="cst">'+(g?'<b>'+T[g.slot].replace(" PM","")+'</b><small>'+(g?esc(DIVN[g.di]):'')+'<br>'+info+'</small>':'<span class="csline s"></span>')+'</td>'+
     '<td class="csa">'+team(g&&g.a,ph[0])+'</td><td class="csbx"></td><td class="csv">vs</td><td class="csbx"></td><td class="csb">'+team(g&&g.b,ph[1])+'</td><td class="csin"></td></tr>';
 }
