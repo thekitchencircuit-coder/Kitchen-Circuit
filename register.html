@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var kt=localStorage.getItem("kc_theme");if(kt==="light"||kt==="dark")document.documentElement.setAttribute("data-theme",kt);}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Kitchen Circuit · Register</title>
+<style>
+:root{--bg:#f5f8f4;--card:#ffffff;--ink:#14211b;--muted:#586a60;--line:#cdd8d0;--accent:#1f6b45;--accent-ink:#ffffff;--ok:#1f6b45;--warn:#9a6700;--bad:#b42318;--okbg:#e3f1e8;--warnbg:#fff4d6;--badbg:#fde8e6;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--card:#16221b;--ink:#e5eee8;--muted:#9bb0a4;--line:#2b3b32;--accent:#58c28a;--accent-ink:#06150d;--ok:#58c28a;--warn:#e0b44a;--bad:#ff8a80;--okbg:#173524;--warnbg:#3a2f10;--badbg:#3d1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1612;--card:#16221b;--ink:#e5eee8;--muted:#9bb0a4;--line:#2b3b32;--accent:#58c28a;--accent-ink:#06150d;--ok:#58c28a;--warn:#e0b44a;--bad:#ff8a80;--okbg:#173524;--warnbg:#3a2f10;--badbg:#3d1a17;color-scheme:dark}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font-size:1.3rem;margin:0;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 8px}
+h3{font-size:.95rem;margin:14px 0 6px}
+a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
+.who{font-size:.8rem;color:var(--muted);text-align:right}
+.who button{margin-top:2px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.sm{padding:5px 10px;font-size:.8rem}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.55;cursor:default}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-size:1rem}
+.gbtn svg{width:20px;height:20px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.divs{list-style:none;margin:8px 0 0;padding:0}
+.divs li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.9rem}
+.divs li:first-child{border-top:0}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.team{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.team:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.team b{font-size:1rem}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:.9rem}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad)}
+.pay{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;font-size:.88rem;margin-top:8px}
+.info{white-space:pre-wrap;font-size:.9rem}
+.hint{font-size:.78rem;color:var(--muted);margin-top:4px}
+.foot{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Kitchen Circuit · Register</h1><div class="who" id="who"></div></header>
+  <div id="app"><p class="sub">Loading…</p></div>
+  <p class="foot"><a href="./">Live scores</a></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var URL="https://yhtlwmkktayzttwrcaqv.supabase.co",KEY="sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ";
+/* a separate sign-in slot from the scorekeeper sign-in on the scoreboard, so the two never replace each other */
+var sb=window.KC_REG_SB||window.supabase.createClient(URL,KEY,{auth:{storageKey:"kc-player",flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
+var R={user:null,me:null,events:[],counts:{},regs:[],msg:null,busy:false,editProfile:false,form:{},confirm:null,chg:null,loaded:false};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmtDate(d){if(!d)return "";var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]);return dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
+function ev(id){return R.events.filter(function(e){return e.id===id;})[0];}
+function dv(e,k){return ((e&&e.divisions)||[]).filter(function(d){return d.key===k;})[0];}
+function errText(e){var m=(e&&(e.message||e.error_description))||String(e||"Something went wrong.");return m.replace(/^.*?ERROR:\s*/,"");}
+function profileDone(){return R.me&&R.me.name&&R.me.dupr_id;}
+function say(t,ok){R.msg={t:t,ok:!!ok};}
+
+function load(){
+  return sb.auth.getSession().then(function(r){
+    var s=r.data&&r.data.session;R.user=s?s.user:null;
+    var jobs=[sb.from("events").select("*").neq("status","draft").order("date",{ascending:true})];
+    if(R.user){jobs.push(sb.from("players").select("*").eq("id",R.user.id).maybeSingle());jobs.push(sb.rpc("my_regs"));}
+    return Promise.all(jobs);
+  }).then(function(res){
+    R.events=(res[0].data||[]);
+    if(R.user){
+      R.me=res[1].data||null;R.regs=(res[2]&&res[2].data)||[];
+      if(!R.me){var md=R.user.user_metadata||{};R.me={id:R.user.id,email:R.user.email,name:md.full_name||md.name||"",phone:"",dupr_id:"",dupr_rating:null,_new:true};}
+    }else{R.me=null;R.regs=[];}
+    return Promise.all(R.events.map(function(e){return sb.rpc("reg_counts",{p_event:e.id}).then(function(c){var m={};(c.data||[]).forEach(function(x){m[x.division]=x;});R.counts[e.id]=m;});}));
+  }).then(function(){R.loaded=true;render();}).catch(function(e){R.loaded=true;say("Could not load: "+errText(e));render();});
+}
+
+function spots(e,d){var c=(R.counts[e.id]||{})[d.key]||{teams:0,waitlist:0},cap=+d.cap||0;
+  if(!cap)return {txt:c.teams+" teams",cls:"ok",full:false};
+  var left=cap-c.teams;return left>0?{txt:left+" of "+cap+" spots left",cls:left<=2?"warn":"ok",full:false}:{txt:"Full · waitlist"+(c.waitlist?" ("+c.waitlist+")":""),cls:"bad",full:true};}
+
+var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+function vEvent(e,withForm){
+  var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
+  if(e.info)h+='<div class="info">'+esc(e.info)+'</div>';
+  h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+(+d.max?' <span class="sub">· team DUPR up to '+esc(d.max)+'</span>':'')+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
+  if(withForm&&e.status==="open")h+=vForm(e);
+  return h+'</div>';
+}
+function vForm(e){
+  var mine=R.regs.filter(function(r){return r.event_id===e.id&&r.role!=="invite";}).map(function(r){return r.division;});
+  var opts=(e.divisions||[]).filter(function(d){return mine.indexOf(d.key)<0;});
+  if(!opts.length)return '<p class="sub" style="margin-top:12px">You\'re registered in every division of this event.</p>';
+  var f=R.form[e.id]||{};var sel=f.div||"";
+  var h='<h3>Register a team</h3><label>Division</label><select data-f="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+opts.map(function(d){var s=spots(e,d);return '<option value="'+esc(d.key)+'"'+(sel===d.key?' selected':'')+'>'+esc(d.name)+' ('+esc(s.txt)+')</option>';}).join('')+'</select>';
+  var d=dv(e,sel);if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
+  h+='<div class="row2"><div><label>Partner\'s name</label><input data-f="pname" data-ev="'+esc(e.id)+'" value="'+esc(f.pname||"")+'" autocomplete="off"></div><div><label>Partner\'s email</label><input type="email" data-f="pemail" data-ev="'+esc(e.id)+'" value="'+esc(f.pemail||"")+'" autocomplete="off"></div></div>';
+  h+='<p class="hint">Use the email your partner signs in to Google with. They\'ll accept the invite on this page.</p>';
+  h+='<label>Team name (optional)</label><input data-f="tname" data-ev="'+esc(e.id)+'" value="'+esc(f.tname||"")+'" maxlength="40" autocomplete="off">';
+  return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';
+}
+function vProfile(){
+  var m=R.me,first=!profileDone();
+  var h='<div class="card"><h2>'+(first?'Set up your player profile':'Your profile')+'</h2>';
+  if(first)h+='<p class="sub">You only do this once. It\'s used for every Kitchen Circuit event.</p>';
+  h+='<label>Full name</label><input data-p="name" value="'+esc(m.name)+'" autocomplete="name">';
+  h+='<div class="row2"><div><label>DUPR ID</label><input data-p="dupr_id" value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off"></div><div><label>DUPR doubles rating</label><input data-p="dupr_rating" inputmode="decimal" value="'+esc(m.dupr_rating==null?"":m.dupr_rating)+'" placeholder="e.g. 4.25" autocomplete="off"></div></div>';
+  h+='<p class="hint">Find both in the DUPR app on your profile. Your DUPR ID is the short code under your name.</p>';
+  h+='<label>Mobile (for event-day texts)</label><input type="tel" data-p="phone" value="'+esc(m.phone)+'" autocomplete="tel">';
+  h+='<p class="hint">Signed in as '+esc(R.user.email)+'.</p>';
+  return h+'<div class="acts"><button class="pri" data-act="saveprof"'+(R.busy?' disabled':'')+'>Save profile</button>'+(first?'':'<button data-act="cancelprof">Cancel</button>')+'</div></div>';
+}
+function statusTag(r){
+  if(r.status==="waitlist")return '<span class="tag warn">Waitlist</span>';
+  if(r.status==="confirmed")return '<span class="tag ok">Confirmed</span>';
+  if(!r.accepted)return '<span class="tag warn">Waiting for partner</span>';
+  return r.paid?'<span class="tag ok">Paid · confirming</span>':'<span class="tag warn">Payment due</span>';
+}
+function vRegs(){
+  var inv=R.regs.filter(function(r){return r.role==="invite";}),mine=R.regs.filter(function(r){return r.role!=="invite";});
+  var h='';
+  if(inv.length){h+='<div class="card"><h2>Team invites</h2>'+inv.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
+    return '<div class="team"><b>'+esc(r.partner_name)+'</b> invited you to play <b>'+esc(d.name)+'</b> at '+esc(e.name)+(r.team_name?' as "'+esc(r.team_name)+'"':'')+'.'+(r.status==="waitlist"?' <span class="tag warn">Waitlist</span>':'')+'<div class="acts"><button class="pri sm" data-act="accept" data-id="'+r.id+'"'+(profileDone()?'':' disabled')+'>Accept</button><button class="sm" data-act="decline" data-id="'+r.id+'">Decline</button></div>'+(profileDone()?'':'<p class="hint">Save your profile first, then accept.</p>')+'</div>';}).join('')+'</div>';}
+  if(mine.length){h+='<div class="card"><h2>My teams</h2>'+mine.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
+    var t='<div class="team"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><b>'+esc(d.name)+'</b><div class="sub" style="margin:0">'+esc(e.name)+' · '+esc(fmtDate(e.date))+'</div></div>'+statusTag(r)+'</div>';
+    t+='<p style="margin:8px 0 0">'+(r.team_name?'<b>'+esc(r.team_name)+'</b> · ':'')+'Partner: '+esc(r.partner_name||r.partner_email||"none yet")+(r.role==="captain"&&!r.accepted&&r.partner_email?' <span class="sub">('+esc(r.partner_email)+' hasn\'t accepted yet)</span>':'')+'</p>';
+    if(r.role==="captain"&&!r.partner_email)t+='<p class="hint" style="color:var(--bad)">Your partner declined. Invite someone else.</p>';
+    if(r.status==="waitlist")t+='<p class="hint">The division is full. You\'ll move up automatically if a team withdraws, and we\'ll be in touch.</p>';
+    else if(r.status==="pending"&&!r.paid&&e.pay)t+='<div class="pay">'+esc(e.pay)+'</div>';
+    if(R.chg===r.id)t+='<div class="row2"><div><label>Partner\'s name</label><input data-c="name" value=""></div><div><label>Partner\'s email</label><input type="email" data-c="email" value=""></div></div><div class="acts"><button class="pri sm" data-act="chgsave" data-id="'+r.id+'">Send invite</button><button class="sm" data-act="chgcancel">Cancel</button></div>';
+    t+='<div class="acts">'+(r.role==="captain"&&!r.accepted&&R.chg!==r.id?'<button class="sm" data-act="chg" data-id="'+r.id+'">Change partner</button>':'')+(e.status!=="closed"||r.status!=="confirmed"?'<button class="sm danger" data-act="wd" data-id="'+r.id+'">'+(R.confirm===r.id?'Tap again to withdraw':'Withdraw')+'</button>':'')+'</div>';
+    return t+'</div>';}).join('')+'</div>';}
+  return h;
+}
+function render(){
+  var who=document.getElementById("who");
+  who.innerHTML=R.user?esc(R.user.email)+'<br><button class="sm" data-act="out">Sign out</button>':'';
+  var h='';if(R.msg)h+='<div class="msg '+(R.msg.ok?'ok':'bad')+'">'+esc(R.msg.t)+'</div>';
+  if(!R.loaded){document.getElementById("app").innerHTML='<p class="sub">Loading…</p>';return;}
+  if(!R.user){
+    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button></div>';
+    h+=R.events.length?R.events.map(function(e){return vEvent(e,false);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
+  }else{
+    if(!profileDone()||R.editProfile)h+=vProfile();
+    h+=vRegs();
+    if(profileDone()){
+      if(!R.editProfile)h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>'+esc(R.me.name)+'</b><div class="sub" style="margin:0">DUPR '+esc(R.me.dupr_id)+(R.me.dupr_rating!=null?' · '+esc(R.me.dupr_rating):'')+'</div></div><button class="sm" data-act="editprof">Edit profile</button></div>';
+      h+=R.events.length?R.events.map(function(e){return vEvent(e,true);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
+    }
+  }
+  var a=document.activeElement,key=a&&a.dataset?(a.dataset.p?'[data-p="'+a.dataset.p+'"]':a.dataset.f?'[data-f="'+a.dataset.f+'"][data-ev="'+a.dataset.ev+'"]':a.dataset.c?'[data-c="'+a.dataset.c+'"]':null):null;
+  document.getElementById("app").innerHTML=h;
+  if(key){var n=document.querySelector(key);if(n)n.focus();}
+}
+function rpc(name,args,okMsg){
+  R.busy=true;R.msg=null;render();
+  return sb.rpc(name,args).then(function(r){R.busy=false;if(r.error){say(errText(r.error));render();return false;}if(okMsg)say(okMsg,true);return load().then(function(){return true;});});
+}
+document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
+  if(d.f&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev][d.f]=t.value;if(d.f==="div")render();}
+  else if(d.p&&R.me){R.me[d.p]=t.value;}
+});
+document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b||b.disabled)return;var a=b.dataset.act,id=b.dataset.id;
+  if(a!=="wd")R.confirm=null;
+  if(a==="google"){var back=location.origin+location.pathname;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back,queryParams:{prompt:"select_account"}}}).then(function(r){if(r.error){say(errText(r.error));render();}});}
+  else if(a==="out"){sb.auth.signOut().then(function(){R.msg=null;R.form={};load();});}
+  else if(a==="editprof"){R.editProfile=true;render();}
+  else if(a==="cancelprof"){R.editProfile=false;load();}
+  else if(a==="saveprof"){
+    var m=R.me,rt=String(m.dupr_rating==null?"":m.dupr_rating).trim(),rv=rt===""?null:+rt;
+    if(!String(m.name||"").trim()){say("Enter your full name.");render();return;}
+    if(!String(m.dupr_id||"").trim()){say("Enter your DUPR ID. You need one to play in DUPR events.");render();return;}
+    if(rt!==""&&(isNaN(rv)||rv<1||rv>8)){say("DUPR rating should be a number like 3.75.");render();return;}
+    R.busy=true;render();
+    sb.from("players").upsert({id:R.user.id,email:R.user.email,name:String(m.name).trim().slice(0,60),phone:String(m.phone||"").trim().slice(0,30),dupr_id:String(m.dupr_id).trim().toUpperCase().slice(0,20),dupr_rating:rv,updated_at:new Date().toISOString()}).then(function(r){
+      R.busy=false;if(r.error){say(errText(r.error));render();return;}R.editProfile=false;say("Profile saved.",true);load();});
+  }
+  else if(a==="reg"){var evid=b.dataset.ev,f=R.form[evid]||{};
+    if(!f.div){say("Choose a division.");render();return;}
+    rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},"You're registered! We've invited your partner. They just sign in here with that email and tap Accept.").then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
+  else if(a==="accept")rpc("accept_invite",{p_id:id},"You're on the team!");
+  else if(a==="decline")rpc("decline_invite",{p_id:id},"Invite declined.");
+  else if(a==="wd"){if(R.confirm!==id){R.confirm=id;render();return;}R.confirm=null;rpc("withdraw_team",{p_id:id},"Your team has been withdrawn.");}
+  else if(a==="chg"){R.chg=id;render();}
+  else if(a==="chgcancel"){R.chg=null;render();}
+  else if(a==="chgsave"){var nm=document.querySelector('[data-c="name"]'),em=document.querySelector('[data-c="email"]');rpc("change_partner",{p_id:id,p_email:em?em.value:"",p_name:nm?nm.value:""},"New invite sent to your partner.").then(function(ok){if(ok){R.chg=null;render();}});}
+});
+sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){if(/[?&]code=/.test(location.search))history.replaceState(null,"",location.pathname);load();}});
+load();
+})();
+</script>
+</body>
+</html>
