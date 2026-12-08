@@ -71,6 +71,8 @@ a.tx,button.cp{display:inline-block;padding:8px 12px;border-radius:8px;font:inhe
 a.tx{background:var(--accent);color:var(--accent-ink)}
 button.cp{background:var(--card);color:var(--accent)}
 textarea.gm{width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:6px}
+.mvsel{width:100%;box-sizing:border-box;font:inherit;font-size:.8rem;padding:6px;margin-top:2px;border:1px dashed var(--line);border-radius:8px;background:var(--bg);color:var(--muted)}
+.mvmsg{padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--adv);font-size:.85rem}
 .tc input[type=tel]{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .seg{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--accent);border-radius:8px;overflow:hidden}
 .seg button{flex:1;padding:8px;border:0;background:var(--card);color:var(--accent);font:inherit;font-weight:600;font-size:.82rem}
@@ -1081,6 +1083,7 @@ function vTeams(){
   var h='<div class="cki'+(nin===all.length?' done':'')+'">Check-in: <b>'+nin+' of '+all.length+'</b> teams &middot; <b>'+pin2+' of '+(all.length*2)+'</b> players</div>';
   h+='<input type="search" class="srch" data-srch="1" value="'+esc(SEARCH)+'" placeholder="Search by player, team or code (e.g. A3)" aria-label="Search teams">';
   h+='<div class="txb" style="margin:6px 0 8px"><button class="cp" data-ckall="1">Check in all</button><button class="cp" data-ckall="0">Uncheck all</button></div>';
+  if(MVMSG)h+='<div class="mvmsg">'+MVMSG.t+(MVMSG.u?' <button class="cp" data-mvundo="'+MVMSG.u+'">Undo</button>':'')+'</div>';
   h+='<p class="sub">Tick each player as they arrive. A team is checked in when both players are. Type player names in the boxes; they show everywhere. Phone numbers are for texts and only you can see them.</p><p class="sub" id="nores" style="display:none">No team matches that search.</p>';
   Object.keys(POOLS).forEach(function(p){
     var pc=POOLS[p].filter(function(t){return S.c[t];}).length;
@@ -1090,13 +1093,42 @@ function vTeams(){
       h+='<div class="tc'+(both?' in':one?' half':'')+'" data-s="'+t+'"><div class="tch"><b>'+t+'</b><em>'+(both?'Checked in':one?'1 of 2 here':'Not checked in')+'</em></div>';
       h+='<input type="text" class="tnin" data-tn="'+t+'" value="'+esc(tnm(t))+'" placeholder="Team name (optional)" aria-label="Team name for '+t+'">';
       [0,1].forEach(function(i){h+='<label class="prw"><input type="checkbox" data-pck="'+t+'|'+i+'"'+(c[i]?' checked':'')+' aria-label="Player '+(i+1)+' of '+t+' checked in"><input type="text" data-pn="'+t+'|'+i+'" value="'+esc(pl[i])+'" placeholder="Player '+(i+1)+'"></label>';});
-      h+='<input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone numbers, comma between" aria-label="Phone numbers for '+t+'"></div>';
+      h+='<input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone numbers, comma between" aria-label="Phone numbers for '+t+'">';
+      h+=mvSelect(t)+'</div>';
     });
     h+='</div></div>';
   });
   h+=vWait()+vPrint()+vPlayerView()+vStats()+vFormat()+vInfo();
   return h;
 }
+/* ---- move or swap a team to any spot, in any division ---- */
+var MVMSG=null;
+function hasTeam(t){return players(t).some(Boolean)||!!(S.n[t])||!!(S.tn&&S.tn[t]);}
+function teamScored(t){return M.some(function(m){return (m.a===t||m.b===t)&&S.s[m.id]&&((S.s[m.id][0]!==""&&S.s[m.id][0]!=null)||(S.s[m.id][1]!==""&&S.s[m.id][1]!=null));});}
+function mvLabel(t){return t+' · '+(hasTeam(t)?(plnames(t)||nm(t))+' (swap)':'open spot');}
+function mvSelect(t){
+  if(!hasTeam(t))return '';
+  var h='<select class="mvsel" data-mvt="'+t+'" aria-label="Move '+t+' to another spot"><option value="">Move or swap…</option>';
+  CFG.divs.forEach(function(d,di){var cs=divCodes(di).filter(function(c){return c!==t;});if(!cs.length)return;
+    h+='<optgroup label="'+esc(d.name)+'">'+cs.map(function(c){return '<option value="'+c+'">'+esc(mvLabel(c))+'</option>';}).join('')+'</optgroup>';});
+  return h+'</select>';
+}
+function swapTeams(a,b){
+  ["n","pl","tn","p","c","cp"].forEach(function(k){var o=Object.assign({},S[k]||{}),va=o[a],vb=o[b];delete o[a];delete o[b];if(vb!==undefined)o[a]=vb;if(va!==undefined)o[b]=va;S[k]=o;});
+  dn=1;dc=1;wn();wc();wp();
+}
+function moveTeam(a,b){
+  if(!a||!b||a===b)return;
+  var bad=[a,b].filter(teamScored);
+  if(bad.length){MVMSG={t:'Can\'t move: '+bad.join(' and ')+(bad.length>1?' already have':' already has')+' scores entered. Clear those scores first, or the results would follow the wrong team.'};render();mvShow();return;}
+  var wasB=hasTeam(b),na=plnames(a)||nm(a),nb=wasB?(plnames(b)||nm(b)):'';
+  swapTeams(a,b);
+  MVMSG={t:esc(na)+' moved to <b>'+b+'</b> ('+esc(DIVN[PDIV[b.charAt(0)]])+')'+(wasB?', and '+esc(nb)+' moved to <b>'+a+'</b>':'')+'. Players who picked their team on My team should pick it again.',u:a+'|'+b};
+  render();mvShow();
+}
+function mvShow(){setTimeout(function(){var m=document.querySelector('.mvmsg');if(m&&m.scrollIntoView)m.scrollIntoView({block:"center",behavior:"smooth"});},30);}
+document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d&&d.mvt&&canEdit&&t.value){moveTeam(d.mvt,t.value);}});
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mvundo]"):null;if(!b||!canEdit)return;var p=b.dataset.mvundo.split("|");if([p[0],p[1]].some(teamScored)){MVMSG={t:'Can\'t undo now: scores have been entered.'};render();return;}swapTeams(p[0],p[1]);MVMSG={t:'Move undone.'};render();mvShow();});
 /* ---- waitlists, one per division ---- */
 function WL(di){var w=S.wl||{};return (w[di]||[]).slice();}
 function divCodes(di){var d=CFG.divs[di],c=[];if(!d)return c;for(var k=1;k<=d.size;k++)d.pl.forEach(function(p){if(k<=POOLS[p].length)c.push(p+k);});return c;}
