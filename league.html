@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var kt=localStorage.getItem("kc_theme");if(kt==="light"||kt==="dark")document.documentElement.setAttribute("data-theme",kt);}catch(e){}</script>
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Kitchen Circuit League</title>
+<style>
+:root{--bg:#f5f8f4;--card:#ffffff;--ink:#14211b;--muted:#586a60;--line:#cdd8d0;--accent:#1f6b45;--accent-ink:#ffffff;--hi:#fff3b8;--win:#ddefd0;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--card:#16221b;--ink:#e5eee8;--muted:#9bb0a4;--line:#2b3b32;--accent:#58c28a;--accent-ink:#06150d;--hi:#4a4310;--win:#1b3913;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1612;--card:#16221b;--ink:#e5eee8;--muted:#9bb0a4;--line:#2b3b32;--accent:#58c28a;--accent-ink:#06150d;--hi:#4a4310;--win:#1b3913;color-scheme:dark}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:1.35rem;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+nav button{flex:1;min-width:80px;padding:9px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chips button{flex:0 0 auto;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer;text-align:center;line-height:1.2}
+.chips button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.chips button small{display:block;color:var(--muted);font-size:.7rem}
+.chips button.done small{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.rh{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px}
+.gm{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
+.gm.mine{background:var(--hi)}
+.ct{font-size:.72rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.1}
+.ct b{display:block;font-size:1.05rem;color:var(--ink)}
+.sides{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sd{display:flex;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:6px}
+.sd.w{background:var(--win);font-weight:700}
+.sd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{display:flex;flex-direction:column;gap:4px}
+.sc input{width:52px;padding:6px 4px;text-align:center;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.sc .v{width:34px;text-align:center;font-weight:700;padding:4px 0}
+.sb{font-size:.72rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;font-size:.72rem;color:var(--muted);font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--hi)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--win)}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:8px 0 3px}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.msg{padding:8px 10px;border-radius:8px;background:var(--hi);font-size:.85rem;margin-bottom:10px}
+.me{display:flex;gap:8px;align-items:center;margin:0 0 6px}
+.me select{flex:1}
+.night{font-size:.9rem}
+.night li{margin:3px 0}
+.skl{text-align:center;font-size:.8rem;color:var(--muted);margin-top:26px}
+.skl a{color:var(--accent);cursor:pointer;text-decoration:underline}
+.skl form{display:flex;flex-direction:column;gap:6px;max-width:280px;margin:8px auto}
+.skl input{padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
+.skl button{padding:8px;border-radius:8px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ttl">Kitchen Circuit League</h1>
+  <p class="sub" id="when"></p>
+  <div class="me"><select id="mesel" aria-label="Show my matches"></select></div>
+  <nav id="nav"></nav>
+  <div id="app"><p class="sub">Loading…</p></div>
+  <div id="skl" class="skl"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sb.js"></script>
+<script>
+(function(){
+var WEEKS=7,NP=8;
+var DEF={name:"Kitchen Circuit League",players:["Player 1","Player 2","Player 3","Player 4","Player 5","Player 6","Player 7","Player 8"],start:"",time:"",place:"",courts:["1","2"],rules:"Games to 11, win by 2.\n2 league points for each doubles win, 1 for a singles win. Ties in points are broken by point differential.",dpts:2,spts:1};
+var L=JSON.parse(JSON.stringify(DEF)),W={},db=null,canEdit=false,TAB=ls("kl_tab")||"week",WK=null,ME=ls("kl_me"),MSG="",SDRAFT=null,armed=null;
+function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ---- the schedule: over 7 weeks everyone partners every other player once, and plays every other player once in singles ---- */
+function rounds(){var R=[];for(var r=0;r<7;r++){var p=[[7,r]];for(var k=1;k<=3;k++)p.push([(r+k)%7,(r-k+7)%7]);R.push(p);}return R;}
+var RR=rounds(),MATCHUPS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
+function week(w){
+  var SKIP=[2,1,0,1,2,0,0];/* which of the 3 possible matchups each week leaves out: chosen so opponents are spread as evenly as possible */
+  var teams=RR[w],use=MATCHUPS.filter(function(x,i){return i!==SKIP[w];}),g=[];
+  use.forEach(function(m,ri){m.forEach(function(pr,ci){g.push({id:"d"+ri+ci,kind:"d",round:ri,court:ci,a:teams[pr[0]],b:teams[pr[1]]});});});
+  RR[(w+3)%7].forEach(function(pr,i){g.push({id:"s"+i,kind:"s",round:2+(i>>1),court:i&1,a:[pr[0]],b:[pr[1]]});});
+  return {teams:teams,games:g};
+}
+function wd(w){return W[w]||{s:{},sub:{}};}
+function score(w,id){var v=(wd(w).s||{})[id];if(!v||v[0]===""||v[1]===""||v[0]==null||v[1]==null)return null;var a=+v[0],b=+v[1];if(isNaN(a)||isNaN(b)||a===b)return null;return [a,b];}
+function pname(i){return L.players[i]||("Player "+(i+1));}
+function who(w,i){var s=(wd(w).sub||{})[i];return s?esc(s)+' <span class="sb">(sub for '+esc(pname(i))+')</span>':esc(pname(i));}
+function dateOf(w){if(!L.start)return "";var p=L.start.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]+7*w);return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});}
+function weekDone(w){return week(w).games.every(function(g){return score(w,g.id);})&&!wd(w).off;}
+function weekStarted(w){return week(w).games.some(function(g){return score(w,g.id);});}
+function anyScores(){for(var w=0;w<WEEKS;w++)if(weekStarted(w))return true;return false;}
+function curWeek(){for(var w=0;w<WEEKS;w++)if(!weekDone(w)&&!wd(w).off)return w;return WEEKS-1;}
+
+/* ---- standings ---- */
+function table(){
+  var T=[];for(var i=0;i<NP;i++)T.push({i:i,pts:0,dw:0,dl:0,sw:0,sl:0,pf:0,pa:0,gp:0});
+  for(var w=0;w<WEEKS;w++){if(wd(w).off)continue;var sub=wd(w).sub||{};
+    week(w).games.forEach(function(g){var s=score(w,g.id);if(!s)return;
+      [[g.a,s[0],s[1]],[g.b,s[1],s[0]]].forEach(function(x){x[0].forEach(function(p){if(sub[p])return;var t=T[p],won=x[1]>x[2];t.gp++;t.pf+=x[1];t.pa+=x[2];
+        if(g.kind==="d"){if(won){t.dw++;t.pts+=+L.dpts||0;}else t.dl++;}else{if(won){t.sw++;t.pts+=+L.spts||0;}else t.sl++;}});});});}
+  return T.sort(function(a,b){return b.pts-a.pts||(b.pf-b.pa)-(a.pf-a.pa)||b.pf-a.pf||a.i-b.i;});
+}
+
+/* ---- views ---- */
+function vGame(w,g){
+  var s=score(w,g.id),raw=(wd(w).s||{})[g.id]||["",""],mine=ME!=null&&ME!==""&&g.a.concat(g.b).indexOf(+ME)>=0;
+  var side=function(arr,k){var won=s&&(k===0?s[0]>s[1]:s[1]>s[0]);return '<div class="sd'+(won?' w':'')+'"><span>'+arr.map(function(p){return who(w,p);}).join(' &amp; ')+'</span></div>';};
+  var h='<div class="gm'+(mine?' mine':'')+'"><div class="ct">Court<b>'+esc(L.courts[g.court]||g.court+1)+'</b>'+(g.kind==="s"?'Singles':'Doubles')+'</div><div class="sides">'+side(g.a,0)+side(g.b,1)+'</div><div class="sc">';
+  if(canEdit&&!wd(w).off)h+='<input inputmode="numeric" maxlength="2" data-s="'+w+'|'+g.id+'|0" value="'+esc(raw[0])+'" aria-label="Score"><input inputmode="numeric" maxlength="2" data-s="'+w+'|'+g.id+'|1" value="'+esc(raw[1])+'" aria-label="Score">';
+  else h+='<div class="v">'+(s?s[0]:'–')+'</div><div class="v">'+(s?s[1]:'–')+'</div>';
+  return h+'</div></div>';
+}
+function vChips(){var h='<div class="chips">';for(var w=0;w<WEEKS;w++){var off=wd(w).off;h+='<button data-wk="'+w+'" class="'+(w===WK?'on ':'')+(weekDone(w)?'done':'')+'">Week '+(w+1)+'<small>'+(off?'No play':weekDone(w)?'Final':(dateOf(w)||'&nbsp;'))+'</small></button>';}return h+'</div>';}
+function vWeek(){
+  var w=WK,wk=week(w),h=vChips();
+  h+='<div class="sub"><b>Week '+(w+1)+'</b>'+(dateOf(w)?' · '+dateOf(w):'')+(L.time?' · '+esc(L.time):'')+(L.place?' · '+esc(L.place):'')+'</div>';
+  if(wd(w).off)h+='<div class="msg">No play this week.</div>';
+  h+='<div class="rh">Partners tonight</div><div class="card night"><ul style="margin:0;padding-left:18px">'+wk.teams.map(function(t){return '<li>'+who(w,t[0])+' &amp; '+who(w,t[1])+'</li>';}).join('')+'</ul></div>';
+  var names=["Round 1 · Doubles","Round 2 · Doubles","Round 3 · Singles","Round 4 · Singles"];
+  for(var r=0;r<4;r++){h+='<div class="rh">'+names[r]+'</div>';wk.games.filter(function(g){return g.round===r;}).forEach(function(g){h+=vGame(w,g);});}
+  if(canEdit){
+    h+='<div class="rh">Subs and cancellations (scorekeepers only)</div><div class="card"><p class="sub" style="margin-top:0">If a player can\'t make it, type the sub\'s name next to them. The sub plays their games, the player gets no points that week, and their partner still earns points.</p>';
+    for(var i=0;i<NP;i++)h+='<label>'+esc(pname(i))+'<input type="text" data-sub="'+w+'|'+i+'" value="'+esc((wd(w).sub||{})[i]||"")+'" placeholder="Sub\'s name (leave blank if playing)"></label>';
+    h+='<div class="acts"><button class="btn" data-off="'+w+'">'+(wd(w).off?'Restore this week':'Mark week as no play')+'</button><button class="btn" data-clr="'+w+'">'+(armed==="clr"+w?'Tap again to clear':'Clear this week\'s scores')+'</button></div></div>';
+  }
+  return h;
+}
+function vSched(){
+  var h='<p class="sub">Everyone partners every other player once and plays every other player once in singles over the 7 weeks.</p>';
+  for(var w=0;w<WEEKS;w++){var wk=week(w),mine=ME!=null&&ME!=="";
+    h+='<div class="card"><b>Week '+(w+1)+'</b> <span class="sub">'+(dateOf(w)||'')+(wd(w).off?' · No play':weekDone(w)?' · <span class="pill">Final</span>':'')+'</span>';
+    if(mine){var p=+ME,t=wk.teams.filter(function(x){return x.indexOf(p)>=0;})[0],pt=t[0]===p?t[1]:t[0];
+      var opp=wk.games.filter(function(g){return g.kind==="d"&&(g.a.indexOf(p)>=0||g.b.indexOf(p)>=0);}).map(function(g){var o=g.a.indexOf(p)>=0?g.b:g.a;return o.map(pname).map(esc).join(' &amp; ');});
+      var sg=wk.games.filter(function(g){return g.kind==="s"&&(g.a[0]===p||g.b[0]===p);})[0],so=sg.a[0]===p?sg.b[0]:sg.a[0];
+      h+='<ul class="night" style="margin:6px 0 0;padding-left:18px"><li>Partner: <b>'+esc(pname(pt))+'</b></li><li>Doubles vs '+opp.join(', then ')+'</li><li>Singles vs <b>'+esc(pname(so))+'</b> (round '+(sg.round+1)+')</li></ul>';}
+    else h+='<div class="sub" style="margin:4px 0 0">Partners: '+wk.teams.map(function(t){return esc(pname(t[0]))+' &amp; '+esc(pname(t[1]));}).join(' · ')+'</div>';
+    h+='</div>';}
+  return h;
+}
+function vStand(){
+  var T=table(),h='<table><tr><th>#</th><th>Player</th><th class="n">Pts</th><th class="n">Dbl</th><th class="n">Sgl</th><th class="n">+/-</th></tr>';
+  T.forEach(function(t,k){var df=t.pf-t.pa;h+='<tr'+(ME!=null&&ME!==""&&+ME===t.i?' class="me"':'')+'><td>'+(k+1)+'</td><td>'+esc(pname(t.i))+'</td><td class="n"><b>'+t.pts+'</b></td><td class="n">'+t.dw+'–'+t.dl+'</td><td class="n">'+t.sw+'–'+t.sl+'</td><td class="n">'+(df>0?'+':'')+df+'</td></tr>';});
+  return h+'</table><p class="sub" style="margin-top:8px">'+(+L.dpts)+' points per doubles win, '+(+L.spts)+' per singles win. Ties are broken by point differential (+/-), then points scored. Games played as a sub don\'t count.</p>';
+}
+function vRules(){return '<div class="card" style="white-space:pre-wrap">'+esc(L.rules||"")+'</div>';}
+function vSetup(){
+  var d=SDRAFT||(SDRAFT=JSON.parse(JSON.stringify(L))),locked=anyScores();
+  var h='<div class="card"><label>League name<input type="text" data-l="name" value="'+esc(d.name)+'"></label>';
+  h+='<div class="g2"><label>Week 1 date<input type="date" data-l="start" value="'+esc(d.start)+'"></label><label>Start time<input type="text" data-l="time" value="'+esc(d.time)+'" placeholder="7:00 PM"></label></div>';
+  h+='<label>Location<input type="text" data-l="place" value="'+esc(d.place)+'"></label>';
+  h+='<div class="g2"><label>First court<input type="text" data-c="0" value="'+esc(d.courts[0])+'"></label><label>Second court<input type="text" data-c="1" value="'+esc(d.courts[1])+'"></label></div>';
+  h+='<div class="g2"><label>Points per doubles win<input type="text" inputmode="numeric" data-l="dpts" value="'+esc(d.dpts)+'"></label><label>Points per singles win<input type="text" inputmode="numeric" data-l="spts" value="'+esc(d.spts)+'"></label></div>';
+  h+='<label>Players (8)</label>';for(var i=0;i<NP;i++)h+='<input type="text" style="margin-bottom:6px" data-p="'+i+'" value="'+esc(d.players[i])+'" placeholder="Player '+(i+1)+'">';
+  h+='<p class="sub">Renaming a player keeps their results. '+(locked?'Scores are in, so the partner rotation is locked.':'<b>Shuffle</b> mixes up who partners whom each week.')+'</p>';
+  h+='<label>Rules shown to players<textarea data-l="rules" rows="5">'+esc(d.rules)+'</textarea></label>';
+  h+='<div class="acts"><button class="btn pri" data-act="save">Save</button>'+(locked?'':'<button class="btn" data-act="shuffle">Shuffle partners</button>')+'<button class="btn" data-act="reset">Discard changes</button></div></div>';
+  return h;
+}
+function render(){
+  document.getElementById("ttl").textContent=L.name||"Kitchen Circuit League";
+  document.getElementById("when").textContent=[L.start?"Starts "+dateOf(0):"",L.time,L.place].filter(Boolean).join(" · ")||"7 weeks · 8 players";
+  var ms=document.getElementById("mesel");ms.innerHTML='<option value="">Show my matches: pick your name</option>'+L.players.map(function(p,i){return '<option value="'+i+'"'+(ME!=null&&ME!==""&&+ME===i?' selected':'')+'>'+esc(p||("Player "+(i+1)))+'</option>';}).join('');
+  var tabs=[["week","This week"],["sched","Schedule"],["stand","Standings"],["rules","Rules"]];if(canEdit)tabs.push(["setup","Setup"]);
+  if(!tabs.some(function(t){return t[0]===TAB;}))TAB="week";
+  document.getElementById("nav").innerHTML=tabs.map(function(t){return '<button data-tab="'+t[0]+'"'+(TAB===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join('');
+  if(WK==null)WK=curWeek();
+  var a=document.activeElement,key=null;if(a&&a.dataset){["s","sub","l","p","c"].some(function(k){if(a.dataset[k]!==undefined){key='[data-'+k+'="'+a.dataset[k]+'"]';return true;}return false;});}
+  var h=(MSG?'<div class="msg">'+esc(MSG)+'</div>':'')+({week:vWeek,sched:vSched,stand:vStand,rules:vRules,setup:vSetup}[TAB])();
+  document.getElementById("app").innerHTML=h;
+  if(key){var n=document.querySelector(key);if(n){n.focus();try{var v=n.value;n.setSelectionRange(v.length,v.length);}catch(e){}}}
+}
+function typing(){var a=document.activeElement;return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.type!=="checkbox";}
+function refresh(){if(typing())return;if(PD){PEND=true;return;}render();}
+/* never redraw the page between a tap starting and ending, or the tap is lost */
+var PD=false,PEND=false;
+document.addEventListener("pointerdown",function(){PD=true;},true);
+document.addEventListener("pointerup",function(){setTimeout(function(){PD=false;if(PEND){PEND=false;refresh();}},60);},true);
+document.addEventListener("pointercancel",function(){PD=false;},true);
+
+/* ---- saving ---- */
+function saveWeek(w){if(!db)return;var v=JSON.parse(JSON.stringify(wd(w)));db.doc("league/w"+(w+1)).set(v).catch(function(e){MSG="Could not save: "+(e&&e.message||e);render();});}
+function saveSetup(v){if(!db)return Promise.resolve();return db.doc("league/setup").set(v).then(function(){MSG="Saved.";}).catch(function(e){MSG="Could not save: "+(e&&e.message||e);});}
+
+document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(!d)return;
+  if(d.s!==undefined&&canEdit){var q=d.s.split("|"),w=+q[0],v=t.value.replace(/\D/g,"").slice(0,2);if(v!==t.value)t.value=v;W[w]=wd(w);W[w].s=Object.assign({},W[w].s);var cur=(W[w].s[q[1]]||["",""]).slice();cur[+q[2]]=v;W[w].s[q[1]]=cur;
+    if(+q[2]===0&&v.length===2){var nx=document.querySelector('[data-s="'+q[0]+'|'+q[1]+'|1"]');if(nx)nx.focus();}}
+  else if(d.sub!==undefined&&canEdit){var p=d.sub.split("|"),w2=+p[0];W[w2]=wd(w2);W[w2].sub=Object.assign({},W[w2].sub);if(t.value.trim())W[w2].sub[p[1]]=t.value;else delete W[w2].sub[p[1]];}
+  else if(SDRAFT&&d.l!==undefined)SDRAFT[d.l]=t.value;
+  else if(SDRAFT&&d.p!==undefined)SDRAFT.players[+d.p]=t.value;
+  else if(SDRAFT&&d.c!==undefined)SDRAFT.courts[+d.c]=t.value;
+});
+document.addEventListener("change",function(e){var t=e.target,d=t.dataset;
+  if(t.id==="mesel"){ME=t.value;lsSet("kl_me",ME||null);render();return;}
+  if(!d)return;
+  if(d.s!==undefined&&canEdit){saveWeek(+d.s.split("|")[0]);setTimeout(refresh,0);}
+  else if(d.sub!==undefined&&canEdit){var w=+d.sub.split("|")[0];if(W[w]&&W[w].sub&&W[w].sub[d.sub.split("|")[1]])W[w].sub[d.sub.split("|")[1]]=t.value.trim();saveWeek(w);setTimeout(refresh,0);}
+});
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;var d=b.dataset;
+  if(!d.clr)armed=null;
+  if(d.tab){TAB=d.tab;lsSet("kl_tab",TAB);MSG="";if(TAB==="setup")SDRAFT=null;render();}
+  else if(d.wk!==undefined){WK=+d.wk;render();}
+  else if(d.off!==undefined&&canEdit){var w=+d.off;W[w]=wd(w);W[w].off=!W[w].off;saveWeek(w);render();}
+  else if(d.clr!==undefined&&canEdit){var w2=+d.clr;if(armed!=="clr"+w2){armed="clr"+w2;render();return;}armed=null;W[w2]=wd(w2);W[w2].s={};saveWeek(w2);render();}
+  else if(d.act==="save"&&canEdit){var v=SDRAFT;v.dpts=+v.dpts||0;v.spts=+v.spts||0;v.players=v.players.map(function(x){return String(x||"").trim();});L=JSON.parse(JSON.stringify(v));saveSetup(L).then(render);render();}
+  else if(d.act==="reset"){SDRAFT=null;MSG="";render();}
+  else if(d.act==="shuffle"&&canEdit&&!anyScores()){var a=SDRAFT.players;for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}MSG="Shuffled. Tap Save to keep it.";render();}
+});
+
+/* ---- connect ---- */
+render();
+if(window.claude&&window.claude.use){
+  claude.use("db").then(function(d){db=d;
+    db.doc("league/setup").onSnapshot(function(s){if(s.exists){var v=s.data();L=Object.assign(JSON.parse(JSON.stringify(DEF)),v);if(!L.courts||L.courts.length<2)L.courts=["1","2"];}refresh();});
+    for(var w=0;w<WEEKS;w++)(function(w){db.doc("league/w"+(w+1)).onSnapshot(function(s){var v=s.exists?s.data():null;if(v&&typing()&&document.activeElement.dataset&&document.activeElement.dataset.s&&+document.activeElement.dataset.s.split("|")[0]===w)return;W[w]=v||{s:{},sub:{}};W[w].s=W[w].s||{};W[w].sub=W[w].sub||{};refresh();});})(w);
+    return claude.use("user");
+  }).then(function(u){canEdit=!!(u&&u.canEdit&&u.canEdit());render();});
+}
+})();
+</script>
+</body>
+</html>
