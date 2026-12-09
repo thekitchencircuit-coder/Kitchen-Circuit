@@ -39,6 +39,14 @@ nav button.on{background:var(--accent);border-color:var(--accent);color:var(--ac
 .sc input{width:52px;padding:6px 4px;text-align:center;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .sc .v{width:34px;text-align:center;font-weight:700;padding:4px 0}
 .sb{font-size:.72rem;color:var(--muted)}
+.gst{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;border-top:1px dashed var(--line);padding-top:6px}
+.gst .wt{color:var(--muted)}.gst .okk{color:var(--accent);font-weight:700}
+.v.pv{color:var(--muted);font-style:italic}
+.btn.sm{padding:5px 10px;font-size:.78rem}
+.sc input[data-ps]{border-color:var(--accent)}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0 8px;font-size:.85rem}
+.gbtn{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.gbtn svg{width:18px;height:18px}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th{text-align:left;font-size:.72rem;color:var(--muted);font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line)}
 td{padding:8px 4px;border-bottom:1px solid var(--line)}
@@ -67,6 +75,7 @@ input[type=text],input[type=date],textarea,select{width:100%;font:inherit;paddin
 <div class="wrap">
   <h1 id="ttl">Kitchen Circuit League</h1>
   <p class="sub" id="when"></p>
+  <div id="pbar"></div>
   <div class="me"><select id="mesel" aria-label="Show my matches"></select></div>
   <nav id="nav"></nav>
   <div id="app"><p class="sub">Loading…</p></div>
@@ -78,7 +87,7 @@ input[type=text],input[type=date],textarea,select{width:100%;font:inherit;paddin
 (function(){
 var WEEKS=7,NP=8;
 var DEF={name:"Kitchen Circuit League",players:["Player 1","Player 2","Player 3","Player 4","Player 5","Player 6","Player 7","Player 8"],start:"",time:"",place:"",courts:["1","2"],rules:"Games to 11, win by 2.\n2 league points for each doubles win, 1 for a singles win. Ties in points are broken by point differential.",dpts:2,spts:1};
-var L=JSON.parse(JSON.stringify(DEF)),W={},db=null,canEdit=false,canScore=false,TAB=ls("kl_tab")||"week",WK=null,ME=ls("kl_me"),MSG="",SDRAFT=null,armed=null;
+var L=JSON.parse(JSON.stringify(DEF)),W={},db=null,canEdit=false,canScore=false,EM=["","","","","","","",""],PSB=null,PU=null,PIDX=null,PCHK=false,PBUSY=false,EDITG=null,PMSG="",TAB=ls("kl_tab")||"week",WK=null,ME=ls("kl_me"),MSG="",SDRAFT=null,armed=null;
 function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -114,13 +123,43 @@ function table(){
 }
 
 /* ---- views ---- */
+function pend(w,id){return ((wd(w).p||{})[id])||null;}
+function sideOf(g,p){return g.a.indexOf(p)>=0?0:g.b.indexOf(p)>=0?1:-1;}
 function vGame(w,g){
-  var s=score(w,g.id),raw=(wd(w).s||{})[g.id]||["",""],mine=ME!=null&&ME!==""&&g.a.concat(g.b).indexOf(+ME)>=0;
+  var s=score(w,g.id),raw=(wd(w).s||{})[g.id]||["",""],pe=pend(w,g.id),meIdx=PIDX!=null?PIDX:(ME!=null&&ME!==""?+ME:null),mine=meIdx!=null&&g.a.concat(g.b).indexOf(meIdx)>=0;
+  var mySide=PIDX!=null?sideOf(g,PIDX):-1,off=wd(w).off;
+  var shown=s||(pe&&[+pe.v[0],+pe.v[1]]);var corr=!!(s&&pe);
   var side=function(arr,k){var won=s&&(k===0?s[0]>s[1]:s[1]>s[0]);return '<div class="sd'+(won?' w':'')+'"><span>'+arr.map(function(p){return who(w,p);}).join(' &amp; ')+'</span></div>';};
   var h='<div class="gm'+(mine?' mine':'')+'"><div class="ct">Court<b>'+esc(L.courts[g.court]||g.court+1)+'</b>'+(g.kind==="s"?'Singles':'Doubles')+'</div><div class="sides">'+side(g.a,0)+side(g.b,1)+'</div><div class="sc">';
-  if(canScore&&!wd(w).off)h+='<input inputmode="numeric" maxlength="2" data-s="'+w+'|'+g.id+'|0" value="'+esc(raw[0])+'" aria-label="Score"><input inputmode="numeric" maxlength="2" data-s="'+w+'|'+g.id+'|1" value="'+esc(raw[1])+'" aria-label="Score">';
-  else h+='<div class="v">'+(s?s[0]:'–')+'</div><div class="v">'+(s?s[1]:'–')+'</div>';
-  return h+'</div></div>';
+  var editing=EDITG===w+"|"+g.id;
+  if(canScore&&!off)h+='<input inputmode="numeric" maxlength="2" data-s="'+w+'|'+g.id+'|0" value="'+esc(raw[0])+'" aria-label="Score"><input inputmode="numeric" maxlength="2" data-s="'+w+'|'+g.id+'|1" value="'+esc(raw[1])+'" aria-label="Score">';
+  else if(mySide>=0&&!off&&(editing||(!s&&!pe)))h+='<input inputmode="numeric" maxlength="2" data-ps="'+w+'|'+g.id+'|0" value="'+esc(editing&&shown?shown[0]:"")+'" aria-label="Score"><input inputmode="numeric" maxlength="2" data-ps="'+w+'|'+g.id+'|1" value="'+esc(editing&&shown?shown[1]:"")+'" aria-label="Score">';
+  else h+='<div class="v'+(pe?' pv':'')+'">'+(shown?shown[0]:'–')+'</div><div class="v'+(pe?' pv':'')+'">'+(shown?shown[1]:'–')+'</div>';
+  h+='</div>';
+  /* status line under the game */
+  var st='';
+  if(s&&(wd(w).ok||{})[g.id])st='<span class="okk">&#10003; Confirmed</span>';
+  if(pe){var byn=pname(pe.by),pv=esc(pe.v[0])+'–'+esc(pe.v[1]);
+    if(canScore)st='<span class="wt">'+esc(byn)+' entered '+esc(pe.v[0])+'–'+esc(pe.v[1])+', not confirmed yet. Type it in to make it final.</span>';
+    else if(mySide>=0&&mySide!==+pe.side&&!editing)st='<span class="wt">'+esc(byn)+(corr?' reported a correction to '+pv+'.':' entered '+pv+'.')+'</span><button class="btn pri sm" data-pv="'+w+'|'+g.id+'"'+(PBUSY?' disabled':'')+'>Confirm</button><button class="btn sm" data-pe="'+w+'|'+g.id+'">Not right</button>';
+    else if(mySide>=0&&mySide===+pe.side&&!editing)st='<span class="wt">Waiting for the other side to confirm.</span><button class="btn sm" data-pe="'+w+'|'+g.id+'">Edit</button>';
+    else st='<span class="wt">'+(corr?'Correction to '+pv+' waiting for confirmation':'Waiting for confirmation')+'</span>';}
+  if(mySide>=0&&!canScore&&!off&&(editing||(!s&&!pe)))st='<button class="btn pri sm" data-psub="'+w+'|'+g.id+'"'+(PBUSY?' disabled':'')+'>'+(editing&&pe&&mySide!==+pe.side?'Send corrected score':'Submit score')+'</button>'+(editing?'<button class="btn sm" data-pcan="1">Cancel</button>':'')+'<span class="sb">The other side confirms it.</span>';
+  if(s&&!pe&&mySide>=0&&!canScore&&!off&&!editing)st+=(st?' ':'')+'<button class="btn sm" data-pe="'+w+'|'+g.id+'">Report a correction</button>';
+  if(st)h+='<div class="gst">'+st+'</div>';
+  return h+'</div>';
+}
+var GSVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function vPbar(){
+  if(canEdit)return '';
+  var h='<div class="pbar">';
+  if(!PSB)return '';
+  if(!PU)h+='<span>Players: sign in to enter and confirm your scores.</span><button class="gbtn" data-pin="1">'+GSVG+'Sign in with Google</button>';
+  else if(!PCHK)h+='<span>Signed in as '+esc(PU.email)+'…</span>';
+  else if(PIDX==null)h+='<span>'+esc(PU.email)+' isn\'t on this league\'s player list. Ask George or Vikas to add it.</span><button class="btn sm" data-pout="1">Sign out</button>';
+  else h+='<span>Signed in as <b>'+esc(pname(PIDX))+'</b>. Enter your scores below; the other side confirms them.</span><button class="btn sm" data-pout="1">Sign out</button>';
+  if(PMSG)h+='<div style="flex-basis:100%;color:var(--accent);font-weight:600">'+esc(PMSG)+'</div>';
+  return h+'</div>';
 }
 function vChips(){var h='<div class="chips">';for(var w=0;w<WEEKS;w++){var off=wd(w).off;h+='<button data-wk="'+w+'" class="'+(w===WK?'on ':'')+(weekDone(w)?'done':'')+'">Week '+(w+1)+'<small>'+(off?'No play':weekDone(w)?'Final':(dateOf(w)||'&nbsp;'))+'</small></button>';}return h+'</div>';}
 function vWeek(){
@@ -163,7 +202,9 @@ function vSetup(){
   h+='<label>Location<input type="text" data-l="place" value="'+esc(d.place)+'"></label>';
   h+='<div class="g2"><label>First court<input type="text" data-c="0" value="'+esc(d.courts[0])+'"></label><label>Second court<input type="text" data-c="1" value="'+esc(d.courts[1])+'"></label></div>';
   h+='<div class="g2"><label>Points per doubles win<input type="text" inputmode="numeric" data-l="dpts" value="'+esc(d.dpts)+'"></label><label>Points per singles win<input type="text" inputmode="numeric" data-l="spts" value="'+esc(d.spts)+'"></label></div>';
-  h+='<label>Players (8)</label>';for(var i=0;i<NP;i++)h+='<input type="text" style="margin-bottom:6px" data-p="'+i+'" value="'+esc(d.players[i])+'" placeholder="Player '+(i+1)+'">';
+  if(!d.emails)d.emails=EM.slice();
+  h+='<label>Players (8): name and the email they sign in to Google with</label>';for(var i=0;i<NP;i++)h+='<div class="g2" style="margin-bottom:6px"><input type="text" data-p="'+i+'" value="'+esc(d.players[i])+'" placeholder="Player '+(i+1)+'"><input type="text" inputmode="email" data-em="'+i+'" value="'+esc(d.emails[i]||"")+'" placeholder="Email (for score entry)"></div>';
+  h+='<p class="sub">Emails are private: only you and Vikas can see them. Players sign in with that email to enter and confirm their own scores.</p>';
   h+='<p class="sub">Renaming a player keeps their results. '+(locked?'Scores are in, so the partner rotation is locked.':'<b>Shuffle</b> mixes up who partners whom each week.')+'</p>';
   h+='<label>Rules shown to players<textarea data-l="rules" rows="5">'+esc(d.rules)+'</textarea></label>';
   h+='<div class="acts"><button class="btn pri" data-act="save">Save</button>'+(locked?'':'<button class="btn" data-act="shuffle">Shuffle partners</button>')+'<button class="btn" data-act="reset">Discard changes</button></div></div>';
@@ -172,6 +213,7 @@ function vSetup(){
 function render(){
   document.getElementById("ttl").textContent=L.name||"Kitchen Circuit League";
   document.getElementById("when").textContent=[L.start?"Starts "+dateOf(0):"",L.time,L.place].filter(Boolean).join(" · ")||"7 weeks · 8 players";
+  var pb=document.getElementById("pbar");pb.innerHTML=vPbar();
   var ms=document.getElementById("mesel");ms.innerHTML='<option value="">Show my matches: pick your name</option>'+L.players.map(function(p,i){return '<option value="'+i+'"'+(ME!=null&&ME!==""&&+ME===i?' selected':'')+'>'+esc(p||("Player "+(i+1)))+'</option>';}).join('');
   var tabs=[["week","This week"],["sched","Schedule"],["stand","Standings"],["rules","Rules"]];if(canEdit)tabs.push(["setup","Setup"]);
   if(!tabs.some(function(t){return t[0]===TAB;}))TAB="week";
@@ -182,6 +224,10 @@ function render(){
   document.getElementById("app").innerHTML=h;
   if(key){var n=document.querySelector(key);if(n){n.focus();try{var v=n.value;n.setSelectionRange(v.length,v.length);}catch(e){}}}
 }
+var NSP="";
+function prpc(fn,args,ok){PBUSY=true;PMSG="";render();return PSB.rpc(fn,args).then(function(r){PBUSY=false;if(r.error){PMSG=String(r.error.message||r.error).replace(/^.*?ERROR:\s*/,"");render();return false;}PMSG=ok;try{window.dispatchEvent(new Event("focus"));}catch(e){}render();return true;});}
+function pCheck(){if(!PSB)return;PSB.auth.getSession().then(function(r){var s=r.data&&r.data.session;PU=s?s.user:null;PCHK=false;PIDX=null;render();if(!PU)return;
+  PSB.rpc("league_me",{p_ns:NSP}).then(function(x){PCHK=true;PIDX=(x&&x.data!=null&&!x.error)?+x.data:null;if(PIDX!=null&&(ME==null||ME==="")){ME=String(PIDX);}render();});});}
 function typing(){var a=document.activeElement;return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.type!=="checkbox";}
 function refresh(){if(typing())return;if(PD){PEND=true;return;}render();}
 /* never redraw the page between a tap starting and ending, or the tap is lost */
@@ -191,15 +237,17 @@ document.addEventListener("pointerup",function(){setTimeout(function(){PD=false;
 document.addEventListener("pointercancel",function(){PD=false;},true);
 
 /* ---- saving ---- */
-function saveWeek(w){if(!db)return;var v=JSON.parse(JSON.stringify(wd(w)));db.doc("league/w"+(w+1)).set(v).catch(function(e){MSG="Could not save: "+(e&&e.message||e);render();});}
+function saveWeek(w){if(!db)return;var cur=wd(w);if(cur.p){Object.keys(cur.s||{}).forEach(function(id){if(score(w,id)&&cur.p[id])delete cur.p[id];});}var v=JSON.parse(JSON.stringify(cur));db.doc("league/w"+(w+1)).set(v).catch(function(e){MSG="Could not save: "+(e&&e.message||e);render();});}
 function saveSetup(v){if(!db)return Promise.resolve();return db.doc("league/setup").set(v).then(function(){MSG="Saved.";}).catch(function(e){MSG="Could not save: "+(e&&e.message||e);});}
 
 document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(!d)return;
+  if(d.ps!==undefined){var v0=t.value.replace(/\D/g,"").slice(0,2);if(v0!==t.value)t.value=v0;if(d.ps.slice(-2)==="|0"&&v0.length===2){var n2=document.querySelector('[data-ps="'+d.ps.slice(0,-2)+'|1"]');if(n2)n2.focus();}return;}
   if(d.s!==undefined&&canScore){var q=d.s.split("|"),w=+q[0],v=t.value.replace(/\D/g,"").slice(0,2);if(v!==t.value)t.value=v;W[w]=wd(w);W[w].s=Object.assign({},W[w].s);var cur=(W[w].s[q[1]]||["",""]).slice();cur[+q[2]]=v;W[w].s[q[1]]=cur;
     if(+q[2]===0&&v.length===2){var nx=document.querySelector('[data-s="'+q[0]+'|'+q[1]+'|1"]');if(nx)nx.focus();}}
   else if(d.sub!==undefined&&canScore){var p=d.sub.split("|"),w2=+p[0];W[w2]=wd(w2);W[w2].sub=Object.assign({},W[w2].sub);if(t.value.trim())W[w2].sub[p[1]]=t.value;else delete W[w2].sub[p[1]];}
   else if(SDRAFT&&d.l!==undefined)SDRAFT[d.l]=t.value;
   else if(SDRAFT&&d.p!==undefined)SDRAFT.players[+d.p]=t.value;
+  else if(SDRAFT&&d.em!==undefined){SDRAFT.emails=SDRAFT.emails||EM.slice();SDRAFT.emails[+d.em]=t.value;}
   else if(SDRAFT&&d.c!==undefined)SDRAFT.courts[+d.c]=t.value;
 });
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;
@@ -210,21 +258,33 @@ document.addEventListener("change",function(e){var t=e.target,d=t.dataset;
 });
 document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;var d=b.dataset;
   if(!d.clr)armed=null;
-  if(d.tab){TAB=d.tab;lsSet("kl_tab",TAB);MSG="";if(TAB==="setup")SDRAFT=null;render();}
+  if(d.tab){TAB=d.tab;lsSet("kl_tab",TAB);MSG="";if(TAB==="setup"){SDRAFT=null;}render();}
+  else if(d.pin){PSB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});}
+  else if(d.pout){PSB.auth.signOut().then(function(){PU=null;PIDX=null;PCHK=false;PMSG="";render();});}
+  else if(d.pv){var q=d.pv.split("|");prpc("league_verify",{p_week:+q[0],p_game:q[1],p_ns:NSP},"Score confirmed.");}
+  else if(d.pe){EDITG=d.pe;render();var f=document.querySelector('[data-ps="'+d.pe+'|0"]');if(f)f.focus();}
+  else if(d.pcan){EDITG=null;render();}
+  else if(d.psub){var q2=d.psub.split("|"),x0=document.querySelector('[data-ps="'+d.psub+'|0"]'),x1=document.querySelector('[data-ps="'+d.psub+'|1"]');
+    var a0=x0?x0.value.trim():"",a1=x1?x1.value.trim():"";if(!/^\d{1,2}$/.test(a0)||!/^\d{1,2}$/.test(a1)||a0===a1){PMSG="Enter both scores (no ties).";render();return;}
+    prpc("league_submit",{p_week:+q2[0],p_game:q2[1],p_a:a0,p_b:a1,p_ns:NSP},"Score sent. The other side will confirm it.").then(function(ok){if(ok)EDITG=null;render();});}
   else if(d.wk!==undefined){WK=+d.wk;render();}
   else if(d.off!==undefined&&canEdit){var w=+d.off;W[w]=wd(w);W[w].off=!W[w].off;saveWeek(w);render();}
   else if(d.clr!==undefined&&canEdit){var w2=+d.clr;if(armed!=="clr"+w2){armed="clr"+w2;render();return;}armed=null;W[w2]=wd(w2);W[w2].s={};saveWeek(w2);render();}
-  else if(d.act==="save"&&canEdit){var v=SDRAFT;v.dpts=+v.dpts||0;v.spts=+v.spts||0;v.players=v.players.map(function(x){return String(x||"").trim();});L=JSON.parse(JSON.stringify(v));saveSetup(L).then(render);render();}
+  else if(d.act==="save"&&canEdit){var v=SDRAFT;v.dpts=+v.dpts||0;v.spts=+v.spts||0;v.players=v.players.map(function(x){return String(x||"").trim();});var em=(v.emails||EM).map(function(x){return String(x||"").trim().toLowerCase();});delete v.emails;L=JSON.parse(JSON.stringify(v));EM=em;
+    if(db)db.doc("private/league").set({emails:em}).catch(function(e){MSG="Could not save emails: "+(e&&e.message||e);render();});saveSetup(L).then(render);render();}
   else if(d.act==="reset"){SDRAFT=null;MSG="";render();}
-  else if(d.act==="shuffle"&&canEdit&&!anyScores()){var a=SDRAFT.players;for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}MSG="Shuffled. Tap Save to keep it.";render();}
+  else if(d.act==="shuffle"&&canEdit&&!anyScores()){var a=SDRAFT.players,ee=SDRAFT.emails=SDRAFT.emails||EM.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;var y=ee[i];ee[i]=ee[j];ee[j]=y;}MSG="Shuffled. Tap Save to keep it.";render();}
 });
 
 /* ---- connect ---- */
 render();
+try{if(window.supabase&&window.supabase.createClient&&window.KC_SBURL){NSP=window.KC_TEST?"t/":"";PSB=window.supabase.createClient(window.KC_SBURL,window.KC_SBKEY,{auth:{storageKey:"kc-player",flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
+  PSB.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){if(/[?&]code=/.test(location.search))history.replaceState(null,"",location.pathname);pCheck();}});pCheck();}}catch(e){PSB=null;}
 if(window.claude&&window.claude.use){
   claude.use("db").then(function(d){db=d;
     db.doc("league/setup").onSnapshot(function(s){if(s.exists){var v=s.data();L=Object.assign(JSON.parse(JSON.stringify(DEF)),v);if(!L.courts||L.courts.length<2)L.courts=["1","2"];}refresh();});
     for(var w=0;w<WEEKS;w++)(function(w){db.doc("league/w"+(w+1)).onSnapshot(function(s){var v=s.exists?s.data():null;if(v&&typing()&&document.activeElement.dataset&&document.activeElement.dataset.s&&+document.activeElement.dataset.s.split("|")[0]===w)return;W[w]=v||{s:{},sub:{}};W[w].s=W[w].s||{};W[w].sub=W[w].sub||{};refresh();});})(w);
+    db.doc("private/league").onSnapshot(function(s){if(s.exists){var v=s.data();if(v&&v.emails)EM=v.emails.concat(EM).slice(0,NP);}refresh();});
     return claude.use("user");
   }).then(function(u){canEdit=!!(u&&u.canEdit&&u.canEdit());canScore=canEdit||!!(window.KC_ROLE&&window.KC_ROLE.league);if(canScore&&!canEdit&&TAB!=="week"){TAB="week";}render();});
 }
