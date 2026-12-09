@@ -7,7 +7,7 @@
   if(!window.supabase||!window.supabase.createClient||window.claude)return;
   var sb=window.supabase.createClient(URL,KEY);
   window.KC_SB=sb;window.KC_SBURL=URL;window.KC_SBKEY=KEY;
-  var cache={docs:{},private_docs:{}},loaded={docs:false,private_docs:false},subs=[],wrote={},session=null,editor=null,referee=false;
+  var cache={docs:{},private_docs:{}},loaded={docs:false,private_docs:false},subs=[],wrote={},session=null,editor=null,referee=false,league=false;
 
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
   function tbl(p){return p.indexOf("private/")===0?"private_docs":"docs";}
@@ -94,15 +94,15 @@
   };
 
   var ready=sb.auth.getSession().then(function(r){session=(r&&r.data&&r.data.session)||null;}).catch(function(){session=null;}).then(function(){
-    if(!session)return [false,false];
+    if(!session)return [false,false,false];
     function chk(fn){return sb.rpc(fn).then(function(r){return !!(r&&r.data===true);}).catch(function(){return false;});}
-    return Promise.all([chk("is_editor"),chk("is_ref")]);
-  }).then(function(rl){editor=rl[0];referee=rl[1];window.KC_ROLE={editor:editor,ref:referee};footer();
+    return Promise.all([chk("is_editor"),chk("is_ref"),chk("is_league")]);
+  }).then(function(rl){editor=rl[0];referee=rl[1];league=!!rl[2];window.KC_ROLE={editor:editor,ref:referee,league:league};footer();
     connect();
     setInterval(function(){if(document.hidden)return;loadAll();if(LIVE!=="SUBSCRIBED")connect();},60000);
     /* phones freeze pages in the background and drop the live connection: on coming back, catch up and reconnect */
     function wake(){if(document.hidden)return;loadAll();if(LIVE!=="SUBSCRIBED")connect();
-      if(editor||referee)sb.auth.getSession().then(function(r){if(!(r&&r.data&&r.data.session))signedOut();});}
+      if(editor||referee||league)sb.auth.getSession().then(function(r){if(!(r&&r.data&&r.data.session))signedOut();});}
     document.addEventListener("visibilitychange",wake);
     window.addEventListener("pageshow",wake);window.addEventListener("focus",wake);window.addEventListener("online",function(){connect();loadAll();});
     return loadAll();
@@ -119,7 +119,7 @@
   function footer(msg){
     var el=document.getElementById("skl");if(!el)return;
     if(session){
-      el.innerHTML='Signed in as '+esc(session.user&&session.user.email||'')+(editor?' (scorekeeper)':referee?' (referee)':' (this email is not on the scorekeeper or referee list)')+' &middot; <a data-sk="out">Sign out</a>';
+      el.innerHTML='Signed in as '+esc(session.user&&session.user.email||'')+(editor?' (scorekeeper)':referee?' (referee)':league?' (league scorer)':' (this email is not on the scorekeeper or referee list)')+' &middot; <a data-sk="out">Sign out</a>';
     }else{
       el.innerHTML='<a data-sk="show">Scorekeeper / referee sign in</a>'+(msg?'<div style="color:#b3261e;margin-top:6px">'+esc(msg)+'</div>':'');
     }
