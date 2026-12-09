@@ -1707,6 +1707,7 @@ function pushOn(){
     return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});});
   }).then(function(sub){
     if(!window.KC_SB)throw new Error("offline");
+    if(window.KC_TEST){setPushSt("on");return;}
     return window.KC_SB.rpc("save_push",{p_endpoint:sub.endpoint,p_sub:sub.toJSON(),p_team:team}).then(function(r){if(r.error)throw r.error;setPushSt("on");});
   }).catch(function(e){console.warn("push",e);setPushSt(Notification.permission==="denied"?"denied":"err");});
 }
@@ -1727,7 +1728,7 @@ function pushLine(){
 /* scorekeeper screen: when a match is called, ask the server to notify both teams' phones */
 var PUSHED={},PUSHQ=null;
 function notifyCalls(){
-  if(!canEdit||!db||!window.KC_SB||!M.length||TV)return;
+  if(!canEdit||!db||!window.KC_SB||!M.length||TV||window.KC_TEST)return;
   var called=calledGames(allGames()),now={},fresh=[];
   called.forEach(function(g){now[g.id]=1;if(!PUSHED[g.id]){PUSHED[g.id]=1;fresh.push({id:g.id,court:g.court,a:g.a,b:g.b,an:nm(g.a),bn:nm(g.b)});}});
   Object.keys(PUSHED).forEach(function(id){if(!now[id])delete PUSHED[id];});

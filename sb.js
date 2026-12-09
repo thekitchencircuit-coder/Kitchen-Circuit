@@ -9,6 +9,11 @@
   window.KC_SB=sb;window.KC_SBURL=URL;window.KC_SBKEY=KEY;
   var cache={docs:{},private_docs:{}},loaded={docs:false,private_docs:false},subs=[],wrote={},session=null,editor=null,referee=false,league=false;
 
+  /* test copies (Vercel preview links) keep their own data under "t/", so testing never touches the live event */
+  var HOST=location.hostname||"",NS=(/\.vercel\.app$/.test(HOST)&&HOST!=="kitchen-circuit.vercel.app")?"t/":"";
+  window.KC_TEST=!!NS;
+  function loc(p){if(NS)return p.indexOf(NS)===0?p.slice(NS.length):null;return p.indexOf("t/")===0?null:p;}
+  if(NS)document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST COPY \u00b7 separate data, nothing here affects the live site";b.style.cssText="position:sticky;top:0;z-index:999;background:#7c2d12;color:#fff;text-align:center;font:600 12px/1.2 system-ui,sans-serif;padding:6px";document.body.insertBefore(b,document.body.firstChild);});
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
   function tbl(p){return p.indexOf("private/")===0?"private_docs":"docs";}
   function docSnap(path){var v=cache[tbl(path)][path];return {id:path.split("/").pop(),exists:v!==undefined,data:function(){return clone(v);}};}
@@ -46,7 +51,7 @@
     var t0=Date.now();
     return sb.from(t).select("path,data").then(function(r){
       if(r.error){subs.forEach(function(s){if(s.t===t&&s.err)s.err(mapErr(r.error));});return;}
-      var c={};(r.data||[]).forEach(function(row){c[row.path]=row.data;});
+      var c={};(r.data||[]).forEach(function(row){var lp=loc(row.path);if(lp!==null)c[lp]=row.data;});
       /* a save made while this read was in flight wins over the older copy the read brought back */
       Object.keys(wrote).forEach(function(p){if(tbl(p)===t&&wrote[p]>=t0-2000){if(cache[t][p]===undefined)delete c[p];else c[p]=cache[t][p];}});
       cache[t]=c;loaded[t]=true;fireAll(t);
@@ -54,8 +59,8 @@
   }
   function loadAll(){return Promise.all([load("docs"),load("private_docs")]);}
   function onChange(t){return function(p){
-    if(p.eventType==="DELETE"){var o=p.old&&p.old.path;if(o){delete cache[t][o];fire(o,t);}}
-    else if(p.new&&p.new.path){cache[t][p.new.path]=p.new.data;fire(p.new.path,t);}
+    if(p.eventType==="DELETE"){var o=p.old&&p.old.path&&loc(p.old.path);if(o){delete cache[t][o];fire(o,t);}}
+    else if(p.new&&p.new.path){var np=loc(p.new.path);if(np===null)return;cache[t][np]=p.new.data;fire(np,t);}
   };}
 
   /* live connection, with automatic reconnect and a small Live / Reconnecting indicator */
@@ -80,8 +85,8 @@
   function ref(path){
     var t=tbl(path);
     return {
-      set:function(v){var d=clone(v);wrote[path]=Date.now();return withRetry(function(){return sb.from(t).upsert({path:path,data:d,updated_at:new Date().toISOString()});}).then(function(r){if(r.error)throw mapErr(r.error);cache[t][path]=d;wrote[path]=Date.now();fire(path,t);});},
-      delete:function(){return withRetry(function(){return sb.from(t).delete().eq("path",path);}).then(function(r){if(r.error)throw mapErr(r.error);delete cache[t][path];wrote[path]=Date.now();fire(path,t);});},
+      set:function(v){var d=clone(v);wrote[path]=Date.now();return withRetry(function(){return sb.from(t).upsert({path:NS+path,data:d,updated_at:new Date().toISOString()});}).then(function(r){if(r.error)throw mapErr(r.error);cache[t][path]=d;wrote[path]=Date.now();fire(path,t);});},
+      delete:function(){return withRetry(function(){return sb.from(t).delete().eq("path",NS+path);}).then(function(r){if(r.error)throw mapErr(r.error);delete cache[t][path];wrote[path]=Date.now();fire(path,t);});},
       onSnapshot:function(cb,err){var s={t:t,key:path,doc:true,cb:cb,err:err};subs.push(s);setTimeout(function(){emit(s);},0);return function(){subs.splice(subs.indexOf(s),1);};}
     };
   }
