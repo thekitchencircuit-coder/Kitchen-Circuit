@@ -13,7 +13,6 @@
   var HOST=location.hostname||"",NS=(/\.vercel\.app$/.test(HOST)&&HOST!=="kitchen-circuit.vercel.app")?"t/":"";
   window.KC_TEST=!!NS;
   function loc(p){if(NS)return p.indexOf(NS)===0?p.slice(NS.length):null;return p.indexOf("t/")===0?null:p;}
-  if(NS)document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST COPY \u00b7 separate data, nothing here affects the live site";b.style.cssText="position:sticky;top:0;z-index:999;background:#7c2d12;color:#fff;text-align:center;font:600 12px/1.2 system-ui,sans-serif;padding:6px";document.body.insertBefore(b,document.body.firstChild);});
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
   function tbl(p){return p.indexOf("private/")===0?"private_docs":"docs";}
   function docSnap(path){var v=cache[tbl(path)][path];return {id:path.split("/").pop(),exists:v!==undefined,data:function(){return clone(v);}};}
