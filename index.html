@@ -426,6 +426,7 @@ function build(){
       return x.r-y.r||((L.indexOf(x.pool)+NP-(s%NP))%NP)-((L.indexOf(y.pool)+NP-(s%NP))%NP)||(x.id<y.id?-1:1);
     });
     order.forEach(function(g){
+      if((+(CFG.divs[g.di]||{}).begin||0)>t)return;
       if(g.kind==="rr"){
         if(used[g.a]||used[g.b])return;
         if(todo.some(function(o){return o.kind==="rr"&&o.pool===g.pool&&o.r<g.r;}))return;
@@ -452,6 +453,8 @@ function build(){
 function dk(di){var n=String((CFG.divs[di]||{}).name||DIVN[di]||"").toUpperCase();return /(^|\W)MD(\W|$)|MEN'?S/.test(n)?"md":/(^|\W)WD(\W|$)|WOMEN'?S/.test(n)?"wd":"";}
 function dkn(name){var i=DIVN.indexOf(name);return i>=0?dk(i):"";}
 function dtag(di){var k=dk(di);return k?'<span class="dtag dt-'+k+'">'+k.toUpperCase()+'</span>':'';}
+function divFirst(di){var f=null;M.forEach(function(m){if(m.di===di&&(f===null||m.slot<f))f=m.slot;});return f===null?null:T[f];}
+function divBegin(di){var d=CFG.divs[di]||{};return +d.begin||CFG.start;}
 function isWU(id){if(!(+CFG.warm))return false;for(var i=0;i<M.length;i++)if(M[i].id===id)return !!M[i].wu;return false;}
 function CLS(di){var k=dk(di);return k?"dv-"+k:["o","d","w","x"][di%4];}
 
@@ -849,6 +852,7 @@ function fmtBox(full){
   if(full){
     var g0=CFG.divs[0],same=CFG.divs.every(function(d){return d.size===g0.size&&d.pools===g0.pools&&!(+d.short);});
     h+='<li><b>Round robin:</b> '+(same?'each division has '+g0.pools+' pool'+(g0.pools>1?'s':'')+' of '+g0.size+'. ':'')+'You play every team in your pool once'+(Object.keys(POOLS).some(function(p){return POOLS[p].length%2;})?(Object.keys(POOLS).some(function(p){return !(POOLS[p].length%2);})?'. Pools with an odd number of teams sit out one round (a bye); pools of 4 have no bye':', and sit out one round (a bye)'):'')+'.</li>';
+    if(CFG.divs.some(function(d){return +d.begin&&+d.begin!==CFG.start;}))h+='<li><b>Check-in and start times:</b> '+CFG.divs.map(function(d,di){var f=divFirst(di);return esc(d.name)+': check in by '+hhmm(divBegin(di)-30)+', first matches '+(f||hhmm(divBegin(di)));}).join('. ')+'.</li>';
     h+='<li><b>Your next match:</b> check this tab. When it turns green, come to the scorekeeper table; both teams pick up the court basket there.</li>';
     h+='<li><b>After your game:</b> bring the basket and score sheet back to the scorekeeper table.</li>';
   }
@@ -962,6 +966,7 @@ function vFormat(){
   h+='<label>QF / SF / bronze slot (min)<input type="number" min="10" max="60" data-cf="poSlot" value="'+D.poSlot+'"'+dis+'></label>';
   h+='<label>Gold game slot (min)<input type="number" min="10" max="60" data-cf="goldSlot" value="'+D.goldSlot+'"'+dis+'></label>';
   h+='<label>Warm-up before each team\'s first match (min)<input type="number" min="0" max="15" data-cf="warm" value="'+(+D.warm||0)+'"'+dis+'></label></div>';
+  h+='<h3>Division start times</h3><p class="sub" style="margin-top:0">Leave blank to start with everyone at the event start time. A later time holds that division\'s matches until then, so they can check in later.</p><div class="fg">'+D.divs.map(function(d,i){return '<label>'+esc(d.name||("Division "+(i+1)))+' starts at<input type="time" data-dv="'+i+'" data-k="begin" value="'+(+d.begin?m2t(+d.begin):"")+'"'+dis+'></label>';}).join('')+'</div>';
   h+='<h3>Divisions</h3><table class="dvt"><tr><th class="l">Name</th><th>Pools</th><th>Teams</th><th>Pool sizes</th><th>Advance</th><th></th></tr>';
   D.divs.forEach(function(d,i){
     h+='<tr><td class="l"><input type="text" data-dv="'+i+'" data-k="name" value="'+esc(d.name)+'"'+dis+'></td>'+
@@ -1002,6 +1007,7 @@ function cfgInput(t){
     else if(k==="bronze")DRAFT.bronze=t.checked;
     else DRAFT[k]=+t.value;}
   else if(d.dv!==undefined){var dv=DRAFT.divs[+d.dv];if(d.k==="teams"||d.k==="pools"){var tot=d.k==="teams"?Math.max(3,+t.value||3):divTot(dv),pn=d.k==="pools"?Math.max(1,+t.value||1):dv.pools;dv.pools=pn;dv.size=Math.ceil(tot/pn);dv.short=dv.size*pn-tot;return;}
+    if(d.k==="begin"){if(t.value)dv.begin=t2m(t.value);else delete dv.begin;return;}
     dv[d.k]=d.k==="name"||d.k==="mode"?t.value:d.k==="short"?Math.max(0,+t.value||0):Math.max(1,+t.value||1);if(d.k==="mode"&&t.value==="overall"&&!dv.top)dv.top=dv.pools*dv.adv;}
   else if(d.cr){DRAFT.rules[d.cr]=t.value;}
 }
