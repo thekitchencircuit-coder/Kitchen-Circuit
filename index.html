@@ -521,7 +521,7 @@ function courtFront(){
 }
 function courtOK(id){var F=courtFront();return F.c[id]!=null&&F.f[F.c[id]]===id;}
 function row(id,lb,a,b,en,cls,pa,pb){
-  var v=S.s[id]||["",""],ok=en&&a&&b&&canEdit,has=(v[0]!==""&&v[0]!=null)||(v[1]!==""&&v[1]!=null);
+  var v=S.s[id]||["",""],ok=en&&a&&b&&(canEdit||isRefUser()),has=(v[0]!==""&&v[0]!=null)||(v[1]!==""&&v[1]!=null);
   var allIn=Object.keys(POOLS).every(function(p){return POOLS[p].every(function(x){return S.c[x];});});
   var ca=!!(a&&S.c[a]),cb=!!(b&&S.c[b]),nx=nextMap(),cok=a&&b&&!sc(id)?courtOK(id):false,rdy=ca&&cb&&!sc(id)&&nx[a]===id&&nx[b]===id&&cok;
   var ip=started(id);if(ip)rdy=false;
@@ -1838,7 +1838,7 @@ document.addEventListener("change",function(e){
   else if(d.tx!==undefined){TX=+t.value;}
   else if(d.ck){if(!canEdit)return;S.c=Object.assign({},S.c);if(t.checked)S.c[d.ck]=true;else delete S.c[d.ck];dc=1;wc();}
   else if(d.tm){if(t.value.trim())S.n[d.tm]=t.value.trim();else delete S.n[d.tm];dn=1;wn();return;}
-  else if(d.id){var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);markEnd(d.id);setTimeout(refresh,0);return;}
+  else if(d.id){if(!canEdit&&!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);if(canEdit)markEnd(d.id);setTimeout(refresh,0);return;}
   else return;
   render();
 });
@@ -1852,7 +1852,7 @@ document.addEventListener("input",function(e){
   if(d.tn!==undefined){if(!canEdit)return;S.tn=Object.assign({},S.tn||{});var tv2=t.value.replace(/\s+/g," ").trim().slice(0,40);if(tv2)S.tn[d.tn]=tv2;else delete S.tn[d.tn];dn=1;wn();return;}
   if(d.tm!==undefined){if(t.value.trim())S.n[d.tm]=t.value.trim();else delete S.n[d.tm];dn=1;wn();}
   else if(d.ph!==undefined){S.p=Object.assign({},S.p);if(t.value.trim())S.p[d.ph]=t.value.trim();else delete S.p[d.ph];dp=1;wp();}
-  else if(d.id){var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);}
+  else if(d.id){if(!canEdit&&!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);}
 });
 document.addEventListener("click",function(e){
   var t=e.target;
