@@ -368,7 +368,7 @@ var DEFCFG={
   start:960,courts:[1,3,4,5,6,7,9,10,12,13],close:1200,ovc:[3,4],ovclose:1260,erc:[],erclose:1080,
   rrSlot:20,poSlot:25,goldSlot:20,warm:0,
   divs:[{name:"MD Open",pools:2,size:5,adv:3},{name:"MD DUPR 9",pools:2,size:5,adv:3},{name:"WD DUPR 9",pools:2,size:5,adv:3}],
-  bronze:true,goldBo:3,
+  bronze:true,goldBo:3,goldCourts:[],
   rules:{rr:"1 game to 11, win by 2, cap 13",qf:"1 game to 15, win by 2, cap 17",sf:"1 game to 15, win by 2, cap 17",br:"1 game to 15, win by 2, cap 17",gold:"Best of 3, games to 11, win by 2, cap 15",
     notes:"No timeouts during round robin.\nPlayoffs: 1 timeout per team per game.\nGames to 15: switch sides at 8.\nGold: switch sides between games. In Game 3, switch sides at 6."}
 };
@@ -436,6 +436,8 @@ function build(){
       }
       var L2=len[g.kind]+(g.kind==="rr"&&WU&&(!seen[g.a]||!seen[g.b])?WU:0),ci=-1;g.wu=L2>len[g.kind];
       if(g.kind==="gold"&&g.g>1){var pv=PO.filter(function(x){return x.id==="P"+g.di+"g"+(g.g-1);})[0];if(pv){var pi2=free.indexOf(pv.court);if(pi2>=0&&CEND[pv.court]-t>=L2)ci=pi2;}}
+      var GC=(CFG.goldCourts||[]).filter(function(c){return COURTS.indexOf(c)>=0;});
+      if(ci<0&&g.kind==="gold"&&GC.length){var pref=GC[g.di%GC.length],GO=[pref].concat(GC.filter(function(c){return c!==pref;}));for(var gi=0;gi<GO.length&&ci<0;gi++){var fi=free.indexOf(GO[gi]);if(fi>=0&&CEND[GO[gi]]-t>=L2)ci=fi;}if(ci<0)return;}
       if(ci<0)for(var i=0;i<free.length;i++){if(CEND[free[i]]-t>=L2){ci=i;break;}}
       if(ci<0)return;
       g.court=free.splice(ci,1)[0];g.slot=s;picks.push(g);
@@ -960,6 +962,7 @@ function vFormat(){
   h+='<div class="fg"><label>Start time<input type="time" data-cf="start" value="'+m2t(D.start)+'"'+dis+'></label>';
   h+='<label>Courts (comma between)<input type="text" data-cf="courts" value="'+esc(D.courts.join(", "))+'"'+dis+'></label>';
   h+='<label>Courts close at<input type="time" data-cf="close" value="'+m2t(D.close)+'"'+dis+'></label>';
+  h+='<label>Gold match courts (blank = any)<input type="text" data-cf="goldCourts" value="'+esc((D.goldCourts||[]).join(", "))+'"'+dis+'></label>';
   h+='<label>Overflow courts (open later)<input type="text" data-cf="ovc" value="'+esc(D.ovc.join(", "))+'"'+dis+'></label>';
   h+='<label>Overflow courts close at<input type="time" data-cf="ovclose" value="'+m2t(D.ovclose)+'"'+dis+'></label>';
   h+='<label>Round robin slot (min)<input type="number" min="10" max="60" data-cf="rrSlot" value="'+D.rrSlot+'"'+dis+'></label>';
@@ -1003,7 +1006,7 @@ function cfgInput(t){
   if(!DRAFT)DRAFT=mkDraft();var d=t.dataset;
   if(d.cf){var k=d.cf;
     if(k==="start"||k==="close"||k==="ovclose")DRAFT[k]=t2m(t.value);
-    else if(k==="courts"||k==="ovc")DRAFT[k]=readCourts(t.value);
+    else if(k==="courts"||k==="ovc"||k==="goldCourts")DRAFT[k]=readCourts(t.value);
     else if(k==="bronze")DRAFT.bronze=t.checked;
     else DRAFT[k]=+t.value;}
   else if(d.dv!==undefined){var dv=DRAFT.divs[+d.dv];if(d.k==="teams"||d.k==="pools"){var tot=d.k==="teams"?Math.max(3,+t.value||3):divTot(dv),pn=d.k==="pools"?Math.max(1,+t.value||1):dv.pools;dv.pools=pn;dv.size=Math.ceil(tot/pn);dv.short=dv.size*pn-tot;return;}
