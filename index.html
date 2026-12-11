@@ -383,7 +383,11 @@ function rrRounds(n){
 function brk(n,bronze,bo){
   var N=[],semis=null,fa,fb;
   function Sd(k){return {seed:k};} function Wn(k){return {win:k};} function Ln(k){return {lose:k};}
-  if(n===8){N.push({k:"q1",t:"qf",a:Sd(1),b:Sd(8)},{k:"q2",t:"qf",a:Sd(4),b:Sd(5)},{k:"q3",t:"qf",a:Sd(2),b:Sd(7)},{k:"q4",t:"qf",a:Sd(3),b:Sd(6)});semis=[[Wn("q1"),Wn("q2")],[Wn("q3"),Wn("q4")]];}
+  if(n===16){N.push({k:"r1",t:"ro",a:Sd(1),b:Sd(16)},{k:"r2",t:"ro",a:Sd(8),b:Sd(9)},{k:"r3",t:"ro",a:Sd(4),b:Sd(13)},{k:"r4",t:"ro",a:Sd(5),b:Sd(12)},{k:"r5",t:"ro",a:Sd(2),b:Sd(15)},{k:"r6",t:"ro",a:Sd(7),b:Sd(10)},{k:"r7",t:"ro",a:Sd(3),b:Sd(14)},{k:"r8",t:"ro",a:Sd(6),b:Sd(11)});
+    N.push({k:"q1",t:"qf",a:Wn("r1"),b:Wn("r2")},{k:"q2",t:"qf",a:Wn("r3"),b:Wn("r4")},{k:"q3",t:"qf",a:Wn("r5"),b:Wn("r6")},{k:"q4",t:"qf",a:Wn("r7"),b:Wn("r8")});semis=[[Wn("q1"),Wn("q2")],[Wn("q3"),Wn("q4")]];}
+  else if(n===12){N.push({k:"r1",t:"ro",a:Sd(8),b:Sd(9)},{k:"r2",t:"ro",a:Sd(5),b:Sd(12)},{k:"r3",t:"ro",a:Sd(7),b:Sd(10)},{k:"r4",t:"ro",a:Sd(6),b:Sd(11)});
+    N.push({k:"q1",t:"qf",a:Sd(1),b:Wn("r1")},{k:"q2",t:"qf",a:Sd(4),b:Wn("r2")},{k:"q3",t:"qf",a:Sd(2),b:Wn("r3")},{k:"q4",t:"qf",a:Sd(3),b:Wn("r4")});semis=[[Wn("q1"),Wn("q2")],[Wn("q3"),Wn("q4")]];}
+  else if(n===8){N.push({k:"q1",t:"qf",a:Sd(1),b:Sd(8)},{k:"q2",t:"qf",a:Sd(4),b:Sd(5)},{k:"q3",t:"qf",a:Sd(2),b:Sd(7)},{k:"q4",t:"qf",a:Sd(3),b:Sd(6)});semis=[[Wn("q1"),Wn("q2")],[Wn("q3"),Wn("q4")]];}
   else if(n===6){N.push({k:"q1",t:"qf",a:Sd(3),b:Sd(6)},{k:"q2",t:"qf",a:Sd(4),b:Sd(5)});semis=[[Sd(1),Wn("q2")],[Sd(2),Wn("q1")]];}
   else if(n===4){semis=[[Sd(1),Sd(4)],[Sd(2),Sd(3)]];}
   if(semis){N.push({k:"s1",t:"sf",a:semis[0][0],b:semis[0][1]},{k:"s2",t:"sf",a:semis[1][0],b:semis[1][1]});fa=Wn("s1");fb=Wn("s2");if(bronze)N.push({k:"b",t:"br",a:Ln("s1"),b:Ln("s2")});}
@@ -394,12 +398,13 @@ function brk(n,bronze,bo){
 }
 function poName(p,short){
   var n=p.k.slice(1);
+  if(p.t==="ro")return short?"R"+n:"First round "+n;
   if(p.t==="qf")return short?"QF"+n:"Quarterfinal "+n;
   if(p.t==="sf")return short?"SF"+n:"Semifinal "+n;
   if(p.t==="br")return "Bronze";
   return CFG.goldBo>1?(short?"Gold G"+p.g:"Gold Game "+p.g):"Gold";
 }
-function phName(s){if(s.seed)return "Seed "+s.seed;var k=s.win||s.lose,n=k.slice(1),nm2=k.charAt(0)==="q"?"QF"+n:"SF"+n;return (s.win?"Winner ":"Loser ")+nm2;}
+function phName(s){if(s.seed)return "Seed "+s.seed;var k=s.win||s.lose,n=k.slice(1),nm2=k.charAt(0)==="r"?"R"+n:k.charAt(0)==="q"?"QF"+n:"SF"+n;return (s.win?"Winner ":"Loser ")+nm2;}
 function build(){
   var L="ABCDEFGHIJKLMNOPQRSTUVWXYZ",pi=0,games=[];
   POOLS={};PDIV={};M=[];PO=[];DIVN=CFG.divs.map(function(d){return d.name;});
@@ -415,7 +420,7 @@ function build(){
     brk(d.n,CFG.bronze,CFG.goldBo).forEach(function(x){PO.push({id:"P"+di+x.k,k:x.k,t:x.t,g:x.g,kind:x.t,di:di,div:d.name,src:[x.a,x.b],deps:x.deps.map(function(k){return "P"+di+k;})});});
   });
   /* lay the games out on courts, slot by slot */
-  var len={rr:CFG.rrSlot,qf:CFG.poSlot,sf:CFG.poSlot,br:CFG.poSlot,gold:CFG.goldSlot};
+  var len={rr:CFG.rrSlot,ro:CFG.poSlot,qf:CFG.poSlot,sf:CFG.poSlot,br:CFG.poSlot,gold:CFG.goldSlot};
   var todo=games.concat(PO),placed={},t=CFG.start,s=0,guard=0,lastEnd=t,rrEnd=t,seen={},WU=Math.max(0,+CFG.warm||0);T=[];
   while(todo.length&&guard++<400){
     var rrLeft={};todo.forEach(function(g){if(g.kind==="rr")rrLeft[g.di]=(rrLeft[g.di]||0)+1;});
@@ -504,9 +509,26 @@ function h2hSort(l,pool){
 function seeds(di){
   var d=CFG.divs[di],l=[];
   if(ovr(d)){d.pl.forEach(function(p){stand(p).forEach(function(x,i){x.rk=i;l.push(x);});});return l.sort(oCmp).slice(0,d.n).map(function(x){return x.t;});}
-  var un=d.pl.some(function(p){return POOLS[p].length!==d.size;});
-  d.pl.forEach(function(p){l=l.concat(stand(p).slice(0,d.adv));});
-  return l.sort(un?oCmp:cmp).map(function(x){return x.t;});
+  var un=d.pl.some(function(p){return POOLS[p].length!==d.size;}),C=un?oCmp:cmp,out=[];
+  /* pool winners are seeded first, then runners-up, and so on; within each place, by record */
+  for(var pl=0;pl<d.adv;pl++){var grp=[];d.pl.forEach(function(p){var x=stand(p)[pl];if(x){x.rk=pl;grp.push(x);}});out=out.concat(grp.sort(C).map(function(x){return x.t;}));}
+  return poolApart(out,d.n);
+}
+/* reorder the lower seeds of the first round so teams from the same pool don't meet straight away */
+var PAC={};
+function poolApart(o,n){
+  var ck=n+'|'+o.join(',');if(PAC[ck])return PAC[ck].slice();var res=poolApart0(o,n);PAC[ck]=res;return res.slice();
+}
+function poolApart0(o,n){
+  var pairs=[];brk(n,false,1).forEach(function(x){if(x.a.seed&&x.b.seed)pairs.push([x.a.seed,x.b.seed]);});
+  if(pairs.length<2||pairs.length>8)return o;
+  var lo=pairs.map(function(p){return p[1];}),hi=pairs.map(function(p){return p[0];}),best=null,bc=1e9,bd=1e9;
+  function pool(seed){var t=o[seed-1];return t?t.charAt(0):null;}
+  function rec(i,used,perm){if(i===lo.length){var c=0,dd=0;perm.forEach(function(sd,k){if(pool(hi[k])&&pool(hi[k])===pool(sd))c++;dd+=Math.abs(sd-lo[k]);});if(c<bc||(c===bc&&dd<bd)){bc=c;bd=dd;best=perm.slice();}return;}
+    for(var j=0;j<lo.length;j++)if(!used[j]){used[j]=1;perm.push(lo[j]);rec(i+1,used,perm);perm.pop();used[j]=0;}}
+  rec(0,{},[]);
+  if(!best||bc===0&&best.every(function(sd,k){return sd===lo[k];}))return o;
+  var r=o.slice();best.forEach(function(sd,k){r[lo[k]-1]=o[sd-1];});return r;
 }
 function done(di){return M.filter(function(m){return m.di===di;}).every(function(m){return sc(m.id);});}
 /* playoffs show real teams only after the scorekeeper activates them (pool play must be complete) */
@@ -602,7 +624,7 @@ function stats(){
 function vStats(){
   var R=stats(),h='<h2 class="dvh">Match times</h2><div class="fbox">';
   if(!R.length)return h+'<p class="sub" style="margin:0">No timed matches yet. A match is timed from when you tap <b>Start match</b> to when its score is entered.</p></div>';
-  var L={rr:"Round robin",qf:"Quarterfinals",sf:"Semifinals",br:"Bronze",gold:"Gold games"};
+  var L={rr:"Round robin",ro:"First round",qf:"Quarterfinals",sf:"Semifinals",br:"Bronze",gold:"Gold games"};
   function summ(xs){xs=xs.slice().sort(function(a,b){return a-b;});var n=xs.length,avg=xs.reduce(function(a,b){return a+b;},0)/n;return {n:n,avg:avg,med:xs[Math.floor((n-1)/2)],min:xs[0],max:xs[n-1]};}
   function f(x){return x.toFixed(1);}
   h+='<table class="fmtt"><tr><th class="l">Round</th><th>Games</th><th>Average</th><th>Median</th><th>Shortest</th><th>Longest</th></tr>';
@@ -778,10 +800,18 @@ function bracketSVG(di,opts){
   var s1=P("s1"),s2=P("s2"),g1=P("g1"),br=P("b");
   /* first round: 8 slots for 6 or 8 team brackets (byes shown for 6) */
   var r0=null;
-  if(n===8)r0=[{m:P("q1")},{m:P("q2")},{m:P("q3")},{m:P("q4")}];
+  if(n===8||n===12||n===16)r0=[{m:P("q1")},{m:P("q2")},{m:P("q3")},{m:P("q4")}];
   else if(n===6)r0=[{bye:{seed:1}},{m:P("q2")},{bye:{seed:2}},{m:P("q1")}];
   var heads=[],c0=[],cS=[],cG;
-  if(r0){var sp=BH+30;r0.forEach(function(s,i){c0.push(T0+14+(i+0.5)*sp);});H=T0+14+4*sp;
+  if(n===16){/* first round: 8 matches, feeding the quarterfinals in pairs */
+    var sp16=BH+24,cr=[];for(var ri=0;ri<8;ri++){cr.push(T0+14+(ri+0.5)*sp16);svg+=matchBox(P("r"+(ri+1)),x,cr[ri]);}
+    for(var qi=0;qi<4;qi++){c0.push((cr[2*qi]+cr[2*qi+1])/2);svg+=join(x+BW,cr[2*qi],cr[2*qi+1],x+COL);}
+    heads.push([x,"First round"]);x+=COL;H=T0+14+8*sp16;
+  }else if(n===12){/* first round: 4 matches, each feeding the bottom of a quarterfinal */
+    var sp12=BH+30;for(var qj=0;qj<4;qj++){var cy=T0+14+(qj+0.5)*sp12;c0.push(cy);svg+=matchBox(P("r"+(qj+1)),x,cy+LH/2)+line(x+BW,cy+LH/2,x+COL);}
+    heads.push([x,"First round"]);x+=COL;H=T0+14+4*sp12;
+  }
+  if(r0){var sp=BH+30;if(!c0.length){r0.forEach(function(s,i){c0.push(T0+14+(i+0.5)*sp);});H=T0+14+4*sp;}
     r0.forEach(function(s,i){svg+=s.m?matchBox(s.m,x,c0[i]):byeBox(x,c0[i],s.bye);});
     heads.push([x,n===6?"Quarterfinal":"Quarterfinal"]);
     cS=[(c0[0]+c0[1])/2,(c0[2]+c0[3])/2];
@@ -863,17 +893,21 @@ function fmtBox(full){
     var ds=grp[k],d=ds[0],n=d.n,names=ds.length===CFG.divs.length&&ds.length>1?'All divisions':ds.map(function(x){return esc(x.name);}).join(', ');
     if(full)names='Playoffs'+(names==='All divisions'||CFG.divs.length===1?'':' ('+names+')');
     h+='<li><b>'+names+':</b> '+(ovr(d)?'top '+n+' teams overall advance, ranked across all pools by win %, then point differential per game. ':'top '+d.adv+' from '+(d.pools>1?'each pool':'the pool')+' advance ('+n+' teams). ');
-    if(n===6)h+='Seeds 1 and 2 get a bye. Quarterfinals: 3 v 6 and 4 v 5. Semifinals: 1 v winner of 4 v 5, and 2 v winner of 3 v 6.';
+    if(n===16)h+='First round: 1 v 16, 8 v 9, 4 v 13, 5 v 12, 2 v 15, 7 v 10, 3 v 14, 6 v 11. Then quarterfinals, semifinals and the final.';
+    else if(n===12)h+='Seeds 1 to 4 get a bye to the quarterfinals. First round: 5 v 12, 6 v 11, 7 v 10, 8 v 9. Quarterfinals: 1 v winner of 8 v 9, 4 v winner of 5 v 12, 2 v winner of 7 v 10, 3 v winner of 6 v 11.';
+    else if(n===6)h+='Seeds 1 and 2 get a bye. Quarterfinals: 3 v 6 and 4 v 5. Semifinals: 1 v winner of 4 v 5, and 2 v winner of 3 v 6.';
     else if(n===8)h+='Quarterfinals: 1 v 8, 4 v 5, 2 v 7, 3 v 6. Semifinals: winners meet.';
     else if(n===4)h+='Semifinals: 1 v 4 and 2 v 3.';
     else if(n===2)h+='Seeds 1 and 2 play for gold.';
     h+='</li>';
   });
   var mp=Math.max.apply(null,CFG.divs.map(function(d){return d.pools;}));h+='<li><b>Ties in a pool:</b> if teams have the same number of wins, head-to-head decides (the team that won the game between them ranks higher). If that doesn\'t settle it, point differential, then points scored.</li>';
-  h+='<li>Playoff seeds are ranked by wins, then point differential, then points scored'+(mp>2?', across all pools':mp===2?', across both pools':'')+'.</li>';
+  if(CFG.divs.some(function(d){return !ovr(d)&&d.pools>1;}))h+='<li>Pool winners are seeded first, then runners-up, and so on. Within each group, seeds go by wins, then point differential, then points scored. Lower seeds can be swapped so teams from the same pool don\'t meet in the first playoff round.</li>';
+  else h+='<li>Playoff seeds are ranked by wins, then point differential, then points scored'+(mp>2?', across all pools':mp===2?', across both pools':'')+'.</li>';
   if(CFG.bronze)h+='<li>The two semifinal losers play for bronze.</li>';
   if(+CFG.warm)h+='<li><b>Warm-up:</b> every team gets a '+(+CFG.warm)+'-minute warm-up on court before their first match.</li>';
   h+='</ul><table class="fmtt"><tr><th class="l">Round</th><th class="l">Scoring</th></tr><tr><td class="l">Round robin</td><td class="l">'+esc(R.rr)+'</td></tr>';
+  if(CFG.divs.some(function(d){return d.n>=12;}))h+='<tr><td class="l">First round</td><td class="l">'+esc(R.ro||R.qf)+'</td></tr>';
   if(CFG.divs.some(function(d){return d.n>=6;}))h+='<tr><td class="l">Quarterfinals</td><td class="l">'+esc(R.qf)+'</td></tr>';
   if(CFG.divs.some(function(d){return d.n>=4;}))h+='<tr><td class="l">Semifinals</td><td class="l">'+esc(R.sf)+'</td></tr>';
   if(CFG.bronze)h+='<tr><td class="l">Bronze</td><td class="l">'+esc(R.br)+'</td></tr>';
@@ -980,7 +1014,7 @@ function vFormat(){
       '<td>'+(lock||D.divs.length<2?'':'<button class="rmx" data-rmdv="'+i+'" title="Remove division" aria-label="Remove '+esc(d.name)+'">&times;</button>')+'</td></tr>';
   });
   h+='</table>'+(lock?'':'<button class="cp" data-adddv="1">Add division</button>');
-  h+='<p class="sub">Playoff teams per division must be 2, 4, 6 or 8. Enter the number of <b>Pools</b> and total <b>Teams</b>; teams are split as evenly as possible (14 teams in 3 pools = 5, 5, 4). Registered teams keep their spots; if a pool shrinks, its last spot is removed, so move anyone sitting in it first. <b>Top overall</b> ranks every team in the division together by win %, then point differential per game, so a pool with fewer games is not penalised.</p>';
+  h+='<p class="sub">Playoff teams per division must be 2, 4, 6, 8, 12 or 16. Enter the number of <b>Pools</b> and total <b>Teams</b>; teams are split as evenly as possible (14 teams in 3 pools = 5, 5, 4). Registered teams keep their spots; if a pool shrinks, its last spot is removed, so move anyone sitting in it first. <b>Top overall</b> ranks every team in the division together by win %, then point differential per game, so a pool with fewer games is not penalised.</p>';
   h+='<div class="fg"><label class="ckl"><input type="checkbox" data-cf="bronze"'+(D.bronze?' checked':'')+dis+'> Bronze match</label>';
   h+='<label>Gold is best of<select data-cf="goldBo"'+dis+'>'+[1,3,5].map(function(n){return '<option'+(D.goldBo===n?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label></div>';
   h+='<h3>Scoring rules (shown to players)</h3><div class="fg">';
@@ -995,7 +1029,7 @@ function vFormat(){
 }
 function fmtErrors(D){
   var e=[];
-  D.divs.forEach(function(d){var n=divN(d),sh=+d.short||0,tot=d.pools*d.size-Math.min(sh,d.pools);if(!d.name)e.push("Every division needs a name.");if(sh>=d.pools&&sh)e.push(d.name+": set Teams /pool to the bigger pool size; only some pools can be one short.");if(d.size-(sh?1:0)<3)e.push(d.name+": every pool needs at least 3 teams.");if(!ovr(d)&&d.adv>d.size-(sh?1:0))e.push(d.name+": can't advance more teams than are in a pool.");if(ovr(d)&&n>tot)e.push(d.name+": can't advance more teams than the division has.");if([2,4,6,8].indexOf(n)<0)e.push(d.name+": "+n+" playoff teams. It needs to be 2, 4, 6 or 8.");});
+  D.divs.forEach(function(d){var n=divN(d),sh=+d.short||0,tot=d.pools*d.size-Math.min(sh,d.pools);if(!d.name)e.push("Every division needs a name.");if(sh>=d.pools&&sh)e.push(d.name+": set Teams /pool to the bigger pool size; only some pools can be one short.");if(d.size-(sh?1:0)<3)e.push(d.name+": every pool needs at least 3 teams.");if(!ovr(d)&&d.adv>d.size-(sh?1:0))e.push(d.name+": can't advance more teams than are in a pool.");if(ovr(d)&&n>tot)e.push(d.name+": can't advance more teams than the division has.");if([2,4,6,8,12,16].indexOf(n)<0)e.push(d.name+": "+n+" playoff teams. It needs to be 2, 4, 6, 8, 12 or 16.");});
   D.divs.forEach(function(d){var od=d._o!=null?CFG.divs[d._o]:null;if(!od||!od.pl)return;
     od.pl.forEach(function(P,p){var keep=p<d.pools?psz(d,p):0;(POOLS[P]||[]).forEach(function(c,k){if(k>=keep&&players(c).some(Boolean))e.push(d.name+": "+(plnames(c)||nm(c)||c)+" is in a spot that would be removed (Pool "+P+", spot "+(k+1)+"). Move them to an open spot first.");});});});
   if(!D.courts.length)e.push("Add at least one court.");
@@ -1265,10 +1299,11 @@ var REFID=null,REFCT="",REFSETUP=null,REFSAVED=null,REFCANCEL=null;
 function RF(){return S.rf||(S.rf={});}
 function isRefUser(){return !!(window.KC_ROLE&&window.KC_ROLE.ref);}
 function canRef(){return canEdit||isRefUser();}
-function poType(id){var k=String(id).replace(/^P\d+/,"");return k.charAt(0)==="q"?"qf":k.charAt(0)==="s"?"sf":k.charAt(0)==="b"?"br":"gold";}
+function ruleTxt(t){return String(CFG.rules[t]||(t==="ro"?CFG.rules.qf:"")||"");}
+function poType(id){var k=String(id).replace(/^P\d+/,"");return k.charAt(0)==="r"?"ro":k.charAt(0)==="q"?"qf":k.charAt(0)==="s"?"sf":k.charAt(0)==="b"?"br":"gold";}
 function goldNum(id){var m=String(id).match(/g(\d+)$/);return m?+m[1]:1;}
 function refRule(g){
-  var t=g.po?poType(g.id):"rr",txt=String(CFG.rules[t]||""),m=txt.match(/to\s*(\d+)/i),c=txt.match(/cap\s*(\d+)/i);
+  var t=g.po?poType(g.id):"rr",txt=ruleTxt(t),m=txt.match(/to\s*(\d+)/i),c=txt.match(/cap\s*(\d+)/i);
   var to=m?+m[1]:(t==="rr"||t==="gold"?11:15),cap=c?+c[1]:null;
   var sw=null,last=t==="gold"&&CFG.goldBo>1&&goldNum(g.id)===CFG.goldBo;
   if(last)sw=Math.ceil(to/2);else if(to>=15)sw=Math.ceil(to/2);
@@ -1624,7 +1659,7 @@ function outlook(me){
   var mine=l.filter(function(x){return x.t===me;})[0],rank=l.indexOf(mine)+1;
   if(done(di)&&!poOn(di))return {cls:"mid",t:"Pool play is over. Playoff seeds are announced when the playoffs start."};
   if(poOn(di)){var sd=seeds(di),sn=sd.indexOf(me);
-    return sn>=0?{cls:"in",t:"Through to the playoffs as Seed "+(sn+1)+(sn<2&&d.n===6?" (bye to the semifinals)":"")+"."}:{cls:"out",t:"Pool play is over. You finished "+rank+" in Pool "+pool+" and did not make the playoffs."};}
+    return sn>=0?{cls:"in",t:"Through to the playoffs as Seed "+(sn+1)+(sn<2&&d.n===6?" (bye to the semifinals)":sn<4&&d.n===12?" (bye to the quarterfinals)":"")+"."}:{cls:"out",t:"Pool play is over. You finished "+rank+" in Pool "+pool+" and did not make the playoffs."};}
   var others=l.filter(function(x){return x.t!==me;});
   if(!pm.some(function(m){return sc(m.id);}))return {cls:"mid",t:"Pool play hasn't started. Top "+adv+" in Pool "+pool+" advance to the playoffs."};
   var canCatch=others.filter(function(x){return x.w+left[x.t]>=mine.w;}).length;
@@ -1656,7 +1691,7 @@ function dayList(me){
   if(!mine.some(function(g){return g.po;}))h+='<div class="dr"><span class="dt">Playoffs</span><span class="dm">'+(poOn(di)&&seeds(di).indexOf(me)<0?'Not this time':'If you advance, your games appear here')+'</span><span class="ds"></span></div>';
   return h+'</div>';
 }
-function phLabel(g){var t=poType(g.id);return t==="qf"?"Quarterfinal":t==="sf"?"Semifinal":t==="br"?"Bronze":"Gold"+(CFG.goldBo>1?" G"+goldNum(g.id):"");}
+function phLabel(g){var t=poType(g.id);return t==="ro"?"First round":t==="qf"?"Quarterfinal":t==="sf"?"Semifinal":t==="br"?"Bronze":"Gold"+(CFG.goldBo>1?" G"+goldNum(g.id):"");}
 function poolMini(me){
   var pool=me.charAt(0),adv=advN(pool),h='<table class="mini"><tr><th>#</th><th class="l">Pool '+pool+'</th><th>W-L</th><th>+/-</th></tr>';
   stand(pool).forEach(function(x,i){var d=x.pf-x.pa;h+='<tr class="'+(i<adv?'adv':'')+(x.t===me?' me':'')+'"><td>'+(i+1)+'</td><td class="l">'+esc(nm(x.t))+'</td><td>'+x.w+'-'+x.l+'</td><td>'+(d>0?'+':'')+d+'</td></tr>';});
@@ -1800,7 +1835,7 @@ function slipGames(){
   });
   return out.sort(function(x,y){return x.court-y.court||x.slot-y.slot;});
 }
-function slipRule(g){var t=g.po?poType(g.id):"rr",r=refRule(g);return {txt:String(CFG.rules[t]||""),to:r.to,cap:r.cap,sw:r.sw,tos:r.tos};}
+function slipRule(g){var t=g.po?poType(g.id):"rr",r=refRule(g);return {txt:ruleTxt(t),to:r.to,cap:r.cap,sw:r.sw,tos:r.tos};}
 function slipTeam(t,ph,n){
   var nmx=t?nm(t):(ph||"");
   return '<div class="slt"><div class="sltl">TEAM '+n+'</div><div class="sltn">'+esc(nmx||" ")+'</div>'+(t&&tnm(t)&&plnames(t)?'<div class="sltp">'+esc(plnames(t))+'</div>':(t?'':'<div class="sltline"></div>'))+'</div>';
