@@ -73,6 +73,9 @@ button.cp{background:var(--card);color:var(--accent)}
 textarea.gm{width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:6px}
 .mvsel{width:100%;box-sizing:border-box;font:inherit;font-size:.8rem;padding:6px;margin-top:2px;border:1px dashed var(--line);border-radius:8px;background:var(--bg);color:var(--muted)}
 .mvmsg{padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--adv);font-size:.85rem}
+.phdr{display:flex;gap:6px}.phdr input[type=tel]{flex:1;min-width:0}
+.tc input.drin{width:86px;flex:0 0 86px;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-align:center}
+.drbar{margin:14px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.85rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tc input[type=tel]{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .seg{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--accent);border-radius:8px;overflow:hidden}
 .seg button{flex:1;padding:8px;border:0;background:var(--card);color:var(--accent);font:inherit;font-weight:600;font-size:.82rem}
@@ -454,7 +457,7 @@ function CLS(di){var k=dk(di);return k?"dv-"+k:["o","d","w","x"][di%4];}
 
 var S={s:{},n:{},c:{}},F={div:lsGet("kc_div")||"",court:""},tab=lsGet("kc_tab")||"scores",armed=false,db=null,canEdit=!(window.claude&&window.claude.use),pn=0,ld={},dn=0,ds=0,dc=0,MY=lsGet("kc_my")||"",ST="Offline mode: saved in this browser only.",q={};
 try{var raw=localStorage.getItem("pbscore1");if(raw)S=JSON.parse(raw);}catch(e){}
-S.s=S.s||{};S.n=S.n||{};S.c=S.c||{};S.p=S.p||{};S.mv=S.mv||{};S.st=S.st||{};S.en=S.en||{};S.cp=S.cp||{};S.pl=S.pl||{};S.lv=S.lv||{};var TX=null,dp=0,dmv=0;
+S.s=S.s||{};S.n=S.n||{};S.c=S.c||{};S.p=S.p||{};S.mv=S.mv||{};S.st=S.st||{};S.en=S.en||{};S.cp=S.cp||{};S.pl=S.pl||{};S.dr=S.dr||{};S.lv=S.lv||{};var TX=null,dp=0,dmv=0;
 function setCfg(v){CFG=JSON.parse(JSON.stringify(DEFCFG));if(v){Object.keys(v).forEach(function(k){if(k==="rules")Object.assign(CFG.rules,v.rules);else CFG[k]=v[k];});}build();}
 setCfg(S.f||null);
 function save(){if(db)return;try{localStorage.setItem("pbscore1",JSON.stringify(S));}catch(e){}}
@@ -1055,7 +1058,7 @@ function remapTeams(link,oldPl,oldSz){
   if(!wsame){S.wl=nwl;wwl();}
   if(same)return;
   function mv(o){var r={};Object.keys(o||{}).forEach(function(c){if(map[c])r[map[c]]=o[c];});return r;}
-  S.n=mv(S.n);S.pl=mv(S.pl);S.tn=mv(S.tn);S.c=mv(S.c);S.cp=mv(S.cp);S.p=mv(S.p);dn=1;
+  S.n=mv(S.n);S.pl=mv(S.pl);S.tn=mv(S.tn);S.c=mv(S.c);S.cp=mv(S.cp);S.p=mv(S.p);S.dr=mv(S.dr||{});dn=1;
   wn();wc();wp();
 }
 function clearAll(){
@@ -1126,17 +1129,19 @@ function vTeams(){
   var h='<div class="cki'+(nin===all.length?' done':'')+'">Check-in: <b>'+nin+' of '+all.length+'</b> teams &middot; <b>'+pin2+' of '+(all.length*2)+'</b> players</div>';
   h+='<input type="search" class="srch" data-srch="1" value="'+esc(SEARCH)+'" placeholder="Search by player, team or code (e.g. A3)" aria-label="Search teams">';
   h+='<div class="txb" style="margin:6px 0 8px"><button class="cp" data-ckall="1">Check in all</button><button class="cp" data-ckall="0">Uncheck all</button></div>';
-  if(MVMSG)h+='<div class="mvmsg">'+MVMSG.t+(MVMSG.u?' <button class="cp" data-mvundo="'+MVMSG.u+'">Undo</button>':'')+'</div>';
+  if(MVMSG)h+='<div class="mvmsg">'+MVMSG.t+(MVMSG.u?' <button class="cp" data-mvundo="'+MVMSG.u+'">Undo</button>':'')+(MVMSG.bu&&BALUNDO?' <button class="cp" data-balundo="1">Undo</button>':'')+'</div>';
   h+='<p class="sub">Tick each player as they arrive. A team is checked in when both players are. Type player names in the boxes; they show everywhere. Phone numbers are for texts and only you can see them.</p><p class="sub" id="nores" style="display:none">No team matches that search.</p>';
+  var lastDi=-1;
   Object.keys(POOLS).forEach(function(p){
-    var pc=POOLS[p].filter(function(t){return S.c[t];}).length;
-    h+='<div class="pw"><h3>'+esc(DIVN[PDIV[p]])+', Pool '+p+' <span class="pc">'+pc+' of '+POOLS[p].length+' checked in</span></h3><div class="tg">';
+    var pc=POOLS[p].filter(function(t){return S.c[t];}).length,av=poolAvg(p);
+    if(PDIV[p]!==lastDi){lastDi=PDIV[p];var dav=divAvgs(lastDi);h+='<div class="drbar"><b>'+esc(DIVN[lastDi])+'</b> team DUPR by pool: '+dav+' <button class="cp" data-bal="'+lastDi+'">Balance pools by DUPR</button></div>';}
+    h+='<div class="pw"><h3>'+esc(DIVN[PDIV[p]])+', Pool '+p+' <span class="pc">'+pc+' of '+POOLS[p].length+' checked in'+(av?' &middot; avg DUPR '+av.a.toFixed(2)+(av.n<POOLS[p].filter(hasTeam).length?' ('+av.n+' entered)':''):'')+'</span></h3><div class="tg">';
     POOLS[p].forEach(function(t){
       var c=cpOf(t),pl=players(t),both=c[0]&&c[1],one=c[0]||c[1];
       h+='<div class="tc'+(both?' in':one?' half':'')+'" data-s="'+t+'"><div class="tch"><b>'+t+'</b><em>'+(both?'Checked in':one?'1 of 2 here':'Not checked in')+'</em></div>';
       h+='<input type="text" class="tnin" data-tn="'+t+'" value="'+esc(tnm(t))+'" placeholder="Team name (optional)" aria-label="Team name for '+t+'">';
       [0,1].forEach(function(i){h+='<label class="prw"><input type="checkbox" data-pck="'+t+'|'+i+'"'+(c[i]?' checked':'')+' aria-label="Player '+(i+1)+' of '+t+' checked in"><input type="text" data-pn="'+t+'|'+i+'" value="'+esc(pl[i])+'" placeholder="Player '+(i+1)+'"></label>';});
-      h+='<input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone numbers, comma between" aria-label="Phone numbers for '+t+'">';
+      h+='<div class="phdr"><input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone(s)" aria-label="Phone numbers for '+t+'"><input type="text" inputmode="decimal" class="drin" data-dr="'+t+'" value="'+esc(S.dr[t]||"")+'" placeholder="Team DUPR" aria-label="Team DUPR for '+t+'"></div>';
       h+=mvSelect(t)+'</div>';
     });
     h+='</div></div>';
@@ -1144,6 +1149,39 @@ function vTeams(){
   h+=vWait()+vPrint()+vPlayerView()+vStats()+vFormat()+vInfo();
   return h;
 }
+/* ---- team DUPR: pool averages and balancing ---- */
+function drv(t){var v=parseFloat(String((S.dr||{})[t]||"").replace(",","."));return isNaN(v)?null:v;}
+function poolAvg(p){var xs=POOLS[p].map(drv).filter(function(v){return v!==null;});if(!xs.length)return null;return {a:xs.reduce(function(a,b){return a+b;},0)/xs.length,n:xs.length};}
+function divAvgs(di){return CFG.divs[di].pl.map(function(p){var a=poolAvg(p);return p+' '+(a?a.a.toFixed(2):'–');}).join(' &middot; ');}
+var BALUNDO=null;
+function balancePools(di){
+  var d=CFG.divs[di],codes=[];d.pl.forEach(function(p){codes=codes.concat(POOLS[p]);});
+  if(codes.some(teamScored)){MVMSG={t:'Can\'t balance: '+esc(d.name)+' already has scores entered.'};render();return;}
+  var teams=codes.filter(hasTeam),missing=teams.filter(function(t){return drv(t)===null;});
+  if(missing.length){MVMSG={t:'Enter a team DUPR for every '+esc(d.name)+' team first. Missing: '+missing.join(', ')+'.'};render();return;}
+  /* snake order: strongest team to Pool A, next to B, ... then back the other way */
+  var sorted=teams.slice().sort(function(a,b){return drv(b)-drv(a);}),P=d.pl,slots={},fill={},dir=1,pi=0,target={};
+  P.forEach(function(p){fill[p]=0;});
+  sorted.forEach(function(t){
+    var guard=0;while((fill[P[pi]]>=POOLS[P[pi]].length)&&guard++<P.length*2){pi+=dir;if(pi>=P.length){pi=P.length-1;dir=-1;}if(pi<0){pi=0;dir=1;}}
+    var p=P[pi];target[t]=POOLS[p][fill[p]];fill[p]++;
+    pi+=dir;if(pi>=P.length){pi=P.length-1;dir=-1;}else if(pi<0){pi=0;dir=1;}
+  });
+  var map={};Object.keys(target).forEach(function(t){map[target[t]]=t;});
+  applyMap(codes,map);
+  var inv={};Object.keys(map).forEach(function(k){inv[map[k]]=k;});BALUNDO={codes:codes,map:inv};
+  MVMSG={t:esc(d.name)+' pools balanced by team DUPR: '+divAvgs(di)+'. Players who picked their team on My team should pick it again.',bu:1};
+  render();
+}
+/* move each team's data to its new spot: map[newCode]=oldCode */
+function applyMap(codes,map){
+  ["n","pl","tn","p","c","cp","dr"].forEach(function(k){var src=Object.assign({},S[k]||{}),o=Object.assign({},S[k]||{});codes.forEach(function(c){delete o[c];});
+    Object.keys(map).forEach(function(nc){var v=src[map[nc]];if(v!==undefined)o[nc]=v;});S[k]=o;});
+  dn=1;dc=1;wn();wc();wp();wdr();
+}
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-bal],[data-balundo]"):null;if(!b||!canEdit)return;
+  if(b.dataset.bal!==undefined)balancePools(+b.dataset.bal);
+  else if(BALUNDO){if(BALUNDO.codes.some(teamScored)){MVMSG={t:'Can\'t undo now: scores have been entered.'};render();return;}applyMap(BALUNDO.codes,BALUNDO.map);BALUNDO=null;MVMSG={t:'Balancing undone.'};render();}});
 /* ---- move or swap a team to any spot, in any division ---- */
 var MVMSG=null;
 function hasTeam(t){return players(t).some(Boolean)||!!(S.n[t])||!!(S.tn&&S.tn[t]);}
@@ -1157,8 +1195,8 @@ function mvSelect(t){
   return h+'</select>';
 }
 function swapTeams(a,b){
-  ["n","pl","tn","p","c","cp"].forEach(function(k){var o=Object.assign({},S[k]||{}),va=o[a],vb=o[b];delete o[a];delete o[b];if(vb!==undefined)o[a]=vb;if(va!==undefined)o[b]=va;S[k]=o;});
-  dn=1;dc=1;wn();wc();wp();
+  ["n","pl","tn","p","c","cp","dr"].forEach(function(k){var o=Object.assign({},S[k]||{}),va=o[a],vb=o[b];delete o[a];delete o[b];if(vb!==undefined)o[a]=vb;if(va!==undefined)o[b]=va;S[k]=o;});
+  dn=1;dc=1;wn();wc();wp();wdr();
 }
 function moveTeam(a,b){
   if(!a||!b||a===b)return;
@@ -1519,7 +1557,7 @@ function render(){NXC=null;FRC=null;
   document.getElementById("nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>';}).join('');
   document.getElementById("st").textContent=ST;
   var fa=document.activeElement,fk=null,fs=null;
-  if(fa&&fa.tagName==="INPUT"&&fa.type!=="checkbox"){var ds2=fa.dataset;["id|i","pn","tn","mysrch","ph","tm","wlnew","srch","rsrch","cf","cr","dv|k"].some(function(k){var ks=k.split("|");if(ds2[ks[0]]===undefined)return false;fk='input'+ks.map(function(x){return '[data-'+x+'="'+String(ds2[x]).replace(/"/g,'\\"')+'"]';}).join('');return true;});try{fs=fa.selectionStart;}catch(e){}}
+  if(fa&&fa.tagName==="INPUT"&&fa.type!=="checkbox"){var ds2=fa.dataset;["id|i","pn","tn","mysrch","ph","tm","wlnew","srch","rsrch","cf","cr","dv|k","dr"].some(function(k){var ks=k.split("|");if(ds2[ks[0]]===undefined)return false;fk='input'+ks.map(function(x){return '[data-'+x+'="'+String(ds2[x]).replace(/"/g,'\\"')+'"]';}).join('');return true;});try{fs=fa.selectionStart;}catch(e){}}
   document.getElementById("app").innerHTML=fns[tab]();
   if(fk){var nf=document.querySelector(fk);if(nf&&!nf.disabled){nf.focus();try{if(fs!=null)nf.setSelectionRange(fs,fs);}catch(e){}}}if(tab==="teams")filterTeams();if(tab==="roster")filterRoster();
   Array.prototype.forEach.call(document.querySelectorAll("select[data-f]"),function(x){x.value=F[x.dataset.f];});
@@ -1840,7 +1878,7 @@ function tryApply(){
     S.s=x;delete SNAP.s;ch=true;}
   if(SNAP.f){if(!(WT.f>SNAP.f.t)){setCfg(SNAP.f.v);DRAFT=null;}delete SNAP.f;ch=true;}
   if(SNAP.rf&&PEND===0){if(!(WT.rf>SNAP.rf.t))S.rf=SNAP.rf.v;delete SNAP.rf;ch=true;}
-  ["n","c","p","mv","st","en","cp","pl","tn","lv","wl","inf","pa"].forEach(function(k){if(SNAP[k]){if(!(WT[k]>SNAP[k].t)){S[k]=SNAP[k].v;if(k==="n")S.nb=SNAP[k].nb;}delete SNAP[k];ch=true;}});
+  ["n","c","p","dr","mv","st","en","cp","pl","tn","lv","wl","inf","pa"].forEach(function(k){if(SNAP[k]){if(!(WT[k]>SNAP[k].t)){S[k]=SNAP[k].v;if(k==="n")S.nb=SNAP[k].nb;}delete SNAP[k];ch=true;}});
   if(ch)render();
 }
 function queueSave(key,fn,done){
@@ -1853,6 +1891,7 @@ function wr(id,v){
   if(!db){save();return;}
   var vv=v.slice();queueSave(id,function(){return db.collection("scores").doc(id).set({a:vv[0],b:vv[1]});},function(){SW[id]={v:vv,t:Date.now()};});
 }
+function wdr(){if(!db){save();return;}var dv=Object.assign({},S.dr);queueSave("dr",function(){return db.doc("private/dupr").set({d:dv});},function(){WT.dr=Date.now();});}
 function wp(){
   if(!db){save();return;}
   var pv=Object.assign({},S.p);queueSave("ph",function(){return db.doc("private/phones").set({p:pv});},function(){WT.p=Date.now();});
@@ -1889,6 +1928,7 @@ document.addEventListener("input",function(e){
   if(d.pn!==undefined){var pp=d.pn.split("|");setPlayerName(pp[0],+pp[1],t.value);return;}
   if(d.tn!==undefined){if(!canEdit)return;S.tn=Object.assign({},S.tn||{});var tv2=t.value.replace(/\s+/g," ").trim().slice(0,40);if(tv2)S.tn[d.tn]=tv2;else delete S.tn[d.tn];dn=1;wn();return;}
   if(d.tm!==undefined){if(t.value.trim())S.n[d.tm]=t.value.trim();else delete S.n[d.tm];dn=1;wn();}
+  else if(d.dr!==undefined){var dvv=t.value.replace(/[^0-9.,]/g,"");if(dvv!==t.value)t.value=dvv;S.dr=Object.assign({},S.dr);if(dvv)S.dr[d.dr]=dvv;else delete S.dr[d.dr];wdr();setTimeout(refresh,0);}
   else if(d.ph!==undefined){S.p=Object.assign({},S.p);if(t.value.trim())S.p[d.ph]=t.value.trim();else delete S.p[d.ph];dp=1;wp();}
   else if(d.id){if(!canEdit&&!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);}
 });
@@ -1932,6 +1972,7 @@ function initDb(){
     db.doc("meta/started").onSnapshot(function(y){ld.t=1;var v=y.exists?y.data():null;SNAP.st={v:Object.assign({},(v&&v.g)||{}),t:Date.now()};tryApply();},function(){});
     db.doc("meta/moves").onSnapshot(function(y){ld.m=1;var v=y.exists?y.data():null;SNAP.mv={v:Object.assign({},(v&&v.m)||{}),t:Date.now()};tryApply();},function(){});
     db.collection("ref").onSnapshot(function(snap){var x={};snap.docs.forEach(function(y){var v=y.data();if(v)x[y.id]=v;});SNAP.rf={v:x,t:Date.now()};tryApply();},function(){});
+    db.doc("private/dupr").onSnapshot(function(y){var v=y.exists?y.data():null;SNAP.dr={v:Object.assign({},(v&&v.d)||{}),t:Date.now()};tryApply();},function(){});
     db.doc("private/phones").onSnapshot(function(y){ld.p=1;var v=y.exists?y.data():null;SNAP.p={v:Object.assign({},(v&&v.p)||{}),t:Date.now()};tryApply();},function(){});
     return claude.use("user").then(function(u){
       if(!u||!u.canEdit)return false;
