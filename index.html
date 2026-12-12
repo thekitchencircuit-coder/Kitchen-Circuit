@@ -1141,7 +1141,7 @@ function vTeams(){
       h+='<div class="tc'+(both?' in':one?' half':'')+'" data-s="'+t+'"><div class="tch"><b>'+t+'</b><em>'+(both?'Checked in':one?'1 of 2 here':'Not checked in')+'</em></div>';
       h+='<input type="text" class="tnin" data-tn="'+t+'" value="'+esc(tnm(t))+'" placeholder="Team name (optional)" aria-label="Team name for '+t+'">';
       [0,1].forEach(function(i){h+='<label class="prw"><input type="checkbox" data-pck="'+t+'|'+i+'"'+(c[i]?' checked':'')+' aria-label="Player '+(i+1)+' of '+t+' checked in"><input type="text" data-pn="'+t+'|'+i+'" value="'+esc(pl[i])+'" placeholder="Player '+(i+1)+'"></label>';});
-      h+='<div class="phdr"><input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone(s)" aria-label="Phone numbers for '+t+'"><input type="text" inputmode="decimal" class="drin" data-dr="'+t+'" value="'+esc(S.dr[t]||"")+'" placeholder="Team DUPR" aria-label="Team DUPR for '+t+'"></div>';
+      h+='<div class="phdr"><input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone(s)" aria-label="Phone numbers for '+t+'"><input type="text" inputmode="decimal" class="drin" data-dr="'+t+'" value="'+esc((S.dr||{})[t]||"")+'" placeholder="Team DUPR" aria-label="Team DUPR for '+t+'"></div>';
       h+=mvSelect(t)+'</div>';
     });
     h+='</div></div>';
@@ -1957,7 +1957,7 @@ function initDb(){
   S={s:{},n:{},c:{},p:{},mv:{},st:{},en:{},cp:{},pl:{},lv:{},rf:{},wl:{},inf:{},pa:{}};setCfg(null);ST="Connecting to live scores...";
   claude.use("db").then(function(d){
     if(!d){ST="Sign in to Claude to see live scores.";render();return;}
-    db=d;S={s:{},n:{},c:{},p:{},mv:{},st:{},en:{},cp:{},pl:{},lv:{},rf:{},wl:{},inf:{},pa:{}};canEdit=false;ST="Connecting to live scores...";render();
+    db=d;S={s:{},n:{},c:{},p:{},mv:{},st:{},en:{},cp:{},pl:{},lv:{},rf:{},wl:{},inf:{},pa:{},dr:{}};canEdit=false;ST="Connecting to live scores...";render();
     var tm=setTimeout(function(){ST="Cannot reach live scores yet. What you see may be out of date.";render();},10000);
     function ok(){clearTimeout(tm);ST=canEdit?"Scorekeeper mode. Scores save live.":isRefUser()?"Referee mode. Pick your match on the Referee tab.":"Live view. Updates automatically.";}
     db.collection("scores").onSnapshot(function(snap){ld.s=1;var x={};snap.docs.forEach(function(y){var v=y.data();if(v)x[y.id]=[v.a,v.b];});SNAP.s={v:x,t:Date.now()};ok();tryApply();},function(){ST="Live scores are unavailable right now.";render();});
