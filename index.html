@@ -234,6 +234,7 @@ html.tvmode #app{font-size:1.05vw}
 html.tvmode body{background:#0a0a0a;background-image:radial-gradient(circle at 15% 0%,rgba(201,220,34,.10),transparent 45%),radial-gradient(circle at 100% 100%,rgba(201,220,34,.06),transparent 40%)}
 .tvlogo{width:5.2vw;height:5.2vw;flex:none;filter:drop-shadow(0 .2vw .6vw rgba(0,0,0,.6))}
 .tvlime{color:#c9dc22}
+.evb{font-size:.55em;font-weight:700;vertical-align:middle;background:#c9dc22;color:#111;border-radius:999px;padding:2px 8px;margin-left:6px}
 .tvtop{border-bottom:.2vw solid #c9dc22;padding-bottom:.8vw}
 .tvtitle{text-transform:uppercase;letter-spacing:.02em}
 .tvclock{color:#c9dc22}
@@ -374,7 +375,7 @@ var DEFCFG={
   start:960,courts:[1,3,4,5,6,7,9,10,12,13],close:1200,ovc:[3,4],ovclose:1260,erc:[],erclose:1080,lc:[],lcopen:1080,lcclose:1200,
   rrSlot:20,poSlot:25,goldSlot:20,warm:0,
   divs:[{name:"MD Open",pools:2,size:5,adv:3},{name:"MD DUPR 9",pools:2,size:5,adv:3},{name:"WD DUPR 9",pools:2,size:5,adv:3}],
-  bronze:true,goldBo:3,goldCourts:[],
+  bronze:true,goldBo:3,goldCourts:[],title:"Kitchen Circuit Moneyball",tvTitle:"TKC Moneyball",
   rules:{rr:"1 game to 11, win by 2, cap 13",qf:"1 game to 15, win by 2, cap 17",sf:"1 game to 15, win by 2, cap 17",br:"1 game to 15, win by 2, cap 17",gold:"Best of 3, games to 11, win by 2, cap 15",
     notes:"No timeouts during round robin.\nPlayoffs: 1 timeout per team per game.\nGames to 15: switch sides at 8.\nGold: switch sides between games. In Game 3, switch sides at 6."}
 };
@@ -1000,6 +1001,7 @@ function vFormat(){
   var h='<h2 class="dvh">Event format</h2>';
   h+='<div class="fbox"><p class="sub" style="margin-top:0">Set up divisions, pools, courts and scoring. The schedule, standings, brackets and the playoff format box all update from these settings.</p>';
   if(lock)h+='<p class="warn">The format is locked because scores have been entered. Use <b>Clear all scores</b> below before changing it.</p>';
+  h+='<div class="fg"><label>Event name (top of the page)<input type="text" data-cf="title" value="'+esc(D.title||"Kitchen Circuit Moneyball")+'"></label><label>Name on the TV board<input type="text" data-cf="tvTitle" value="'+esc(D.tvTitle||"TKC Moneyball")+'"></label></div>';
   h+='<div class="fg"><label>Start time<input type="time" data-cf="start" value="'+m2t(D.start)+'"'+dis+'></label>';
   h+='<label>Courts (comma between)<input type="text" data-cf="courts" value="'+esc(D.courts.join(", "))+'"'+dis+'></label>';
   h+='<label>Courts close at<input type="time" data-cf="close" value="'+m2t(D.close)+'"'+dis+'></label>';
@@ -1052,6 +1054,7 @@ function cfgInput(t){
     if(k==="start"||k==="close"||k==="ovclose"||k==="lcopen"||k==="lcclose")DRAFT[k]=t2m(t.value);
     else if(k==="courts"||k==="ovc"||k==="goldCourts"||k==="lc")DRAFT[k]=readCourts(t.value);
     else if(k==="bronze")DRAFT.bronze=t.checked;
+    else if(k==="title"||k==="tvTitle")DRAFT[k]=t.value;
     else DRAFT[k]=+t.value;}
   else if(d.dv!==undefined){var dv=DRAFT.divs[+d.dv];if(d.k==="teams"||d.k==="pools"){var tot=d.k==="teams"?Math.max(3,+t.value||3):divTot(dv),pn=d.k==="pools"?Math.max(1,+t.value||1):dv.pools;dv.pools=pn;dv.size=Math.ceil(tot/pn);dv.short=dv.size*pn-tot;return;}
     if(d.k==="begin"){if(t.value)dv.begin=t2m(t.value);else delete dv.begin;return;}
@@ -1547,11 +1550,11 @@ function tvCheckin(big){
 }
 function vTV(){
   var G=allGames(),now=new Date(),clock=now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-  var h='<div class="tvtop"><img class="tvlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvtitle">TKC <span class="tvlime">Moneyball</span></div><div class="tvclock">'+clock+'</div><div class="tvqr"><img src="qr.png" alt=""><span>Live scores on your phone<br><b>kitchen-circuit.vercel.app</b></span></div></div>';
+  var h='<div class="tvtop"><img class="tvlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvtitle">'+tvTitleHtml()+'</div><div class="tvclock">'+clock+'</div><div class="tvqr"><img src="qr.png" alt=""><span>Live scores on your phone<br><b>kitchen-circuit.vercel.app</b></span></div></div>';
   var ck0=ckCounts(),allIn=ck0.total.n>0&&ck0.total.i===ck0.total.n;
   if((!isOpen()&&!allIn)||!M.length){
     var reg=0;Object.keys(POOLS).forEach(function(p){POOLS[p].forEach(function(t){if(players(t).some(Boolean))reg++;});});
-    return h+'<div class="tvwel"><img class="tvwlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvwl">Welcome to <span class="tvlime">TKC Moneyball</span></div><div class="tvws">Check in at the scorekeeper table.<br>Scan the code to find your team and turn on match alerts.</div>'+tvCheckin(true)+'<img class="tvwq" src="qr.png" alt="QR code for kitchen-circuit.vercel.app"><div class="tvwc">'+reg+' teams &middot; '+CFG.divs.map(function(d){return esc(d.name);}).join(' &middot; ')+'</div></div>';
+    return h+'<div class="tvwel"><img class="tvwlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvwl">Welcome to <span class="tvlime">'+esc(String(CFG.tvTitle||"TKC Moneyball"))+'</span></div><div class="tvws">Check in at the scorekeeper table.<br>Scan the code to find your team and turn on match alerts.</div>'+tvCheckin(true)+'<img class="tvwq" src="qr.png" alt="QR code for kitchen-circuit.vercel.app"><div class="tvwc">'+reg+' teams &middot; '+CFG.divs.map(function(d){return esc(d.name);}).join(' &middot; ')+'</div></div>';
   }
   var called=calledGames(G);
   if(called.length)h+='<div class="tvcall"><span class="tvcl">To the scorekeeper table now</span>'+called.map(function(g){return '<span class="tvci'+(dk(g.di)?' ci-'+dk(g.di):'')+'"><b>Ct '+g.court+'</b> '+esc(nm(g.a))+' <i>v</i> '+esc(nm(g.b))+'</span>';}).join('')+'</div>';
@@ -1566,7 +1569,11 @@ if(TV){document.documentElement.classList.add("tvmode");setInterval(function(){i
   var tvlock=function(){try{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request("screen").catch(function(){});}catch(e){}};
   tvlock();document.addEventListener("visibilitychange",tvlock);document.addEventListener("click",tvlock);}
 
+function EVP(){return window.KC_EVENT?window.KC_EVENT+":":"";}
+function evTitle(){return String(CFG.title||"Kitchen Circuit Moneyball");}
+function tvTitleHtml(){var w=String(CFG.tvTitle||"TKC Moneyball").trim().split(/\s+/);return esc(w[0])+(w.length>1?' <span class="tvlime">'+esc(w.slice(1).join(" "))+'</span>':'');}
 function render(){NXC=null;FRC=null;
+  try{var h1=document.querySelector(".hdr h1");if(h1){h1.innerHTML=esc(evTitle())+(window.KC_EVENT&&canEdit?' <span class="evb">board: '+esc(window.KC_EVENT)+'</span>':'');}document.title=evTitle()+" · Live scores";}catch(e){}
   if(TV){document.getElementById("app").innerHTML=vTV();return;}
   var fns={ref:vRef,roster:vRoster,scores:vScores,standings:vStand,playoffs:vPlay,mine:vMine,teams:vTeams,texts:vTexts};
   var tabs=[["roster","Roster"]];
@@ -1588,8 +1595,9 @@ function render(){NXC=null;FRC=null;
   try{notifyCalls();}catch(e){}
 }
 /* ===== My team: whole day, playoff outlook, match-call alerts ===== */
-function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function lsK(k){return (k==="kc_my"||k==="kc_tab")&&window.KC_EVENT?k+"@"+window.KC_EVENT:k;}
+function lsGet(k){try{return localStorage.getItem(lsK(k));}catch(e){return null;}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(lsK(k));else localStorage.setItem(lsK(k),v);}catch(e){}}
 function outlook(me){
   var pool=me.charAt(0),di=PDIV[pool],d=CFG.divs[di],adv=advN(pool),l=stand(pool),pm=M.filter(function(m){return m.pool===pool;});
   var left={};l.forEach(function(x){left[x.t]=pm.filter(function(m){return (m.a===x.t||m.b===x.t)&&!sc(m.id);}).length;});
@@ -1689,7 +1697,7 @@ function pushOn(){
   }).then(function(sub){
     if(!window.KC_SB)throw new Error("offline");
     if(window.KC_TEST){setPushSt("on");return;}
-    return window.KC_SB.rpc("save_push",{p_endpoint:sub.endpoint,p_sub:sub.toJSON(),p_team:team}).then(function(r){if(r.error)throw r.error;setPushSt("on");});
+    return window.KC_SB.rpc("save_push",{p_endpoint:sub.endpoint,p_sub:sub.toJSON(),p_team:EVP()+team}).then(function(r){if(r.error)throw r.error;setPushSt("on");});
   }).catch(function(e){console.warn("push",e);setPushSt(Notification.permission==="denied"?"denied":"err");});
 }
 function pushOff(){
@@ -1711,7 +1719,7 @@ var PUSHED={},PUSHQ=null;
 function notifyCalls(){
   if(!canEdit||!db||!window.KC_SB||!M.length||TV||window.KC_TEST)return;
   var called=calledGames(allGames()),now={},fresh=[];
-  called.forEach(function(g){now[g.id]=1;if(!PUSHED[g.id]){PUSHED[g.id]=1;fresh.push({id:g.id,court:g.court,a:g.a,b:g.b,an:nm(g.a),bn:nm(g.b)});}});
+  called.forEach(function(g){now[g.id]=1;if(!PUSHED[g.id]){PUSHED[g.id]=1;fresh.push({id:EVP()+g.id,court:g.court,a:EVP()+g.a,b:EVP()+g.b,an:nm(g.a),bn:nm(g.b)});}});
   Object.keys(PUSHED).forEach(function(id){if(!now[id])delete PUSHED[id];});
   if(!fresh.length)return;
   window.KC_SB.auth.getSession().then(function(r){var tok=r&&r.data&&r.data.session&&r.data.session.access_token;if(!tok)return;
