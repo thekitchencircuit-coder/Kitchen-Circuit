@@ -443,7 +443,9 @@ function build(){
   });
   /* lay the games out on courts, slot by slot */
   var len={rr:CFG.rrSlot,ro:CFG.poSlot,qf:CFG.poSlot,sf:CFG.poSlot,br:CFG.poSlot,gold:CFG.goldSlot};
-  var todo=games.concat(PO),placed={},t=CFG.start,s=0,guard=0,lastEnd=t,rrEnd=t,seen={},WU=Math.max(0,+CFG.warm||0);T=[];
+  var ALL=games.concat(PO),placed={},s=0,seen={},WU=Math.max(0,+CFG.warm||0),DAYS=dayGroups(),left=0,fitsAll=true,lastEnd=CFG.start,rrEnd=CFG.start;T=[];PLAN={days:[]};
+  DAYS.forEach(function(DY){
+  var todo=ALL.filter(function(g){return DY.dis.indexOf(g.di)>=0;}),t=CFG.start,guard=0,dEnd=t,dRr=t;
   while(todo.length&&guard++<400){
     var rrLeft={};todo.forEach(function(g){if(g.kind==="rr")rrLeft[g.di]=(rrLeft[g.di]||0)+1;});
     var free=COURTS.filter(function(c){return (COPEN[c]||0)<=t;}).sort(function(x,y){return CEND[x]-CEND[y]||x-y;}),used={},picks=[],NP=Object.keys(POOLS).length||1;
@@ -472,12 +474,30 @@ function build(){
     });
     if(!picks.length){if(COURTS.every(function(c){return CEND[c]-t<CFG.rrSlot;}))break;t+=5;continue;}
     var sl=0;picks.forEach(function(g){placed[g.id]=s;sl=Math.max(sl,len[g.kind]+(g.wu?WU:0));if(g.kind==="rr"){seen[g.a]=seen[g.b]=1;}todo.splice(todo.indexOf(g),1);if(g.kind==="rr")M.push(g);});
-    T.push(hhmm(t));lastEnd=t+sl;if(picks.some(function(g){return g.kind==="rr";}))rrEnd=t+sl;
+    T.push((DY.lab?DY.lab+" ":"")+hhmm(t));dEnd=t+sl;if(picks.some(function(g){return g.kind==="rr";}))dRr=t+sl;
     t+=sl;s++;
   }
+  var ok=!todo.length&&dEnd<=Math.max.apply(null,COURTS.map(function(c){return CEND[c];}));
+  left+=todo.length;if(!ok)fitsAll=false;lastEnd=dEnd;rrEnd=dRr;
+  PLAN.days.push({lab:DY.full,rrEnd:dRr,lastEnd:dEnd,fits:ok});
+  });
   M.sort(function(x,y){return x.slot-y.slot||x.court-y.court;});
-  PLAN={rrEnd:rrEnd,lastEnd:lastEnd,unplaced:todo.length,fits:!todo.length&&lastEnd<=Math.max.apply(null,COURTS.map(function(c){return CEND[c];}))};
+  PLAN.rrEnd=rrEnd;PLAN.lastEnd=lastEnd;PLAN.unplaced=left;PLAN.fits=fitsAll;
 }
+/* divisions can be on different dates: each date is scheduled on its own, with the same courts and court hours.
+   A division with no date goes on the earliest date that is set. One date (or none) = no day labels. */
+function dayParts(v){var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function dayGroups(){
+  var ks=[];CFG.divs.forEach(function(d){if(d.date&&ks.indexOf(d.date)<0)ks.push(d.date);});ks.sort();
+  if(ks.length<2)return [{key:ks[0]||"",lab:"",full:"",dis:CFG.divs.map(function(d,i){return i;})}];
+  var W=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var G=ks.map(function(k){var x=dayParts(k);return {key:k,wd:x?W[x.getDay()]:k,md:x?MO[x.getMonth()]+" "+x.getDate():k,dis:[]};});
+  var dup=G.some(function(a,i){return G.some(function(b,j){return i!==j&&a.wd===b.wd;});});
+  G.forEach(function(g){g.lab=dup?g.md:g.wd;g.full=g.wd+" "+g.md;});
+  CFG.divs.forEach(function(d,i){var k=d.date&&ks.indexOf(d.date)>=0?d.date:ks[0];G[ks.indexOf(k)].dis.push(i);});
+  return G.filter(function(g){return g.dis.length;});
+}
+function divDay(di){if(!PLAN.days||PLAN.days.length<2)return "";var G=dayGroups();for(var i=0;i<G.length;i++)if(G[i].dis.indexOf(di)>=0)return G[i].full;return "";}
 /* division colours: MD blue, WD red (falls back to the old palette for other names) */
 function dk(di){var n=String((CFG.divs[di]||{}).name||DIVN[di]||"").toUpperCase();return /(^|\W)MD(\W|$)|MEN'?S/.test(n)?"md":/(^|\W)WD(\W|$)|WOMEN'?S/.test(n)?"wd":"";}
 function dkn(name){var i=DIVN.indexOf(name);return i>=0?dk(i):"";}
@@ -906,7 +926,7 @@ function fmtBox(full){
   if(full){
     var g0=CFG.divs[0],same=CFG.divs.every(function(d){return d.size===g0.size&&d.pools===g0.pools&&!(+d.short);});
     h+='<li><b>Round robin:</b> '+(same?'each division has '+g0.pools+' pool'+(g0.pools>1?'s':'')+' of '+g0.size+'. ':'')+'You play every team in your pool once'+(Object.keys(POOLS).some(function(p){return POOLS[p].length%2;})?(Object.keys(POOLS).some(function(p){return !(POOLS[p].length%2);})?'. Pools with an odd number of teams sit out one round (a bye); pools of 4 have no bye':', and sit out one round (a bye)'):'')+'.</li>';
-    if(CFG.divs.some(function(d){return +d.begin&&+d.begin!==CFG.start;}))h+='<li><b>Check-in and start times:</b> '+CFG.divs.map(function(d,di){var f=divFirst(di);return esc(d.name)+': check in by '+hhmm(divBegin(di)-30)+', first matches '+(f||hhmm(divBegin(di)));}).join('. ')+'.</li>';
+    if(CFG.divs.some(function(d){return +d.begin&&+d.begin!==CFG.start;})||PLAN.days.length>1)h+='<li><b>Check-in and start times:</b> '+CFG.divs.map(function(d,di){var f=divFirst(di),dd=divDay(di);return esc(d.name)+': '+(dd?esc(dd)+', ':'')+'check in by '+hhmm(divBegin(di)-30)+', first matches '+(f||hhmm(divBegin(di)));}).join('. ')+'.</li>';
     h+='<li><b>Your next match:</b> check this tab. When it turns green, come to the scorekeeper table; both teams pick up the court basket there.</li>';
     h+='<li><b>After your game:</b> bring the basket and score sheet back to the scorekeeper table.</li>';
   }
@@ -1029,7 +1049,7 @@ function vFormat(){
   h+='<label>QF / SF / bronze slot (min)<input type="number" min="10" max="60" data-cf="poSlot" value="'+D.poSlot+'"'+dis+'></label>';
   h+='<label>Gold game slot (min)<input type="number" min="10" max="60" data-cf="goldSlot" value="'+D.goldSlot+'"'+dis+'></label>';
   h+='<label>Warm-up before each team\'s first match (min)<input type="number" min="0" max="15" data-cf="warm" value="'+(+D.warm||0)+'"'+dis+'></label></div>';
-  h+='<h3>Division start times</h3><p class="sub" style="margin-top:0">Leave blank to start with everyone at the event start time. A later time holds that division\'s matches until then, so they can check in later.</p><div class="fg">'+D.divs.map(function(d,i){return '<label>'+esc(d.name||("Division "+(i+1)))+' starts at<input type="time" data-dv="'+i+'" data-k="begin" value="'+(+d.begin?m2t(+d.begin):"")+'"'+dis+'></label>';}).join('')+'</div>';
+  h+='<h3>Division dates and start times</h3><p class="sub" style="margin-top:0">Pick a date for each division to run them on different days; each day uses the same courts and court hours. A division with no date goes on the earliest date set. Leave the time blank to start at the event start time; a later time holds that division\'s matches until then, so they can check in later.</p><div class="fg">'+D.divs.map(function(d,i){var n=esc(d.name||("Division "+(i+1)));return '<label>'+n+' date<input type="date" data-dv="'+i+'" data-k="date" value="'+esc(d.date||"")+'"'+dis+'></label><label>'+n+' starts at<input type="time" data-dv="'+i+'" data-k="begin" value="'+(+d.begin?m2t(+d.begin):"")+'"'+dis+'></label>';}).join('')+'</div>';
   h+='<h3>Divisions</h3><table class="dvt"><tr><th class="l">Name</th><th>Pools</th><th>Teams</th><th>Pool sizes</th><th>Advance</th><th></th></tr>';
   D.divs.forEach(function(d,i){
     h+='<tr><td class="l"><input type="text" data-dv="'+i+'" data-k="name" value="'+esc(d.name)+'"'+dis+'></td>'+
@@ -1049,7 +1069,8 @@ function vFormat(){
   var err=fmtErrors(D);
   if(err.length)h+='<p class="warn">'+err.map(esc).join('<br>')+'</p>';
   h+='<div class="txb">'+(lock?'':'<button class="sb" data-savecfg="1">Save format</button><button class="cp" data-undocfg="1">Discard changes</button>')+'</div>';
-  h+='<p class="sub">Current schedule: round robin ends about <b>'+hhmm(PLAN.rrEnd)+'</b>; last planned game ends about <b>'+hhmm(PLAN.lastEnd)+'</b>. '+(PLAN.fits?'It fits your court hours.':'<span class="bad">It does not fit your court hours. Add courts, shorten slots or book later.</span>')+'</p>';
+  if(PLAN.days&&PLAN.days.length>1)h+='<p class="sub">Current schedule: '+PLAN.days.map(function(x){return '<b>'+esc(x.lab)+'</b>: round robin ends about '+hhmm(x.rrEnd)+', last game ends about '+hhmm(x.lastEnd)+(x.fits?'':' <span class="bad">(does not fit)</span>');}).join('; ')+'. '+(PLAN.fits?'It fits your court hours.':'<span class="bad">It does not fit your court hours. Add courts, shorten slots or book later.</span>')+'</p>';
+  else h+='<p class="sub">Current schedule: round robin ends about <b>'+hhmm(PLAN.rrEnd)+'</b>; last planned game ends about <b>'+hhmm(PLAN.lastEnd)+'</b>. '+(PLAN.fits?'It fits your court hours.':'<span class="bad">It does not fit your court hours. Add courts, shorten slots or book later.</span>')+'</p>';
   h+='</div><h2 class="dvh">Start over</h2><div class="fbox"><p class="sub" style="margin-top:0">Clears every score, every Start, every match time, every court move and every check-in. Team names, phone numbers and the format stay.</p><button class="rst'+(armedClr?' armed':'')+'" data-clrall="1">'+(armedClr?'Tap again to clear all scores':'Clear all scores')+'</button></div>';
   return h;
 }
@@ -1072,6 +1093,7 @@ function cfgInput(t){
     else DRAFT[k]=+t.value;}
   else if(d.dv!==undefined){var dv=DRAFT.divs[+d.dv];if(d.k==="teams"||d.k==="pools"){var tot=d.k==="teams"?Math.max(3,+t.value||3):divTot(dv),pn=d.k==="pools"?Math.max(1,+t.value||1):dv.pools;dv.pools=pn;dv.size=Math.ceil(tot/pn);dv.short=dv.size*pn-tot;return;}
     if(d.k==="begin"){if(t.value)dv.begin=t2m(t.value);else delete dv.begin;return;}
+    if(d.k==="date"){if(t.value)dv.date=t.value;else delete dv.date;return;}
     dv[d.k]=d.k==="name"||d.k==="mode"?t.value:d.k==="short"?Math.max(0,+t.value||0):Math.max(1,+t.value||1);if(d.k==="mode"&&t.value==="overall"&&!dv.top)dv.top=dv.pools*dv.adv;}
   else if(d.cr){DRAFT.rules[d.cr]=t.value;}
 }
