@@ -10,9 +10,13 @@
   var cache={docs:{},private_docs:{}},loaded={docs:false,private_docs:false},subs=[],wrote={},session=null,editor=null,referee=false,league=false;
 
   /* test copies (Vercel preview links) keep their own data under "t/", so testing never touches the live event */
-  var HOST=location.hostname||"",NS=(/\.vercel\.app$/.test(HOST)&&HOST!=="kitchen-circuit.vercel.app")?"t/":"";
-  window.KC_TEST=!!NS;
-  function loc(p){if(NS)return p.indexOf(NS)===0?p.slice(NS.length):null;return p.indexOf("t/")===0?null:p;}
+  var HOST=location.hostname||"",TNS=(/\.vercel\.app$/.test(HOST)&&HOST!=="kitchen-circuit.vercel.app")?"t/":"";
+  /* separate scoreboards per event day: ?e=jan16 keeps its own teams, format and scores under "e/jan16/" */
+  var EV="";try{EV=(new URLSearchParams(location.search).get("e")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,6);}catch(e){}
+  var NS=TNS+(EV?"e/"+EV+"/":"");
+  window.KC_TEST=!!TNS;window.KC_EVENT=EV;
+  function loc(p){var r;if(NS){if(p.indexOf(NS)!==0)return null;r=p.slice(NS.length);}else{if(p.indexOf("t/")===0)return null;r=p;}
+    if(!EV&&r.indexOf("e/")===0)return null;return r;}
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
   function tbl(p){return p.indexOf("private/")===0?"private_docs":"docs";}
   function docSnap(path){var v=cache[tbl(path)][path];return {id:path.split("/").pop(),exists:v!==undefined,data:function(){return clone(v);}};}
