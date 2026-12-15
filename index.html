@@ -1791,10 +1791,10 @@ function slipHtml(g){
   var head=blank?'<div class="slc">COURT <span class="slblank"></span></div><div class="slm">Time <span class="slblank s"></span> &nbsp; Division <span class="slblank s"></span></div><div class="slm">Round <span class="slblank l"></span></div>'
     :'<div class="slc">COURT '+g.court+'</div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
   var rl=blank?'Game to ____ &nbsp; win by 2 &nbsp; cap ____':esc('Game to '+rule.to+', win by 2'+(rule.cap?', cap '+rule.cap:''))+(rule.sw?' &middot; switch ends at '+rule.sw:'');
-  var L='<div class="sll">'+head+'<div class="slr">'+rl+'</div>';
+  var L='<div class="sll">'+head;
   [0,1].forEach(function(i){var t=blank?null:(i?g.b:g.a);
     L+='<div class="slrow">'+slipTeam(t,ph[i],i+1)+'<div class="slbox"><span>SCORE</span></div></div>';});
-  L+='<div class="slin">Winner initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. The winning team initials above to confirm.<br>Bring this sheet and the basket back to the scorekeeper table.</div>'+(g?'<div class="slid">'+esc(g.id)+'</div>':'')+'</div>';
+  L+='<div class="slin">Winner initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. The winning team initials above to confirm.<br>Winning team: bring this sheet, the ball and the basket back to the scorekeeper table.</div>'+(g?'<div class="slid">'+esc(g.id)+'</div>':'')+'</div>';
   var nmA=blank?'Team 1':(g.a?nm(g.a):ph[0]),nmB=blank?'Team 2':(g.b?nm(g.b):ph[1]);
   var cells='';for(var k=1;k<=17;k++)cells+='<i>'+k+'</i>';
   var Rt='<div class="slrt"><div class="slph">Point tracker <span>(cross off each point)</span></div>'+
@@ -1817,10 +1817,10 @@ function courtSheet(c,rows,part,parts){
   var seen={},parts2=[];
   rows.filter(Boolean).forEach(function(g){var r=refRule(g),lab=g.po?(r.t==="gold"?"Gold":"Playoffs"):"Pool play",txt=lab+': to '+r.to+', win by 2'+(r.cap?', cap '+r.cap:'')+(r.sw?', switch ends at '+r.sw:'');if(!seen[txt]){seen[txt]=1;parts2.push(txt);}});
   var rl=parts2.join(' &middot; ');
-  var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+' &middot; ':'')+rl+'<br><b>Write each score in the box right next to that team\'s name.</b> The winning team initials the last box to confirm. Play matches in order, top to bottom.</div></div>';
+  var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+'<br>':'')+'<b>Write each score in the box right next to that team\'s name.</b> The winning team initials the last box to confirm. Play matches in order, top to bottom.</div></div>';
   h+='<table class="cstb"><tr><th>#</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>Winner<br>initials</th></tr>';
   rows.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+i);});
-  return h+'</table><div class="csf">Bring this sheet and the basket back to the scorekeeper table after every match.</div></div>';
+  return h+'</table><div class="csf">Winning team: bring this sheet, the ball and the basket back to the scorekeeper table after every match.</div></div>';
 }
 function printSlips(){
   var list=[];
