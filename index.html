@@ -1043,7 +1043,8 @@ function fmtErrors(D){
   var e=[];
   D.divs.forEach(function(d){var n=divN(d),sh=+d.short||0,tot=d.pools*d.size-Math.min(sh,d.pools);if(!d.name)e.push("Every division needs a name.");if(sh>=d.pools&&sh)e.push(d.name+": set Teams /pool to the bigger pool size; only some pools can be one short.");if(d.size-(sh?1:0)<3)e.push(d.name+": every pool needs at least 3 teams.");if(!ovr(d)&&d.adv>d.size-(sh?1:0))e.push(d.name+": can't advance more teams than are in a pool.");if(ovr(d)&&n>tot)e.push(d.name+": can't advance more teams than the division has.");if([2,4,6,8,12,16].indexOf(n)<0)e.push(d.name+": "+n+" playoff teams. It needs to be 2, 4, 6, 8, 12 or 16.");});
   D.divs.forEach(function(d){var od=d._o!=null?CFG.divs[d._o]:null;if(!od||!od.pl)return;
-    od.pl.forEach(function(P,p){var keep=p<d.pools?psz(d,p):0;(POOLS[P]||[]).forEach(function(c,k){if(k>=keep&&players(c).some(Boolean))e.push(d.name+": "+(plnames(c)||nm(c)||c)+" is in a spot that would be removed (Pool "+P+", spot "+(k+1)+"). Move them to an open spot first.");});});});
+    var have=0,cap=divTot(d);od.pl.forEach(function(P,p){var keep=p<d.pools?psz(d,p):0;(POOLS[P]||[]).forEach(function(c,k){if(hasTeam(c)){have++;if(k>=keep&&teamScored(c))e.push(d.name+": "+(plnames(c)||nm(c)||c)+" already has scores and is in a spot that would be removed (Pool "+P+", spot "+(k+1)+"). Clear their scores first.");}});});
+    if(have>cap)e.push(d.name+": "+have+" teams are signed up but the new format only has "+cap+" spots. Add spots, or move a team to another division first.");});
   if(!D.courts.length)e.push("Add at least one court.");
   return e;
 }
@@ -1065,6 +1066,7 @@ function saveCfg(){
   var link=DRAFT.divs.map(function(d){return d._o;}),oldPl=CFG.divs.map(function(d){return d.pl.slice();}),oldSz=CFG.divs.map(function(d){return d.pl.map(function(p){return POOLS[p].length;});});
   var v=cfgClean(DRAFT);setCfg(v);DRAFT=null;
   remapTeams(link,oldPl,oldSz);
+  if(AUTOMV&&AUTOMV.length)MVMSG={t:'Teams moved to open spots: '+AUTOMV.map(esc).join(', ')+'. Check the Teams tab, and use Balance pools by DUPR if you want. Players who picked their team on My team should pick it again.'};
   if(!db){S.f=v;save();render();return;}
   var j=JSON.stringify(v);queueSave("fmt",function(){return db.doc("meta/format").set({j:j});},function(){WT.f=Date.now();});
   render();
@@ -1076,6 +1078,14 @@ function remapTeams(link,oldPl,oldSz){
   CFG.divs.forEach(function(d,ni){var oi=link[ni];if(oi==null||!oldPl[oi])return;
     for(var p=0;p<Math.min(oldPl[oi].length,d.pl.length);p++)for(var k=1;k<=Math.min(oldSz[oi][p]||0,POOLS[d.pl[p]].length);k++){map[oldPl[oi][p]+k]=d.pl[p]+k;}});
   var olds=[];oldPl.forEach(function(pl,oi){pl.forEach(function(P,pi){for(var k=1;k<=oldSz[oi][pi];k++)olds.push(P+k);});});
+  /* teams in spots that no longer exist go to the first open spots in the same division, in order */
+  AUTOMV=[];
+  CFG.divs.forEach(function(d,ni){var oi=link[ni];if(oi==null||!oldPl[oi])return;
+    var oldC=[];oldPl[oi].forEach(function(P,pi){for(var k=1;k<=oldSz[oi][pi];k++)oldC.push(P+k);});
+    var newC=divCodes(ni),used={};oldC.forEach(function(c){if(map[c]&&hasTeam(c))used[map[c]]=1;});
+    var free=newC.filter(function(c){return !used[c];});
+    oldC.forEach(function(c){if(map[c]&&!hasTeam(c)&&!used[map[c]])delete map[c];});
+    oldC.forEach(function(c){if(!map[c]&&hasTeam(c)&&free.length){var t=free.shift();map[c]=t;AUTOMV.push((plnames(c)||nm(c)||c)+" → "+t);}});});
   olds.forEach(function(c){if(map[c]!==c)same=false;});
   var wl=S.wl||{},nwl={},wsame=true;link.forEach(function(oi,ni){if(oi!=null&&wl[oi]){nwl[ni]=wl[oi];if(oi!==ni)wsame=false;}});
   if(Object.keys(nwl).length!==Object.keys(wl).length)wsame=false;
@@ -1207,7 +1217,7 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
   if(b.dataset.bal!==undefined)balancePools(+b.dataset.bal);
   else if(BALUNDO){if(BALUNDO.codes.some(teamScored)){MVMSG={t:'Can\'t undo now: scores have been entered.'};render();return;}applyMap(BALUNDO.codes,BALUNDO.map);BALUNDO=null;MVMSG={t:'Balancing undone.'};render();}});
 /* ---- move or swap a team to any spot, in any division ---- */
-var MVMSG=null;
+var MVMSG=null,AUTOMV=[];
 function hasTeam(t){return players(t).some(Boolean)||!!(S.n[t])||!!(S.tn&&S.tn[t]);}
 function teamScored(t){return M.some(function(m){return (m.a===t||m.b===t)&&S.s[m.id]&&((S.s[m.id][0]!==""&&S.s[m.id][0]!=null)||(S.s[m.id][1]!==""&&S.s[m.id][1]!=null));});}
 function mvLabel(t){return t+' · '+(hasTeam(t)?(plnames(t)||nm(t))+' (swap)':'open spot');}
