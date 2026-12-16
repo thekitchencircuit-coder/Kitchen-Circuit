@@ -1078,7 +1078,8 @@ function fmtErrors(D){
   var e=[];
   D.divs.forEach(function(d){var n=divN(d),sh=+d.short||0,tot=d.pools*d.size-Math.min(sh,d.pools);if(!d.name)e.push("Every division needs a name.");if(sh>=d.pools&&sh)e.push(d.name+": set Teams /pool to the bigger pool size; only some pools can be one short.");if(d.size-(sh?1:0)<3)e.push(d.name+": every pool needs at least 3 teams.");if(!ovr(d)&&d.adv>d.size-(sh?1:0))e.push(d.name+": can't advance more teams than are in a pool.");if(ovr(d)&&n>tot)e.push(d.name+": can't advance more teams than the division has.");if([2,4,6,8,12,16].indexOf(n)<0)e.push(d.name+": "+n+" playoff teams. It needs to be 2, 4, 6, 8, 12 or 16.");});
   D.divs.forEach(function(d){var od=d._o!=null?CFG.divs[d._o]:null;if(!od||!od.pl)return;
-    od.pl.forEach(function(P,p){var keep=p<d.pools?psz(d,p):0;(POOLS[P]||[]).forEach(function(c,k){if(k>=keep&&players(c).some(Boolean))e.push(d.name+": "+(plnames(c)||nm(c)||c)+" is in a spot that would be removed (Pool "+P+", spot "+(k+1)+"). Move them to an open spot first.");});});});
+    var have=0,cap=divTot(d);od.pl.forEach(function(P,p){var keep=p<d.pools?psz(d,p):0;(POOLS[P]||[]).forEach(function(c,k){if(hasTeam(c)){have++;if(k>=keep&&teamScored(c))e.push(d.name+": "+(plnames(c)||nm(c)||c)+" already has scores and is in a spot that would be removed (Pool "+P+", spot "+(k+1)+"). Clear their scores first.");}});});
+    if(have>cap)e.push(d.name+": "+have+" teams are signed up but the new format only has "+cap+" spots. Add spots, or move a team to another division first.");});
   if(!D.courts.length)e.push("Add at least one court.");
   return e;
 }
@@ -1101,6 +1102,7 @@ function saveCfg(){
   var link=DRAFT.divs.map(function(d){return d._o;}),oldPl=CFG.divs.map(function(d){return d.pl.slice();}),oldSz=CFG.divs.map(function(d){return d.pl.map(function(p){return POOLS[p].length;});});
   var v=cfgClean(DRAFT);setCfg(v);DRAFT=null;
   remapTeams(link,oldPl,oldSz);
+  if(AUTOMV&&AUTOMV.length)MVMSG={t:'Teams moved to open spots: '+AUTOMV.map(esc).join(', ')+'. Check the Teams tab, and use Balance pools by DUPR if you want. Players who picked their team on My team should pick it again.'};
   if(!db){S.f=v;save();render();return;}
   var j=JSON.stringify(v);queueSave("fmt",function(){return db.doc("meta/format").set({j:j});},function(){WT.f=Date.now();});
   render();
@@ -1112,6 +1114,14 @@ function remapTeams(link,oldPl,oldSz){
   CFG.divs.forEach(function(d,ni){var oi=link[ni];if(oi==null||!oldPl[oi])return;
     for(var p=0;p<Math.min(oldPl[oi].length,d.pl.length);p++)for(var k=1;k<=Math.min(oldSz[oi][p]||0,POOLS[d.pl[p]].length);k++){map[oldPl[oi][p]+k]=d.pl[p]+k;}});
   var olds=[];oldPl.forEach(function(pl,oi){pl.forEach(function(P,pi){for(var k=1;k<=oldSz[oi][pi];k++)olds.push(P+k);});});
+  /* teams in spots that no longer exist go to the first open spots in the same division, in order */
+  AUTOMV=[];
+  CFG.divs.forEach(function(d,ni){var oi=link[ni];if(oi==null||!oldPl[oi])return;
+    var oldC=[];oldPl[oi].forEach(function(P,pi){for(var k=1;k<=oldSz[oi][pi];k++)oldC.push(P+k);});
+    var newC=divCodes(ni),used={};oldC.forEach(function(c){if(map[c]&&hasTeam(c))used[map[c]]=1;});
+    var free=newC.filter(function(c){return !used[c];});
+    oldC.forEach(function(c){if(map[c]&&!hasTeam(c)&&!used[map[c]])delete map[c];});
+    oldC.forEach(function(c){if(!map[c]&&hasTeam(c)&&free.length){var t=free.shift();map[c]=t;AUTOMV.push((plnames(c)||nm(c)||c)+" → "+t);}});});
   olds.forEach(function(c){if(map[c]!==c)same=false;});
   var wl=S.wl||{},nwl={},wsame=true;link.forEach(function(oi,ni){if(oi!=null&&wl[oi]){nwl[ni]=wl[oi];if(oi!==ni)wsame=false;}});
   if(Object.keys(nwl).length!==Object.keys(wl).length)wsame=false;
@@ -1243,7 +1253,7 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
   if(b.dataset.bal!==undefined)balancePools(+b.dataset.bal);
   else if(BALUNDO){if(BALUNDO.codes.some(teamScored)){MVMSG={t:'Can\'t undo now: scores have been entered.'};render();return;}applyMap(BALUNDO.codes,BALUNDO.map);BALUNDO=null;MVMSG={t:'Balancing undone.'};render();}});
 /* ---- move or swap a team to any spot, in any division ---- */
-var MVMSG=null;
+var MVMSG=null,AUTOMV=[];
 function hasTeam(t){return players(t).some(Boolean)||!!(S.n[t])||!!(S.tn&&S.tn[t]);}
 function teamScored(t){return M.some(function(m){return (m.a===t||m.b===t)&&S.s[m.id]&&((S.s[m.id][0]!==""&&S.s[m.id][0]!=null)||(S.s[m.id][1]!==""&&S.s[m.id][1]!=null));});}
 function mvLabel(t){return t+' · '+(hasTeam(t)?(plnames(t)||nm(t))+' (swap)':'open spot');}
@@ -1935,10 +1945,10 @@ function slipHtml(g){
   var head=blank?'<div class="slc">COURT <span class="slblank"></span></div><div class="slm">Time <span class="slblank s"></span> &nbsp; Division <span class="slblank s"></span></div><div class="slm">Round <span class="slblank l"></span></div>'
     :'<div class="slc">COURT '+g.court+'</div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
   var rl=blank?'Game to ____ &nbsp; win by 2 &nbsp; cap ____':esc('Game to '+rule.to+', win by 2'+(rule.cap?', cap '+rule.cap:''))+(rule.sw?' &middot; switch ends at '+rule.sw:'');
-  var L='<div class="sll">'+head+'<div class="slr">'+rl+'</div>';
+  var L='<div class="sll">'+head;
   [0,1].forEach(function(i){var t=blank?null:(i?g.b:g.a);
     L+='<div class="slrow">'+slipTeam(t,ph[i],i+1)+'<div class="slbox"><span>SCORE</span></div></div>';});
-  L+='<div class="slin">Winner initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. The winning team initials above to confirm.<br>Bring this sheet and the basket back to the scorekeeper table.</div>'+(g?'<div class="slid">'+esc(g.id)+'</div>':'')+'</div>';
+  L+='<div class="slin">Winner initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. The winning team initials above to confirm.<br>Winning team: bring this sheet, the ball and the basket back to the scorekeeper table.</div>'+(g?'<div class="slid">'+esc(g.id)+'</div>':'')+'</div>';
   var nmA=blank?'Team 1':(g.a?nm(g.a):ph[0]),nmB=blank?'Team 2':(g.b?nm(g.b):ph[1]);
   var cells='';for(var k=1;k<=17;k++)cells+='<i>'+k+'</i>';
   var Rt='<div class="slrt"><div class="slph">Point tracker <span>(cross off each point)</span></div>'+
@@ -1961,10 +1971,10 @@ function courtSheet(c,rows,part,parts){
   var seen={},parts2=[];
   rows.filter(Boolean).forEach(function(g){var r=refRule(g),lab=g.po?(r.t==="gold"?"Gold":"Playoffs"):"Pool play",txt=lab+': to '+r.to+', win by 2'+(r.cap?', cap '+r.cap:'')+(r.sw?', switch ends at '+r.sw:'');if(!seen[txt]){seen[txt]=1;parts2.push(txt);}});
   var rl=parts2.join(' &middot; ');
-  var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+' &middot; ':'')+rl+'<br><b>Write each score in the box right next to that team\'s name.</b> The winning team initials the last box to confirm. Play matches in order, top to bottom.</div></div>';
+  var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+'<br>':'')+'<b>Write each score in the box right next to that team\'s name.</b> The winning team initials the last box to confirm. Play matches in order, top to bottom.</div></div>';
   h+='<table class="cstb"><tr><th>#</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>Winner<br>initials</th></tr>';
   rows.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+i);});
-  return h+'</table><div class="csf">Bring this sheet and the basket back to the scorekeeper table after every match.</div></div>';
+  return h+'</table><div class="csf">Winning team: bring this sheet, the ball and the basket back to the scorekeeper table after every match.</div></div>';
 }
 function printSlips(){
   var list=[];
