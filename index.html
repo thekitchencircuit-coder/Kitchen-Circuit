@@ -341,8 +341,8 @@ html.tvmode .bsvg{--card:#0f1c15;--line:#2c4436;--ink:#eef5f0;--muted:#86a493;--
 :root[data-theme="dark"]{--md:#3B82F6;--md-bg:#1E3A8A;--md-tx:#BFDBFE;--wd:#EF4444;--wd-bg:#7F1D1D;--wd-tx:#FECACA}
 html.tvmode{--md:#3B82F6;--md-bg:#1E3A8A;--md-tx:#BFDBFE;--wd:#EF4444;--wd-bg:#7F1D1D;--wd-tx:#FECACA}
 .m.dv-md{border-left:7px solid var(--md)}.m.dv-wd{border-left:7px solid var(--wd)}
-.dtag{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:middle}
-.m .lb .dtag{display:table;margin:0 0 2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
+.dtag{display:inline-block;background:#e5e7eb;color:#111;white-space:nowrap;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:middle}
+.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
 .dchip.dc-md{border:1.5px solid var(--md);color:var(--md-tx)}.dchip.dc-wd{border:1.5px solid var(--wd);color:var(--wd-tx)}
 .dchip.dc-md.on{background:var(--md);border-color:var(--md);color:#fff}.dchip.dc-wd.on{background:var(--wd);border-color:var(--wd);color:#fff}
 .dvh.dx-md,.tvph.dx-md{color:var(--md-tx);border-bottom:3px solid var(--md);padding-bottom:4px}.dvh.dx-wd,.tvph.dx-wd{color:var(--wd-tx);border-bottom:3px solid var(--wd);padding-bottom:4px}
@@ -566,14 +566,15 @@ function courtFront(){
   return FRC;
 }
 function courtOK(id){var F=courtFront();return F.c[id]!=null&&F.f[F.c[id]]===id;}
-function row(id,lb,a,b,en,cls,pa,pb){
+function dshort(di){return String((CFG.divs[di]||{}).name||DIVN[di]||'').toUpperCase().replace(/\s+/g,' ').trim();}
+function row(id,lb,a,b,en,cls,pa,pb,tg){
   var v=S.s[id]||["",""],ok=en&&a&&b&&(canEdit||isRefUser()),has=(v[0]!==""&&v[0]!=null)||(v[1]!==""&&v[1]!=null);
   var allIn=Object.keys(POOLS).every(function(p){return POOLS[p].every(function(x){return S.c[x];});});
   var ca=!!(a&&S.c[a]),cb=!!(b&&S.c[b]),nx=nextMap(),cok=a&&b&&!sc(id)?courtOK(id):false,rdy=ca&&cb&&!sc(id)&&nx[a]===id&&nx[b]===id&&cok;
   var ip=started(id);if(ip)rdy=false;
   var ctl='';
   if(canEdit&&a&&b&&!sc(id)&&en&&(ip||(nx[a]===id&&nx[b]===id&&cok)))ctl=ip?'<div class="stl on"><span><b>In progress</b> &middot; '+mins(id)+' min</span><button class="cp" data-unstart="'+id+'">Undo start</button></div>':'<div class="stl"><button class="sb" data-start="'+id+'">Start match</button><span class="sub" style="margin:0">Tap when you hand over the basket</span></div>';
-  return '<div class="mw'+(ip?' live':'')+'"><div class="m '+(cls||"")+(canEdit?' e':'')+(rdy?' rdy':'')+(ip?' ipm':'')+'"><div class="lb">'+((cls||"").indexOf("dv-")===0?'<span class="dtag dt-'+cls.slice(3,5)+'">'+cls.slice(3,5).toUpperCase()+'</span>':'')+lb+(ip?'<span class="ipb">Live</span>':rdy?'<span class="rb">Ready</span>':'')+'</div><div class="tm r'+(ca?' ci':'')+'">'+(ca&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(a,pa)+'</div>'+inp(id,0,v[0],ok)+'<span>-</span>'+inp(id,1,v[1],ok)+'<div class="tm'+(cb?' ci':'')+'">'+(cb&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(b,pb)+'</div>'+
+  return '<div class="mw'+(ip?' live':'')+'"><div class="m '+(cls||"")+(canEdit?' e':'')+(rdy?' rdy':'')+(ip?' ipm':'')+'">'+(tg?'<span class="dtag dfull'+(/OPEN/.test(tg)?' dt-op':(cls||"").indexOf("dv-")===0?' dt-'+cls.slice(3,5):'')+'">'+esc(tg)+'</span>':'')+'<div class="lb">'+(tg?'':(cls||"").indexOf("dv-")===0?'<span class="dtag dt-'+cls.slice(3,5)+'">'+cls.slice(3,5).toUpperCase()+'</span>':'')+lb+(ip?'<span class="ipb">Live</span>':rdy?'<span class="rb">Ready</span>':'')+'</div><div class="tm r'+(ca?' ci':'')+'">'+(ca&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(a,pa)+'</div>'+inp(id,0,v[0],ok)+'<span>-</span>'+inp(id,1,v[1],ok)+'<div class="tm'+(cb?' ci':'')+'">'+(cb&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(b,pb)+'</div>'+
     (canEdit?'<button class="cl" data-clr="'+id+'" title="Clear this score" aria-label="Clear this score"'+(has?'':' disabled')+'>&times;</button>':'')+'</div>'+ctl+liveLine(id,a)+'</div>';
 }
 
@@ -668,7 +669,7 @@ function vScores(){
     var ecm=S.mv[m.id]||m.court;
     if(F.div&&m.div!==F.div)return;if(F.court&&ecm!=F.court)return;
     if(m.slot!==last){h+='<h3>'+T[m.slot]+'</h3>';last=m.slot;}
-    h+=row(m.id,"Ct "+ecm+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di));
+    h+=row(m.id,"Ct "+ecm+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'');
   });
   return h;
 }
