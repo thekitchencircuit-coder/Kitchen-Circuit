@@ -922,14 +922,16 @@ function bracket(di){
   SDM=null;
   return h+'</details>';
 }
+function linkify(h){return h.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');}
 function fmtBox(full){
   var R=CFG.rules,h='<div class="fmt"><div class="fmh">'+(full?'Format and rules':'How the playoffs work')+'</div><ul>';
   if(full){
     var g0=CFG.divs[0],same=CFG.divs.every(function(d){return d.size===g0.size&&d.pools===g0.pools&&!(+d.short);});
-    h+='<li><b>Round robin:</b> '+(same?'each division has '+g0.pools+' pool'+(g0.pools>1?'s':'')+' of '+g0.size+'. ':'')+'You play every team in your pool once'+(Object.keys(POOLS).some(function(p){return POOLS[p].length%2;})?(Object.keys(POOLS).some(function(p){return !(POOLS[p].length%2);})?'. Pools with an odd number of teams sit out one round (a bye); pools of 4 have no bye':', and sit out one round (a bye)'):'')+'.</li>';
+    h+='<li><b>Round robin:</b> you play every team in your pool once. '+CFG.divs.map(function(d){var sz=d.pl.map(function(p){return POOLS[p].length;}),u=sz.filter(function(x,i,a){return a.indexOf(x)===i;}),gm=u.map(function(x){return x-1;}),odd=sz.some(function(x){return x%2;});
+      return esc(d.name)+': '+(sz.length===1?'1 pool of '+sz[0]:sz.length+' pools'+(u.length===1?' of '+u[0]:' ('+sz.join(', ')+')'))+', '+gm.join(' or ')+' games each'+(odd?', one bye per team':', no byes');}).join('. ')+'.</li>';
     if(CFG.divs.some(function(d){return +d.begin&&+d.begin!==CFG.start;})||PLAN.days.length>1)h+='<li><b>Check-in and start times:</b> '+CFG.divs.map(function(d,di){var f=divFirst(di),dd=divDay(di);return esc(d.name)+': '+(dd?esc(dd)+', ':'')+'check in by '+hhmm(divBegin(di)-30)+', first matches '+(f||hhmm(divBegin(di)));}).join('. ')+'.</li>';
-    h+='<li><b>Your next match:</b> check this tab. When it turns green, come to the scorekeeper table; both teams pick up the court basket there.</li>';
-    h+='<li><b>After your game:</b> bring the basket and score sheet back to the scorekeeper table.</li>';
+    h+='<li><b>Your next match:</b> check the app (tap My team and turn on notifications). When your match is called, both teams go to the scorekeeper table and pick up your court\'s basket (ball and score sheet).</li>';
+    h+='<li><b>After your game:</b> fill in the score sheet and the winning team initials it. The winning team brings the basket back to the scorekeeper table with the ball and score sheet. The ball must be in the basket for the score to count.</li>';
   }
   var grp={};CFG.divs.forEach(function(d){var k=d.adv+"|"+d.pools+"|"+d.n+"|"+(d.mode||"")+"|"+(+d.short||0);(grp[k]=grp[k]||[]).push(d);});
   Object.keys(grp).forEach(function(k){
@@ -948,6 +950,8 @@ function fmtBox(full){
   if(CFG.divs.some(function(d){return !ovr(d)&&d.pools>1;}))h+='<li>Pool winners are seeded first, then runners-up, and so on. Within each group, seeds go by wins, then point differential, then points scored. Lower seeds can be swapped so teams from the same pool don\'t meet in the first playoff round.</li>';
   else h+='<li>Playoff seeds are ranked by wins, then point differential, then points scored'+(mp>2?', across all pools':mp===2?', across both pools':'')+'.</li>';
   if(CFG.bronze)h+='<li>The two semifinal losers play for bronze.</li>';
+  var gl=CFG.divs.map(function(d,di){var g=PO.filter(function(x){return x.di===di&&x.kind==='gold'&&x.court;})[0];return g?esc(d.name)+' on court '+g.court:'';}).filter(Boolean);
+  if(gl.length)h+='<li><b>Gold finals:</b> '+gl.join(', ')+(CFG.goldBo>1?' (best of '+CFG.goldBo+')':' (one game)')+'.</li>';
   if(+CFG.warm)h+='<li><b>Warm-up:</b> every team gets a '+(+CFG.warm)+'-minute warm-up on court before their first match.</li>';
   h+='</ul><table class="fmtt"><tr><th class="l">Round</th><th class="l">Scoring</th></tr><tr><td class="l">Round robin</td><td class="l">'+esc(R.rr)+'</td></tr>';
   if(CFG.divs.some(function(d){return d.n>=12;}))h+='<tr><td class="l">First round</td><td class="l">'+esc(R.ro||R.qf)+'</td></tr>';
@@ -956,7 +960,7 @@ function fmtBox(full){
   if(CFG.bronze)h+='<tr><td class="l">Bronze</td><td class="l">'+esc(R.br)+'</td></tr>';
   h+='<tr><td class="l">Gold</td><td class="l">'+esc(R.gold)+'</td></tr></table>';
   var notes=String(R.notes||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
-  if(notes.length)h+='<ul class="fmn">'+notes.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+  if(notes.length)h+='<ul class="fmn">'+notes.map(function(x){return '<li>'+linkify(esc(x))+'</li>';}).join('')+'</ul>';
   return h+'</div>';
 }
 var RULESOPEN=false;try{RULESOPEN=localStorage.getItem("pbrules")==="1";}catch(e){}
