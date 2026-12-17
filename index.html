@@ -342,7 +342,7 @@ html.tvmode .bsvg{--card:#0f1c15;--line:#2c4436;--ink:#eef5f0;--muted:#86a493;--
 html.tvmode{--md:#3B82F6;--md-bg:#1E3A8A;--md-tx:#BFDBFE;--wd:#EF4444;--wd-bg:#7F1D1D;--wd-tx:#FECACA}
 .m.dv-md{border-left:7px solid var(--md)}.m.dv-wd{border-left:7px solid var(--wd)}
 .dtag{display:inline-block;background:#e5e7eb;color:#111;white-space:nowrap;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:middle}
-.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
+.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.fdis{margin:8px 0 0;padding:6px 10px;border-left:3px solid #e0a800;background:rgba(224,168,0,.1);font-size:13px}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
 .dchip.dc-md{border:1.5px solid var(--md);color:var(--md-tx)}.dchip.dc-wd{border:1.5px solid var(--wd);color:var(--wd-tx)}
 .dchip.dc-md.on{background:var(--md);border-color:var(--md);color:#fff}.dchip.dc-wd.on{background:var(--wd);border-color:var(--wd);color:#fff}
 .dvh.dx-md,.tvph.dx-md{color:var(--md-tx);border-bottom:3px solid var(--md);padding-bottom:4px}.dvh.dx-wd,.tvph.dx-wd{color:var(--wd-tx);border-bottom:3px solid var(--wd);padding-bottom:4px}
@@ -961,6 +961,7 @@ function fmtBox(full){
   h+='<tr><td class="l">Gold</td><td class="l">'+esc(R.gold)+'</td></tr></table>';
   var notes=String(R.notes||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
   if(notes.length)h+='<ul class="fmn">'+notes.map(function(x){return '<li>'+linkify(esc(x))+'</li>';}).join('')+'</ul>';
+  if(!notes.some(function(x){return /subject to change|may change/i.test(x);}))h+='<p class="fdis"><b>Format is subject to change depending on registrations.</b></p>';
   return h+'</div>';
 }
 var RULESOPEN=false;try{RULESOPEN=localStorage.getItem("pbrules")==="1";}catch(e){}
