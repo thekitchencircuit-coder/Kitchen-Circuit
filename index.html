@@ -662,15 +662,18 @@ function vScores(){
   var h='<div class="bar"><select data-f="div"><option value="">All divisions</option>'+DIVN.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select><select data-f="court"><option value="">All courts</option>';
   COURTS.forEach(function(c){h+='<option value="'+c+'">Court '+c+'</option>';});
   h+='</select></div>';
+  h+='<input type="search" class="srch" data-ssrch="1" value="'+esc(SSEARCH)+'" placeholder="Search a team or player" aria-label="Search matches by team or player"><p class="sub" id="snores" style="display:none">No matches found.</p>';
   if(canEdit)h+=freePanel();
-  var n=M.filter(function(m){return sc(m.id);}).length,last=-1;
+  var n=M.filter(function(m){return sc(m.id);}).length,last=-1,q=SSEARCH.trim().toLowerCase(),open=false;
   h+='<p class="sub">'+n+' of '+M.length+' pool matches entered. A &#10003; means the team has checked in (it disappears once everyone is in). READY means both teams are here for their next game. Enter both scores, then tap outside the box. Tap &times; to clear a score. Playoffs are on their own tab.</p>';
   M.forEach(function(m){
     var ecm=S.mv[m.id]||m.court;
     if(F.div&&m.div!==F.div)return;if(F.court&&ecm!=F.court)return;
-    if(m.slot!==last){h+='<h3>'+T[m.slot]+'</h3>';last=m.slot;}
-    h+=row(m.id,"Ct "+ecm+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'');
+    if(m.slot!==last){h+=(open?'</div>':'')+'<div class="sgrp"><h3>'+T[m.slot]+'</h3>';last=m.slot;open=true;}
+    var qq=srchText(m.a)+' '+srchText(m.b);
+    h+='<div class="srow" data-q="'+esc(qq)+'"'+(q&&qq.indexOf(q)<0?' style="display:none"':'')+'>'+row(m.id,"Ct "+ecm+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'')+'</div>';
   });
+  if(open)h+='</div>';
   return h;
 }
 
@@ -1121,7 +1124,11 @@ function filterTeams(){
   var nr=document.getElementById('nores');if(nr)nr.style.display=q&&!document.querySelector('.tc[data-s]:not([style*="none"])')?'':'none';
 }
 
-var RSEARCH="";
+var RSEARCH="",SSEARCH="";
+function srchText(t){return t?(nm(t)+' '+plnames(t)+' '+(S.n[t]||'')).toLowerCase():'';}
+function filterScores(){var q=SSEARCH.trim().toLowerCase(),any=false;
+  document.querySelectorAll('.sgrp').forEach(function(g){var vis=0;g.querySelectorAll('.srow').forEach(function(r){var ok=!q||r.getAttribute('data-q').indexOf(q)>=0;r.style.display=ok?'':'none';if(ok)vis++;});g.style.display=vis?'':'none';if(vis)any=true;});
+  var e=document.getElementById('snores');if(e)e.style.display=(q&&!any)?'':'none';}
 function isOpen(){return !!S.lv.open||Object.keys(S.st).length>0||anyScore();}
 function wlv(){if(!db){save();return;}var o=!!S.lv.open;queueSave("lv",function(){return db.doc("meta/live").set({open:o});},function(){WT.lv=Date.now();});}
 function filterRoster(){
@@ -1602,9 +1609,9 @@ function render(){NXC=null;FRC=null;
   document.getElementById("nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>';}).join('');
   document.getElementById("st").textContent=ST;
   var fa=document.activeElement,fk=null,fs=null;
-  if(fa&&fa.tagName==="INPUT"&&fa.type!=="checkbox"){var ds2=fa.dataset;["id|i","pn","tn","mysrch","ph","tm","wlnew","srch","rsrch","cf","cr","dv|k","dr"].some(function(k){var ks=k.split("|");if(ds2[ks[0]]===undefined)return false;fk='input'+ks.map(function(x){return '[data-'+x+'="'+String(ds2[x]).replace(/"/g,'\\"')+'"]';}).join('');return true;});try{fs=fa.selectionStart;}catch(e){}}
+  if(fa&&fa.tagName==="INPUT"&&fa.type!=="checkbox"){var ds2=fa.dataset;["id|i","pn","tn","mysrch","ph","tm","wlnew","srch","rsrch","ssrch","cf","cr","dv|k","dr"].some(function(k){var ks=k.split("|");if(ds2[ks[0]]===undefined)return false;fk='input'+ks.map(function(x){return '[data-'+x+'="'+String(ds2[x]).replace(/"/g,'\\"')+'"]';}).join('');return true;});try{fs=fa.selectionStart;}catch(e){}}
   document.getElementById("app").innerHTML=fns[tab]();
-  if(fk){var nf=document.querySelector(fk);if(nf&&!nf.disabled){nf.focus();try{if(fs!=null)nf.setSelectionRange(fs,fs);}catch(e){}}}if(tab==="teams")filterTeams();if(tab==="roster")filterRoster();
+  if(fk){var nf=document.querySelector(fk);if(nf&&!nf.disabled){nf.focus();try{if(fs!=null)nf.setSelectionRange(fs,fs);}catch(e){}}}if(tab==="teams")filterTeams();if(tab==="roster")filterRoster();if(tab==="scores")filterScores();
   Array.prototype.forEach.call(document.querySelectorAll("select[data-f]"),function(x){x.value=F[x.dataset.f];});
   try{fitBrackets();}catch(e){}
   try{var dc0=document.querySelector('.dchip.on');if(dc0)dc0.parentNode.scrollLeft=Math.max(0,dc0.offsetLeft-dc0.parentNode.offsetLeft-16);}catch(e){}
@@ -1971,6 +1978,7 @@ document.addEventListener("input",function(e){
   if(d.cf!==undefined||d.dv!==undefined||d.cr!==undefined){cfgInput(t);return;}
   if(d.srch!==undefined){SEARCH=t.value;filterTeams();return;}
   if(d.rsrch!==undefined){RSEARCH=t.value;filterRoster();return;}
+  if(d.ssrch!==undefined){SSEARCH=t.value;filterScores();return;}
   if(d.pn!==undefined){var pp=d.pn.split("|");setPlayerName(pp[0],+pp[1],t.value);return;}
   if(d.tn!==undefined){if(!canEdit)return;S.tn=Object.assign({},S.tn||{});var tv2=t.value.replace(/\s+/g," ").trim().slice(0,40);if(tv2)S.tn[d.tn]=tv2;else delete S.tn[d.tn];dn=1;wn();return;}
   if(d.tm!==undefined){if(t.value.trim())S.n[d.tm]=t.value.trim();else delete S.n[d.tm];dn=1;wn();}
