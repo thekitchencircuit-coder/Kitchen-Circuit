@@ -548,13 +548,16 @@ function inp(id,i,v,en){return '<input type="number" inputmode="numeric" min="0"
 var SDM=null;
 function who(t,ph){
   if(!t)return ph?'<small>'+esc(ph)+'</small>TBD':'TBD';
+  if(/^[A-Z]\d+$/.test(t)&&!hasTeam(t))return '<span class="sub" style="margin:0">Bye (no team)</span>';
   var s=SDM&&SDM[t];
   return (s?'<small>Seed '+s+'</small> ':'')+esc(nm(t))+(tnm(t)&&plnames(t)?'<small class="wpl">'+esc(plnames(t))+'</small>':'');
 }
 var NXC=null;FRC=null;
+/* a pool game against an empty spot (team withdrew) is a bye: it never holds up the court or the other team */
+function isBye(g){return g&&!g.po&&g.kind!=='qf'&&g.a&&g.b&&(!hasTeam(g.a)||!hasTeam(g.b));}
 function nextMap(){
   if(NXC)return NXC;NXC={};
-  allGames().forEach(function(g){if(sc(g.id)||!g.a||!g.b)return;if(!NXC[g.a])NXC[g.a]=g.id;if(!NXC[g.b])NXC[g.b]=g.id;});
+  allGames().forEach(function(g){if(sc(g.id)||!g.a||!g.b||isBye(g))return;if(!NXC[g.a])NXC[g.a]=g.id;if(!NXC[g.b])NXC[g.b]=g.id;});
   return NXC;
 }
 /* the match that owns each court right now: the one in progress, otherwise the earliest unplayed one */
@@ -562,7 +565,7 @@ var FRC=null;
 function courtFront(){
   if(FRC)return FRC;FRC={f:{},c:{}};var G=allGames();
   G.forEach(function(g){FRC.c[g.id]=g.court;if(started(g.id)&&!FRC.f[g.court])FRC.f[g.court]=g.id;});
-  G.filter(function(g){return !sc(g.id);}).sort(function(x,y){return x.slot-y.slot;}).forEach(function(g){if(!FRC.f[g.court])FRC.f[g.court]=g.id;});
+  G.filter(function(g){return !sc(g.id)&&!isBye(g);}).sort(function(x,y){return x.slot-y.slot;}).forEach(function(g){if(!FRC.f[g.court])FRC.f[g.court]=g.id;});
   return FRC;
 }
 function courtOK(id){var F=courtFront();return F.c[id]!=null&&F.f[F.c[id]]===id;}
