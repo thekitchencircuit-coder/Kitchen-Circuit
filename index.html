@@ -342,7 +342,7 @@ html.tvmode .bsvg{--card:#0f1c15;--line:#2c4436;--ink:#eef5f0;--muted:#86a493;--
 html.tvmode{--md:#3B82F6;--md-bg:#1E3A8A;--md-tx:#BFDBFE;--wd:#EF4444;--wd-bg:#7F1D1D;--wd-tx:#FECACA}
 .m.dv-md{border-left:7px solid var(--md)}.m.dv-wd{border-left:7px solid var(--wd)}
 .dtag{display:inline-block;background:#e5e7eb;color:#111;white-space:nowrap;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:middle}
-.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.fdis{margin:8px 0 0;padding:6px 10px;border-left:3px solid #e0a800;background:rgba(224,168,0,.1);font-size:13px}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
+.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.fdis{margin:8px 0 0;padding:6px 10px;border-left:3px solid #e0a800;background:rgba(224,168,0,.1);font-size:13px}.tm small.wpl{display:block;font-weight:400;opacity:.75;font-size:11px;margin-top:1px}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
 .dchip.dc-md{border:1.5px solid var(--md);color:var(--md-tx)}.dchip.dc-wd{border:1.5px solid var(--wd);color:var(--wd-tx)}
 .dchip.dc-md.on{background:var(--md);border-color:var(--md);color:#fff}.dchip.dc-wd.on{background:var(--wd);border-color:var(--wd);color:#fff}
 .dvh.dx-md,.tvph.dx-md{color:var(--md-tx);border-bottom:3px solid var(--md);padding-bottom:4px}.dvh.dx-wd,.tvph.dx-wd{color:var(--wd-tx);border-bottom:3px solid var(--wd);padding-bottom:4px}
@@ -583,7 +583,7 @@ var SDM=null;
 function who(t,ph){
   if(!t)return ph?'<small>'+esc(ph)+'</small>TBD':'TBD';
   var s=SDM&&SDM[t];
-  return (s?'<small>Seed '+s+'</small> ':'')+esc(nm(t));
+  return (s?'<small>Seed '+s+'</small> ':'')+esc(nm(t))+(tnm(t)&&plnames(t)?'<small class="wpl">'+esc(plnames(t))+'</small>':'');
 }
 var NXC=null;FRC=null;
 function nextMap(){
@@ -1956,7 +1956,7 @@ function slipHtml(g){
   [0,1].forEach(function(i){var t=blank?null:(i?g.b:g.a);
     L+='<div class="slrow">'+slipTeam(t,ph[i],i+1)+'<div class="slbox"><span>SCORE</span></div></div>';});
   L+='<div class="slin">Winner initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. The winning team initials above to confirm.<br>Winning team: bring this sheet, the ball and the basket back to the scorekeeper table.</div>'+(g?'<div class="slid">'+esc(g.id)+'</div>':'')+'</div>';
-  var nmA=blank?'Team 1':(g.a?nm(g.a):ph[0]),nmB=blank?'Team 2':(g.b?nm(g.b):ph[1]);
+  var nmA=blank?'Team 1':(g.a?nm(g.a)+(tnm(g.a)&&plnames(g.a)?' ('+plnames(g.a)+')':''):ph[0]),nmB=blank?'Team 2':(g.b?nm(g.b)+(tnm(g.b)&&plnames(g.b)?' ('+plnames(g.b)+')':''):ph[1]);
   var cells='';for(var k=1;k<=17;k++)cells+='<i>'+k+'</i>';
   var Rt='<div class="slrt"><div class="slph">Point tracker <span>(cross off each point)</span></div>'+
     '<div class="sltk"><div class="sltkn">'+esc(nmA)+'</div><div class="slcells">'+cells+'</div></div>'+
