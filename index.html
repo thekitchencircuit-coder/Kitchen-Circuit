@@ -591,7 +591,10 @@ function courtPick(id,en){
 }
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(!d||d.mvc===undefined||!canEdit)return;var id=d.mvc,c=+t.value,pc=plannedCourt(id);
   S.mv=Object.assign({},S.mv);if(c===pc)delete S.mv[id];else S.mv[id]=c;wmv();ST="Moved to Court "+c+".";render();});
-function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
+/* venue time, whatever time zone the phone or laptop is set to */
+var VTZ="America/Vancouver";
+function vhm(ms){try{var p=new Intl.DateTimeFormat("en-US",{timeZone:CFG.tz||VTZ,hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date(ms==null?Date.now():ms)),h=0,m=0;p.forEach(function(x){if(x.type==="hour")h=+x.value%24;if(x.type==="minute")m=+x.value;});return [h,m];}catch(e){var d=new Date(ms==null?Date.now():ms);return [d.getHours(),d.getMinutes()];}}
+function nowMin(){var x=vhm();return x[0]*60+x[1];}
 function hhmm(m){var h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+":"+(mm<10?"0":"")+mm+(h>=12?" PM":" AM");}
 function prevOn(G,g){return G.filter(function(x){return x.court===g.court&&x.slot<g.slot;}).sort(function(x,y){return y.slot-x.slot;})[0];}
 function teamsFree(G,g){return [g.a,g.b].every(function(t){return !G.some(function(x){return (x.a===t||x.b===t)&&x.slot<g.slot&&!sc(x.id);});});}
@@ -653,7 +656,7 @@ function vStats(){
     h+='<tr><td class="l">'+L[k]+'</td><td>'+q.n+'</td><td><b>'+f(q.avg)+'</b></td><td>'+f(q.med)+'</td><td>'+f(q.min)+'</td><td>'+f(q.max)+'</td></tr>';});
   h+='</table><p class="sub">Minutes, from <b>Start match</b> to score entered, so it includes bringing the basket back to the table.</p>';
   var csv="Game,Division,Round,Court,Team 1,Team 2,Score,Started,Score entered,Minutes\n"+R.sort(function(a,b){return S.st[a.id]-S.st[b.id];}).map(function(r){var g=r.g,x=S.s[r.id]||["",""];
-    function tm(ms){var d=new Date(ms),hh=d.getHours(),mm=d.getMinutes();return (hh>12?hh-12:hh)+":"+(mm<10?"0":"")+mm;}
+    function tm(ms){var x=vhm(ms),hh=x[0],mm=x[1];return (hh>12?hh-12:hh)+":"+(mm<10?"0":"")+mm;}
     var mm2=M.filter(function(m){return m.id===r.id;})[0],gname=mm2?"Pool "+mm2.pool+", Round "+(mm2.r+1):poName(PO.filter(function(x){return x.id===r.id;})[0]||{k:"",t:""},false);
     return [gname,CFG.divs[g.di].name,L[r.type]||r.type,g.court,nm(g.a),nm(g.b),x[0]+"-"+x[1],tm(S.st[r.id]),tm(S.en[r.id]),f(r.min)].map(function(v){v=String(v);return /[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");}).join("\n");
   h+='<button class="cp" data-cp="'+esc(csv)+'">Copy all match times (CSV)</button><p class="sub">Paste into Excel or Google Sheets to keep a record.</p></div>';
@@ -1585,7 +1588,7 @@ function tvCheckin(big){
   return '<div class="tvcks'+(big?' big':'')+'"><div class="tvckh">Players checked in</div>'+k.divs.map(function(c){return bar(c,c.name);}).join('')+'</div>';
 }
 function vTV(){
-  var G=allGames(),now=new Date(),clock=now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  var G=allGames(),now=new Date(),clock=(function(){try{return now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit",timeZone:CFG.tz||VTZ});}catch(e){return now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}})();
   var h='<div class="tvtop"><img class="tvlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvtitle">'+tvTitleHtml()+'</div><div class="tvclock">'+clock+'</div><div class="tvqr"><img src="qr.png" alt=""><span>Live scores on your phone<br><b>kitchen-circuit.vercel.app</b></span></div></div>';
   var ck0=ckCounts(),allIn=ck0.total.n>0&&ck0.total.i===ck0.total.n;
   if((!isOpen()&&!allIn)||!M.length){
