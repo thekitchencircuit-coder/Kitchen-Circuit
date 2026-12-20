@@ -1753,8 +1753,8 @@ function rgFlags(r,d){var f=[];
   else if(mx&&r.p2_name)f.push("Rating not entered");
   var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||"");
   if(lo||hi)[[r.p1_name,solo?r.p1_singles:r.p1_rating],[r.p2_name,solo?null:r.p2_rating]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];
-    if(v==null||v==="")f.push(p[0]+": no "+(solo?"singles":"doubles")+" rating");
-    else if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))f.push(p[0]+": DUPR "+(+v).toFixed(2)+" is outside "+(lo||"any")+"–"+(hi||"any"));});
+    if(v==null||v==="")return; /* NR is accepted */
+    if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))f.push(p[0]+": DUPR "+(+v).toFixed(2)+" is outside "+(lo||"any")+"–"+(hi||"any"));});
   return f;}
 function vSign(){
   var sb=rgSB(),h='<h3>Sign-ups</h3>';
@@ -1776,7 +1776,7 @@ function vSign(){
     if(di<0)h+='<p class="sub">No scoreboard division is named "'+esc(d.name)+'", so teams can\'t be placed on the roster yet. Match the names in the format editor.</p>';
     if(!rows.length)h+='<p class="sub">No teams yet.</p>';
     act.concat(wl,wd).forEach(function(r,i){
-      var fl=r.status==="withdrawn"?[]:rgFlags(r,d),tk=function(w){var n=w===1?r.p1_name:r.p2_name,id=w===1?r.p1_dupr:r.p2_dupr,rt=/singles/i.test(d.name||"")?(w===1?r.p1_singles:r.p2_singles):(w===1?r.p1_rating:r.p2_rating);if(!n)return '<span class="sub">'+esc(r.partner_name||"(no partner)")+'</span>';var ph=w===1?r.p1_phone:r.p2_phone;return esc(n)+' <span class="sub">'+esc(id||"no DUPR")+(rt!=null?' · '+esc(rt):'')+(ph?' · <a href="tel:'+esc(String(ph).replace(/[^0-9+]/g,""))+'">'+esc(ph)+'</a>':' · <span class="rgfl">no phone</span>')+'</span>';};
+      var fl=r.status==="withdrawn"?[]:rgFlags(r,d),tk=function(w){var n=w===1?r.p1_name:r.p2_name,id=w===1?r.p1_dupr:r.p2_dupr,rt=/singles/i.test(d.name||"")?(w===1?r.p1_singles:r.p2_singles):(w===1?r.p1_rating:r.p2_rating);if(!n)return '<span class="sub">'+esc(r.partner_name||"(no partner)")+'</span>';var ph=w===1?r.p1_phone:r.p2_phone;return esc(n)+' <span class="sub">'+esc(id||"no DUPR")+' · '+esc(rt!=null?rt:'NR')+(ph?' · <a href="tel:'+esc(String(ph).replace(/[^0-9+]/g,""))+'">'+esc(ph)+'</a>':' · <span class="rgfl">no phone</span>')+'</span>';};
       var used={};RG.rows.forEach(function(x){if(x.slot&&x.id!==r.id&&x.status!=="withdrawn")used[x.slot]=1;});
       var opts=codes.filter(function(c){return c===r.slot||(!used[c]&&!players(c).some(Boolean));});
       if(r.slot&&opts.indexOf(r.slot)<0)opts.unshift(r.slot);
