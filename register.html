@@ -90,9 +90,13 @@ button:disabled{opacity:.55;cursor:default}
       <p><b>Where it's stored:</b> our database provider (Supabase). Sign-in is handled by Google; we never see your Google password.</p>
       <p><b>Your choices:</b> you can update your profile any time on this page. To have your profile and registrations deleted, email us.</p>
     </details>
-    <p class="hint">Questions about refunds or privacy: <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a></p>
+    <details id="media"><summary>Photo &amp; video consent</summary>
+      <p>By registering for a Kitchen Circuit event, you consent to being photographed and filmed at the event, and to Kitchen Circuit using those photos and videos, including posting them on social media and our website, without payment.</p>
+      <p>If you'd like a specific photo or video of you taken down, email us and we'll remove it.</p>
+    </details>
+    <p class="hint">Questions about refunds, privacy or media: <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a></p>
   </div>
-  <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a></p>
+  <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a></p>
 </div>
 <script>document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -177,7 +181,7 @@ function vForm(e){
   var f=R.form[e.id]||{};var sel=f.div||"";
   var h='<h3>Register a team</h3><label>Division</label><select data-f="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+opts.map(function(d){var s=spots(e,d);return '<option value="'+esc(d.key)+'"'+(sel===d.key?' selected':'')+'>'+esc(d.name)+' ('+esc(s.txt)+')</option>';}).join('')+'</select>';
   var d=dv(e,sel);if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
-  var agree='<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a> and <a href="#privacy" data-pol="privacy">privacy policy</a>.</p>';
+  var agree='<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
   if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap Register.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';}
   h+='<div class="row2"><div><label>Partner\'s name</label><input data-f="pname" data-ev="'+esc(e.id)+'" value="'+esc(f.pname||"")+'" autocomplete="off"></div><div><label>Partner\'s email</label><input type="email" data-f="pemail" data-ev="'+esc(e.id)+'" value="'+esc(f.pemail||"")+'" autocomplete="off"></div></div>';
   h+='<p class="hint">Use the email your partner signs in to Google with. They\'ll accept the invite on this page.</p>';
