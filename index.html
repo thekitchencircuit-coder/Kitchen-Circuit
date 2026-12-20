@@ -1664,7 +1664,7 @@ function rgSlug(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")
 function rgScoreDiv(name){var n=String(name||"").trim().toLowerCase();for(var i=0;i<CFG.divs.length;i++)if(CFG.divs[i].name.trim().toLowerCase()===n)return i;return -1;}
 function rgPname(r,w){return w===1?r.p1_name:(r.p2_name||r.partner_name||"");}
 function rgFlags(r,d){var f=[];
-  if(!r.p2_name)f.push(r.partner_email?"Partner hasn't accepted ("+r.partner_email+")":"No partner (declined)");
+  if(!r.p2_name&&!/singles/i.test((d&&d.name)||""))f.push(r.partner_email?"Partner hasn't accepted ("+r.partner_email+")":"No partner (declined)");
   if(!r.p1_dupr||(r.p2_name&&!r.p2_dupr))f.push("Missing DUPR ID");
   var mx=+(d&&d.max)||0;if(mx&&r.p1_rating!=null&&r.p2_rating!=null){var c=+r.p1_rating+ +r.p2_rating;if(c>mx+1e-9)f.push("Team DUPR "+c.toFixed(2)+" is over "+mx);}
   else if(mx&&r.p2_name)f.push("Rating not entered");
