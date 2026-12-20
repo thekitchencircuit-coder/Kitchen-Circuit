@@ -1051,8 +1051,7 @@ function fmtBox(full){
   if(CFG.divs.some(function(d){return !ovr(d)&&d.pools>1;}))h+='<li>Pool winners are seeded first, then runners-up, and so on. Within each group, seeds go by wins, then point differential, then points scored. Lower seeds can be swapped so teams from the same pool don\'t meet in the first playoff round.</li>';
   else h+='<li>Playoff seeds are ranked by wins, then point differential, then points scored'+(mp>2?', across all pools':mp===2?', across both pools':'')+'.</li>';
   if(CFG.bronze)h+='<li>The two semifinal losers play for bronze.</li>';
-  var gl=CFG.divs.map(function(d,di){var g=PO.filter(function(x){return x.di===di&&x.kind==='gold'&&x.court;})[0];return g?esc(d.name)+' on court '+g.court:'';}).filter(Boolean);
-  if(gl.length)h+='<li><b>Gold finals:</b> '+gl.join(', ')+(CFG.goldBo>1?' (best of '+CFG.goldBo+')':' (one game)')+'.</li>';
+  if(PO.some(function(x){return x.kind==='gold';}))h+='<li><b>Gold finals:</b> '+(CFG.goldBo>1?'best of '+CFG.goldBo:'one game')+(ruleTxt('gold')?' ('+esc(ruleTxt('gold'))+')':'')+'. Courts are announced at the scorekeeper table.</li>';
   if(+CFG.warm)h+='<li><b>Warm-up:</b> every team gets a '+(+CFG.warm)+'-minute warm-up on court before their first match.</li>';
   h+='</ul><table class="fmtt"><tr><th class="l">Round</th><th class="l">Scoring</th></tr><tr><td class="l">Round robin</td><td class="l">'+esc(R.rr)+'</td></tr>';
   if(CFG.divs.some(function(d){return d.n>=12;}))h+='<tr><td class="l">First round</td><td class="l">'+esc(R.ro||R.qf)+'</td></tr>';
