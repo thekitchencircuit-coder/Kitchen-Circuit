@@ -153,7 +153,7 @@ function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
   if(pi.amt!=null)h+='<div class="payamt">$'+pi.amt+(pi.solo?'':' <span>per player</span>')+'</div>'+(pi.solo?'':'<div class="paysub">$'+(pi.amt*2)+' for your team</div>');
   if(pi.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(pi.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(pi.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+(d.name||"")+(e.date?" · "+addDays(e.date,0):""))+'</div>';
-  h+='<div class="paynote">Your spot is held once we receive payment. Your status changes to <b>Confirmed</b> here when it\'s marked paid.</div>';
+  h+='<div class="paynote">Your spot is held once we receive payment. This box goes away once we mark you as paid.</div>';
   return h+'<details class="paydet"><summary>Full payment details</summary><div class="pay">'+esc(e.pay)+'</div></details></div>';}
 function rosterHTML(e){
   var L=R.roster[e.id];if(!R.user||!L)return '';
