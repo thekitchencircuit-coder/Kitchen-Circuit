@@ -93,7 +93,7 @@ function load(){
     R.events=(res[0].data||[]);
     if(R.user){
       R.me=res[1].data||null;R.regs=(res[2]&&res[2].data)||[];
-      if(!R.me){var md=R.user.user_metadata||{};R.me={id:R.user.id,email:R.user.email,name:md.full_name||md.name||"",phone:"",dupr_id:"",dupr_rating:null,_new:true};}
+      if(!R.me){var md=R.user.user_metadata||{};R.me={id:R.user.id,email:R.user.email,name:md.full_name||md.name||"",phone:"",dupr_id:"",dupr_rating:null,dupr_singles:null,_new:true};}
     }else{R.me=null;R.regs=[];}
     return Promise.all(R.events.map(function(e){return sb.rpc("reg_counts",{p_event:e.id}).then(function(c){var m={};(c.data||[]).forEach(function(x){m[x.division]=x;});R.counts[e.id]=m;});}));
   }).then(function(){R.loaded=true;render();}).catch(function(e){R.loaded=true;say("Could not load: "+errText(e));render();});
@@ -146,9 +146,11 @@ function vProfile(){
   var h='<div class="card"><h2>'+(first?'Set up your player profile':'Your profile')+'</h2>';
   if(first)h+='<p class="sub">You only do this once. It\'s used for every Kitchen Circuit event.</p>';
   h+='<label>Full name</label><input data-p="name" value="'+esc(m.name)+'" autocomplete="name">';
-  h+='<div class="row2"><div><label>DUPR ID</label><input data-p="dupr_id" value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off"></div><div><label>DUPR doubles rating</label><input data-p="dupr_rating" inputmode="decimal" value="'+esc(m.dupr_rating==null?"":m.dupr_rating)+'" placeholder="e.g. 4.25" autocomplete="off"></div></div>';
-  h+='<p class="hint">Find both in the DUPR app on your profile. Your DUPR ID is the short code under your name.</p>';
-  h+='<label>Mobile (for event-day texts)</label><input type="tel" data-p="phone" value="'+esc(m.phone)+'" autocomplete="tel">';
+  h+='<label>Phone number</label><input type="tel" data-p="phone" value="'+esc(m.phone)+'" placeholder="e.g. 604-555-1234" autocomplete="tel">';
+  h+='<p class="hint">We text you on event day if your match is up or there\'s a delay.</p>';
+  h+='<label>DUPR ID</label><input data-p="dupr_id" value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off">';
+  h+='<div class="row2"><div><label>DUPR doubles rating</label><input data-p="dupr_rating" inputmode="decimal" value="'+esc(m.dupr_rating==null?"":m.dupr_rating)+'" placeholder="e.g. 4.25" autocomplete="off"></div><div><label>DUPR singles rating</label><input data-p="dupr_singles" inputmode="decimal" value="'+esc(m.dupr_singles==null?"":m.dupr_singles)+'" placeholder="e.g. 4.10" autocomplete="off"></div></div>';
+  h+='<p class="hint">Find these in the DUPR app on your profile. Your DUPR ID is the short code under your name. Leave a rating blank if you don\'t have one yet.</p>';
   h+='<p class="hint">Signed in as '+esc(R.user.email)+'.</p>';
   return h+'<div class="acts"><button class="pri" data-act="saveprof"'+(R.busy?' disabled':'')+'>Save profile</button>'+(first?'':'<button data-act="cancelprof">Cancel</button>')+'</div></div>';
 }
@@ -188,7 +190,7 @@ function render(){
     if(!profileDone()||R.editProfile)h+=vProfile();
     h+=vRegs();
     if(profileDone()){
-      if(!R.editProfile)h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>'+esc(R.me.name)+'</b><div class="sub" style="margin:0">DUPR '+esc(R.me.dupr_id)+(R.me.dupr_rating!=null?' · '+esc(R.me.dupr_rating):'')+'</div></div><button class="sm" data-act="editprof">Edit profile</button></div>';
+      if(!R.editProfile)h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>'+esc(R.me.name)+'</b><div class="sub" style="margin:0">DUPR '+esc(R.me.dupr_id)+(R.me.dupr_rating!=null?' · Doubles '+esc(R.me.dupr_rating):'')+(R.me.dupr_singles!=null?' · Singles '+esc(R.me.dupr_singles):'')+(R.me.phone?' · '+esc(R.me.phone):'')+'</div>'+(R.me.phone?'':'<div class="hint" style="color:var(--bad);margin:2px 0 0">Add your phone number so we can text you on event day.</div>')+'</div><button class="sm" data-act="editprof">Edit profile</button></div>';
       h+=R.events.length?R.events.map(function(e){return vEvent(e,true);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
     }
   }
@@ -213,12 +215,16 @@ document.addEventListener("click",function(e){
   else if(a==="editprof"){R.editProfile=true;render();}
   else if(a==="cancelprof"){R.editProfile=false;load();}
   else if(a==="saveprof"){
-    var m=R.me,rt=String(m.dupr_rating==null?"":m.dupr_rating).trim(),rv=rt===""?null:+rt;
+    var m=R.me,rt=String(m.dupr_rating==null?"":m.dupr_rating).trim(),rv=rt===""?null:+rt,st=String(m.dupr_singles==null?"":m.dupr_singles).trim(),sv=st===""?null:+st;
     if(!String(m.name||"").trim()){say("Enter your full name.");render();return;}
+    if(String(m.phone||"").replace(/[^0-9]/g,"").length<10){say("Enter your phone number (10 digits).");render();return;}
     if(!String(m.dupr_id||"").trim()){say("Enter your DUPR ID. You need one to play in DUPR events.");render();return;}
-    if(rt!==""&&(isNaN(rv)||rv<1||rv>8)){say("DUPR rating should be a number like 3.75.");render();return;}
+    if(rt!==""&&(isNaN(rv)||rv<1||rv>8)){say("DUPR doubles rating should be a number like 3.75.");render();return;}
+    if(st!==""&&(isNaN(sv)||sv<1||sv>8)){say("DUPR singles rating should be a number like 3.75.");render();return;}
     R.busy=true;render();
-    sb.from("players").upsert({id:R.user.id,email:R.user.email,name:String(m.name).trim().slice(0,60),phone:String(m.phone||"").trim().slice(0,30),dupr_id:String(m.dupr_id).trim().toUpperCase().slice(0,20),dupr_rating:rv,updated_at:new Date().toISOString()}).then(function(r){
+    var row={id:R.user.id,email:R.user.email,name:String(m.name).trim().slice(0,60),phone:String(m.phone||"").trim().slice(0,30),dupr_id:String(m.dupr_id).trim().toUpperCase().slice(0,20),dupr_rating:rv,dupr_singles:sv,updated_at:new Date().toISOString()};
+    sb.from("players").upsert(row).then(function(r){
+      if(r.error&&/dupr_singles/.test(r.error.message||"")){delete row.dupr_singles;return sb.from("players").upsert(row);}return r;}).then(function(r){
       R.busy=false;if(r.error){say(errText(r.error));render();return;}R.editProfile=false;say("Profile saved.",true);load();});
   }
   else if(a==="reg"){var evid=b.dataset.ev,f=R.form[evid]||{};
