@@ -342,7 +342,7 @@ html.tvmode .bsvg{--card:#0f1c15;--line:#2c4436;--ink:#eef5f0;--muted:#86a493;--
 html.tvmode{--md:#3B82F6;--md-bg:#1E3A8A;--md-tx:#BFDBFE;--wd:#EF4444;--wd-bg:#7F1D1D;--wd-tx:#FECACA}
 .m.dv-md{border-left:7px solid var(--md)}.m.dv-wd{border-left:7px solid var(--wd)}
 .dtag{display:inline-block;background:#e5e7eb;color:#111;white-space:nowrap;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:middle}
-.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.fdis{margin:8px 0 0;padding:6px 10px;border-left:3px solid #e0a800;background:rgba(224,168,0,.1);font-size:13px}.tm small.wpl{display:block;font-weight:400;opacity:.75;font-size:11px;margin-top:1px}.mvc{display:flex;align-items:center;gap:8px;margin:2px 0 6px 8px;font-size:12px;opacity:.85}.mvc select{font-size:12px;padding:1px 4px}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
+.m .lb .dtag{display:table;margin:0 0 2px}.dtag.dt-op{background:#111;color:#c6f135}.fdis{margin:8px 0 0;padding:6px 10px;border-left:3px solid #e0a800;background:rgba(224,168,0,.1);font-size:13px}.tm small.wpl{display:block;font-weight:400;opacity:.75;font-size:11px;margin-top:1px}.mvc{display:flex;align-items:center;gap:8px;margin:2px 0 6px 8px;font-size:12px;opacity:.85}.mvc select{font-size:12px;padding:1px 4px}.nxev{background:#111;color:#fff;border:2px solid #c6f135;border-radius:12px;padding:10px 12px;margin:0 0 12px}.nxev .sub{color:#bbb}.nxl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.nxl a{background:#c6f135;color:#111;font-weight:700;padding:6px 10px;border-radius:8px;text-decoration:none;font-size:14px}.m .dfull{grid-column:1/-1;justify-self:start;margin:0 0 -2px}.dt-md{background:var(--md-bg);color:var(--md-tx)}.dt-wd{background:var(--wd-bg);color:var(--wd-tx)}
 .dchip.dc-md{border:1.5px solid var(--md);color:var(--md-tx)}.dchip.dc-wd{border:1.5px solid var(--wd);color:var(--wd-tx)}
 .dchip.dc-md.on{background:var(--md);border-color:var(--md);color:#fff}.dchip.dc-wd.on{background:var(--wd);border-color:var(--wd);color:#fff}
 .dvh.dx-md,.tvph.dx-md{color:var(--md-tx);border-bottom:3px solid var(--md);padding-bottom:4px}.dvh.dx-wd,.tvph.dx-wd{color:var(--wd-tx);border-bottom:3px solid var(--wd);padding-bottom:4px}
@@ -1608,6 +1608,10 @@ if(TV){document.documentElement.classList.add("tvmode");setInterval(function(){i
   var tvlock=function(){try{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request("screen").catch(function(){});}catch(e){}};
   tvlock();document.addEventListener("visibilitychange",tvlock);document.addEventListener("click",tvlock);}
 
+/* "next event" banner on the plain address (the finished Dec 19 board); hides itself after Jan 17 */
+var NEXTEV={until:"2027-01-18T08:00:00Z",title:"Next up: Jan 16\u201317, 2027",where:"Zero Zero Pickleball, Richmond",links:[["Sat Jan 16 scores","?e=jan16"],["Sun Jan 17 scores","?e=jan17"],["Register","https://kitchen-circuit-git-registration-kitchen-circuit.vercel.app/register.html"]]};
+function nextBanner(){if(window.KC_EVENT||/[?&]e=/.test(location.search)||!NEXTEV||Date.now()>Date.parse(NEXTEV.until))return '';
+  return '<div class="nxev"><div><b>'+esc(NEXTEV.title)+'</b> &middot; '+esc(NEXTEV.where)+'</div><div class="nxl">'+NEXTEV.links.map(function(l){return '<a href="'+esc(l[1])+'">'+esc(l[0])+'</a>';}).join('')+'</div><div class="sub" style="margin:4px 0 0">Below: final results from Dec 19.</div></div>';}
 function EVP(){return window.KC_EVENT?window.KC_EVENT+":":"";}
 function evTitle(){return String(CFG.title||"Kitchen Circuit Moneyball");}
 function tvTitleHtml(){var w=String(CFG.tvTitle||"TKC Moneyball").trim().split(/\s+/);return esc(w[0])+(w.length>1?' <span class="tvlime">'+esc(w.slice(1).join(" "))+'</span>':'');}
@@ -1625,7 +1629,7 @@ function render(){NXC=null;FRC=null;
   document.getElementById("st").textContent=ST;
   var fa=document.activeElement,fk=null,fs=null;
   if(fa&&fa.tagName==="INPUT"&&fa.type!=="checkbox"){var ds2=fa.dataset;["id|i","pn","tn","mysrch","ph","tm","wlnew","srch","rsrch","ssrch","cf","cr","dv|k","dr"].some(function(k){var ks=k.split("|");if(ds2[ks[0]]===undefined)return false;fk='input'+ks.map(function(x){return '[data-'+x+'="'+String(ds2[x]).replace(/"/g,'\\"')+'"]';}).join('');return true;});try{fs=fa.selectionStart;}catch(e){}}
-  document.getElementById("app").innerHTML=fns[tab]();
+  document.getElementById("app").innerHTML=nextBanner()+fns[tab]();
   if(fk){var nf=document.querySelector(fk);if(nf&&!nf.disabled){nf.focus();try{if(fs!=null)nf.setSelectionRange(fs,fs);}catch(e){}}}if(tab==="teams")filterTeams();if(tab==="roster")filterRoster();if(tab==="scores")filterScores();
   Array.prototype.forEach.call(document.querySelectorAll("select[data-f]"),function(x){x.value=F[x.dataset.f];});
   try{fitBrackets();}catch(e){}
