@@ -240,12 +240,12 @@ function vForm(e){
   var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';}
   if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
   var agree='<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
-  if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap Register.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';}
+  if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap '+(spots(e,d).full?'Join waitlist':'Register')+'.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>'+(d&&spots(e,d).full?'Join waitlist':'Register')+'</button></div>';}
   h+='<div class="row2"><div><label>Partner\'s name</label><input data-f="pname" data-ev="'+esc(e.id)+'" value="'+esc(f.pname||"")+'" autocomplete="off"></div><div><label>Partner\'s email</label><input type="email" data-f="pemail" data-ev="'+esc(e.id)+'" value="'+esc(f.pemail||"")+'" autocomplete="off"></div></div>';
   h+='<p class="hint">Use the email your partner signs in to Google with. They\'ll accept the invite on this page.</p>';
   h+='<label>Team name (optional)</label><input data-f="tname" data-ev="'+esc(e.id)+'" value="'+esc(f.tname||"")+'" maxlength="40" autocomplete="off">';
   h+=agree;
-  return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';
+  return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>'+(d&&spots(e,d).full?'Join waitlist':'Register')+'</button></div>';
 }
 function vProfile(){
   var m=R.me,first=!profileDone();
@@ -337,7 +337,7 @@ document.addEventListener("click",function(e){
   else if(a==="reg"){var evid=b.dataset.ev,f=R.form[evid]||{};
     if(!f.div){say("Choose a division.");render();return;}
     var rq=ratingOK(dv(ev(evid),f.div),R.me);if(rq){say(rq);render();return;}
-    rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},isSolo(dv(ev(evid),f.div))?"You're registered! Payment details are under My teams.":"You're registered! We've invited your partner. They just sign in here with that email and tap Accept.").then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
+    rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},(spots(ev(evid),dv(ev(evid),f.div)).full?(isSolo(dv(ev(evid),f.div))?"You're on the waitlist! If a spot opens you'll move up automatically, and we'll text you. No payment needed until then.":"You're on the waitlist! We've invited your partner to accept. If a spot opens you'll move up automatically, and we'll text you. No payment needed until then."):isSolo(dv(ev(evid),f.div))?"You're registered! Payment details are under My teams.":"You're registered! We've invited your partner. They just sign in here with that email and tap Accept.")).then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
   else if(a==="accept"){var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id),rq=ie&&ratingOK(dv(ie,ir.division),R.me);if(rq){say(rq);render();return;}rpc("accept_invite",{p_id:id},"You're on the team!");}
   else if(a==="decline")rpc("decline_invite",{p_id:id},"Invite declined.");
   else if(a==="wd"){if(R.confirm!==id){R.confirm=id;render();return;}R.confirm=null;rpc("withdraw_team",{p_id:id},"Your team has been withdrawn.");}
