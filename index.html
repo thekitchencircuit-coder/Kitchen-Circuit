@@ -301,8 +301,23 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .sltl{font-size:7pt;font-weight:800;letter-spacing:.1em;color:#6b7280}.sltn{font-size:14pt;font-weight:800;line-height:1.15}.sltp{font-size:9pt;color:#374151}
 .sltline{border-bottom:1px solid #9ca3af;height:.3in}
 .slbox{width:.95in;border:2pt solid #111;border-radius:6px;position:relative;flex:none}.slbox span{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:6.5pt;font-weight:800;letter-spacing:.1em;color:#6b7280}
-.slf{font-size:8pt;color:#374151;line-height:1.35;margin-top:auto}.slin{display:flex;align-items:center;gap:.1in;font-size:9pt;font-weight:700}.slin span{display:inline-block;width:1.1in;height:.4in;border:2pt solid #111;border-radius:6px}
+.slf{font-size:8pt;color:#374151;line-height:1.35;margin-top:auto}.slin{display:flex;align-items:center;gap:.1in;font-size:9pt;font-weight:700}.slin span{display:inline-block;width:.75in;height:.4in;border:2pt solid #111;border-radius:6px}
 .slid{position:absolute;right:0;top:0;font-size:6.5pt;color:#9ca3af}
+.mcode{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:4px;background:var(--line,#e5e7eb);font-size:.68rem;font-weight:800;letter-spacing:.03em;vertical-align:1px}
+.svl{display:flex;gap:8px;align-items:center;margin:6px 0 2px}.svl .sb{padding:8px 14px}
+.cfbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:14px}
+.cfm{background:var(--card,#fff);color:inherit;border-radius:14px;max-width:440px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.cfh{font-size:1.15rem;font-weight:800}.cfl{font-size:.85rem;opacity:.75;margin:2px 0 10px}
+.cfs div{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;margin-bottom:6px;font-size:1.05rem}
+.cfs div b{font-size:1.8rem}.cfs div.w{border:2px solid #16a34a;background:rgba(22,163,74,.08)}
+.cfwin{font-size:.95rem;margin:4px 0 8px}
+.cfwarn{background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:600;font-size:.9rem}
+.cfstop{background:#fee2e2;color:#991b1b;border-radius:8px;padding:10px;margin:8px 0;font-weight:700}
+.cfb{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.cfb button{padding:12px 18px;font-size:1rem}.cfb .cfrisk{background:#b45309}
+.lastp{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}.lasth{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+.lastr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line,#eee);font-size:.88rem}.lastr:first-of-type{border-top:0}.lastt{flex:1;min-width:0}.lastt small{opacity:.6}
+.slcode{font-size:13pt;font-weight:800;margin-left:.15in;padding:1pt 5pt;border:1.5pt solid #111;border-radius:4pt;vertical-align:middle}
+
 .slblank{display:inline-block;border-bottom:1.2pt solid #111;width:.8in;height:.28in;vertical-align:bottom}.slblank.s{width:.9in;height:.18in}.slblank.l{width:1.4in;height:.18in}
 .slrt{display:flex;flex-direction:column;gap:.1in}.slph{font-size:10pt;font-weight:800}.slph span{font-weight:400;color:#6b7280;font-size:8pt}
 .sltk{border:1pt solid #d1d5db;border-radius:6px;padding:.06in .08in}.sltkn{font-size:9.5pt;font-weight:700;margin-bottom:.05in;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -312,10 +327,10 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .csh{display:flex;align-items:flex-end;gap:.25in}.csc{font-size:26pt;font-weight:900;line-height:1;white-space:nowrap}.csi{font-size:8pt;color:#374151;line-height:1.35}
 .cstb{width:100%;border-collapse:collapse;table-layout:fixed}
 .cstb th{font-size:7pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;text-align:center;padding:0 0 3px;border-bottom:1.5pt solid #111}
-.cstb th:nth-child(1){width:.25in}.cstb th:nth-child(2){width:.95in}.cstb th:nth-child(4),.cstb th:nth-child(6){width:.62in}.cstb th:nth-child(5){width:.28in}.cstb th:nth-child(8){width:.62in;line-height:1.1}.cstb td.csin{background:#fff!important;border:2pt solid #111}
+.cstb th:nth-child(1){width:.5in}.cstb th:nth-child(2){width:.95in}.cstb th:nth-child(4),.cstb th:nth-child(6){width:.62in}.cstb th:nth-child(5){width:.28in}.cstb th:nth-child(8),.cstb th:nth-child(9){width:.55in;line-height:1.1}.cstb td.csin{background:#fff!important;border:2pt solid #111}
 .cstb td{border-bottom:1pt solid #9ca3af;height:.47in;padding:0 .05in;vertical-align:middle;font-size:9.5pt}
 .cstb tr:nth-child(odd) td{background:#f3f4f6}
-.cstb td.csn{text-align:center;font-weight:800;color:#6b7280}
+.cstb td.csn{text-align:center;font-weight:800;color:#6b7280;white-space:nowrap;font-size:7.5pt;padding-left:3pt;padding-right:3pt}
 .cstb td.cst b{display:block;font-size:10pt}.cstb td.cst small{display:block;font-size:6.5pt;color:#4b5563;line-height:1.2}
 .cstb td.csa{text-align:right}.cstb td.csb{text-align:left}.cstb .csa,.cstb .csb{overflow:hidden}
 .cstb td.csa b,.cstb td.csb b{display:block;font-size:10pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cstb td.csa small,.cstb td.csb small{display:block;font-size:7pt;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -578,7 +593,7 @@ function poOn(di){return !!((S.pa||{})[di])&&done(di);}
 function poLeft(di){return M.filter(function(m){return m.di===di&&!sc(m.id);}).length;}
 function wpa(){if(!db){save();return;}var v=Object.assign({},S.pa||{});queueSave("pa",function(){return db.doc("meta/playoffs").set({a:v});},function(){WT.pa=Date.now();});}
 
-function inp(id,i,v,en){return '<input type="number" inputmode="numeric" min="0" data-id="'+id+'" data-i="'+i+'" value="'+(v==null?"":v)+'"'+(en?"":" disabled")+'>';}
+function inp(id,i,v,en){if(canEdit&&SDRAFT[id])v=SDRAFT[id][i];return '<input type="number" inputmode="numeric" min="0" data-id="'+id+'" data-i="'+i+'" value="'+(v==null?"":v)+'"'+(en?"":" disabled")+'>';}
 var SDM=null;
 function who(t,ph){
   if(!t)return ph?'<small>'+esc(ph)+'</small>TBD':'TBD';
@@ -604,6 +619,11 @@ function courtFront(){
 }
 function courtOK(id){var F=courtFront();return F.c[id]!=null&&F.f[F.c[id]]===id;}
 function dshort(di){return String((CFG.divs[di]||{}).name||DIVN[di]||'').toUpperCase().replace(/\s+/g,' ').trim();}
+/* short match code printed on every sheet and shown on every score row: pool A round 1 game 2 = A1-2; playoffs use the division's pool letters, e.g. AB-QF1 */
+function mcode(id){id=String(id);var m=id.match(/^([A-Z])r(\d+)g(\d+)$/);if(m)return m[1]+(+m[2]+1)+"-"+(+m[3]+1);
+  var p=id.match(/^P(\d+)(.+)$/);if(!p)return id;var d=CFG.divs[+p[1]]||{},pre=(d.pl||[]).join("")||("D"+(+p[1]+1)),k=p[2];
+  var t=k.charAt(0)==="q"?"QF"+k.slice(1):k.charAt(0)==="s"?"SF"+k.slice(1):k==="b"?"BRZ":k.charAt(0)==="r"?"R"+k.slice(1):k.charAt(0)==="g"?(CFG.goldBo>1?"GOLD"+k.slice(1):"GOLD"):k.toUpperCase();
+  return pre+"-"+t;}
 function row(id,lb,a,b,en,cls,pa,pb,tg){
   var v=S.s[id]||["",""],ok=en&&a&&b&&(canEdit||isRefUser()),has=(v[0]!==""&&v[0]!=null)||(v[1]!==""&&v[1]!=null);
   var allIn=Object.keys(POOLS).every(function(p){return POOLS[p].every(function(x){return S.c[x];});});
@@ -611,10 +631,73 @@ function row(id,lb,a,b,en,cls,pa,pb,tg){
   var ip=started(id);if(ip)rdy=false;
   var ctl='';
   if(canEdit&&a&&b&&!sc(id)&&en&&(ip||(nx[a]===id&&nx[b]===id&&cok)))ctl=ip?'<div class="stl on"><span><b>In progress</b> &middot; '+mins(id)+' min</span><button class="cp" data-unstart="'+id+'">Undo start</button></div>':'<div class="stl"><button class="sb" data-start="'+id+'">Start match</button><span class="sub" style="margin:0">Tap when you hand over the basket</span></div>';
-  return '<div class="mw'+(ip?' live':'')+'"><div class="m '+(cls||"")+(canEdit?' e':'')+(rdy?' rdy':'')+(ip?' ipm':'')+'">'+(tg?'<span class="dtag dfull'+(/OPEN/.test(tg)?' dt-op':(cls||"").indexOf("dv-")===0?' dt-'+cls.slice(3,5):'')+'">'+esc(tg)+'</span>':'')+'<div class="lb">'+(tg?'':(cls||"").indexOf("dv-")===0?'<span class="dtag dt-'+cls.slice(3,5)+'">'+cls.slice(3,5).toUpperCase()+'</span>':'')+lb+(ip?'<span class="ipb">Live</span>':rdy?'<span class="rb">Ready</span>':'')+'</div><div class="tm r'+(ca?' ci':'')+'">'+(ca&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(a,pa)+'</div>'+inp(id,0,v[0],ok)+'<span>-</span>'+inp(id,1,v[1],ok)+'<div class="tm'+(cb?' ci':'')+'">'+(cb&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(b,pb)+'</div>'+
-    (canEdit?'<button class="cl" data-clr="'+id+'" title="Clear this score" aria-label="Clear this score"'+(has?'':' disabled')+'>&times;</button>':'')+'</div>'+courtPick(id,en)+ctl+liveLine(id,a)+'</div>';
+  return '<div class="mw'+(ip?' live':'')+'"><div class="m '+(cls||"")+(canEdit?' e':'')+(rdy?' rdy':'')+(ip?' ipm':'')+'">'+(tg?'<span class="dtag dfull'+(/OPEN/.test(tg)?' dt-op':(cls||"").indexOf("dv-")===0?' dt-'+cls.slice(3,5):'')+'">'+esc(tg)+'</span>':'')+'<div class="lb">'+(tg?'':(cls||"").indexOf("dv-")===0?'<span class="dtag dt-'+cls.slice(3,5)+'">'+cls.slice(3,5).toUpperCase()+'</span>':'')+'<span class="mcode">'+mcode(id)+'</span>'+lb+(ip?'<span class="ipb">Live</span>':rdy?'<span class="rb">Ready</span>':'')+'</div><div class="tm r'+(ca?' ci':'')+'">'+(ca&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(a,pa)+'</div>'+inp(id,0,v[0],ok)+'<span>-</span>'+inp(id,1,v[1],ok)+'<div class="tm'+(cb?' ci':'')+'">'+(cb&&!allIn?'<i class="okc" title="Checked in">&#10003;</i> ':'')+who(b,pb)+'</div>'+
+    (canEdit?'<button class="cl" data-clr="'+id+'" title="Clear this score" aria-label="Clear this score"'+(has?'':' disabled')+'>&times;</button>':'')+'</div>'+(canEdit&&en&&draftDiff(id)?'<div class="svl"><button class="sb" data-svq="'+id+'">Save score</button><button class="cp" data-svx="'+id+'">Cancel</button><span class="sub" style="margin:0">Not saved yet</span></div>':'')+courtPick(id,en)+ctl+liveLine(id,a)+'</div>';
 }
 
+
+/* ---- score entry for scorekeepers: type, tap Save, check the confirm screen, then it saves ---- */
+var SDRAFT={},CONF=null,UNDO={},UNDOARM=null,CONF_LAST=null;
+function draftDiff(id){var d=SDRAFT[id];if(!d)return false;var v=S.s[id]||["",""];return String(d[0]==null?"":d[0])!==String(v[0]==null?"":v[0])||String(d[1]==null?"":d[1])!==String(v[1]==null?"":v[1]);}
+function gameById(id){return allGames().filter(function(g){return g.id===id;})[0];}
+function gameTeams(g){if(!g)return [null,null,"",""];if(!g.po)return [g.a,g.b,"",""];var R=(resolve(g.di).R[g.id])||{};return [R.a||g.a,R.b||g.b,R.pa||"",R.pb||""];}
+function scoreChecks(id,v){
+  var g=gameById(id),w=[],a=+v[0],b=+v[1];
+  if(v[0]===""||v[1]===""||v[0]==null||v[1]==null||isNaN(a)||isNaN(b))return {stop:"Enter both scores."};
+  if(a===b)return {stop:"A game can't end in a tie. Check the sheet."};
+  if(a<0||b<0||a>40||b>40)return {stop:"That score doesn't look right. Check the sheet."};
+  if(!g)return {warn:w};
+  var r=refRule(g),t=g.po?poType(g.id):"rr",by1=/win by 1\b/i.test(ruleTxt(t)),hi=Math.max(a,b),lo=Math.min(a,b);
+  if(hi<r.to)w.push("The winning score is "+hi+", but this game is to "+r.to+".");
+  else if(by1&&hi>r.to)w.push("This game is to "+r.to+", win by 1, so "+hi+" is too high.");
+  else if(r.cap&&hi>r.cap)w.push("The winning score is "+hi+", above the cap of "+r.cap+".");
+  else if(!by1&&hi-lo<2&&!(r.cap&&hi===r.cap))w.push("Win by 2: "+hi+"-"+lo+" isn't a finished game.");
+  else if(!by1&&hi>r.to&&hi-lo>2)w.push("Past "+r.to+" with a "+(hi-lo)+"-point gap. The game should have ended earlier.");
+  var tm=gameTeams(g);
+  if(!S.st[id]&&!sc(id))w.push("This match was never started in the app. Is this the right match?");
+  if(!sc(id)&&tm[0]&&tm[1]&&!isBye(g)){var nx=nextMap();if(nx[tm[0]]!==id||nx[tm[1]]!==id)w.push("One of these teams still has an earlier match with no score. Is this the right match?");
+    else if(!S.st[id]&&!courtOK(id))w.push("Court "+g.court+" has an earlier match that hasn't been scored. Is this the right match?");}
+  if(sc(id))w.push("This replaces the saved score "+S.s[id][0]+"-"+S.s[id][1]+".");
+  return {warn:w,g:g,tm:tm};
+}
+function confHTML(){
+  if(!CONF||!canEdit)return '';var id=CONF,v=SDRAFT[id]||S.s[id]||["",""],c=scoreChecks(id,v),g=c.g||gameById(id),tm=c.tm||gameTeams(g);
+  var nA=tm[0]?nm(tm[0]):(tm[2]||"Team 1"),nB=tm[1]?nm(tm[1]):(tm[3]||"Team 2"),a=+v[0],b=+v[1];
+  var lab=g?(g.po?g.lab:(function(){var m=String(id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?", Pool "+m[1]+", Round "+(+m[2]+1):"");})()):"";
+  var h='<div class="cfbg"><div class="cfm" role="dialog" aria-modal="true" aria-label="Confirm score">';
+  h+='<div class="cfh">Court '+(g?g.court:"")+' &middot; Match '+esc(mcode(id))+'</div><div class="cfl">'+esc(lab)+'</div>';
+  if(c.stop)h+='<div class="cfstop">'+esc(c.stop)+'</div>';
+  else h+='<div class="cfs"><div class="'+(a>b?'w':'')+'"><span>'+esc(nA)+'</span><b>'+a+'</b></div><div class="'+(b>a?'w':'')+'"><span>'+esc(nB)+'</span><b>'+b+'</b></div></div><div class="cfwin">Winner: <b>'+esc(a>b?nA:nB)+'</b></div>';
+  (c.warn||[]).forEach(function(x){h+='<div class="cfwarn">&#9888; '+esc(x)+'</div>';});
+  h+='<p class="sub" style="margin:10px 0 0">Read it back: the match code, both team names and both scores must match the sheet.</p>';
+  h+='<div class="cfb"><button class="cp" data-cfno="1">Fix</button>'+(c.stop?'':'<button class="sb'+((c.warn||[]).length?' cfrisk':'')+'" data-cfok="1">'+((c.warn||[]).length?'Save anyway':'Confirm &amp; save')+'</button>')+'</div></div></div>';
+  return h;
+}
+function lastLog(){try{return JSON.parse(lsGet("kc_last")||"[]");}catch(e){return [];}}
+function logScore(id){var L=lastLog().filter(function(x){return x.id!==id;});L.unshift({id:id,t:Date.now()});lsSet("kc_last",JSON.stringify(L.slice(0,20)));}
+function lastScores(){
+  var seen={},out=[];lastLog().forEach(function(x){if(!seen[x.id]&&sc(x.id)){seen[x.id]=1;out.push(x);}});
+  Object.keys(S.en||{}).forEach(function(id){if(!seen[id]&&sc(id)){seen[id]=1;out.push({id:id,t:S.en[id]});}});
+  return out.sort(function(a,b){return b.t-a.t;}).slice(0,5);
+}
+function hm12(ms){var x=vhm(ms);return ((x[0]+11)%12+1)+":"+("0"+x[1]).slice(-2);}
+function lastPanel(){
+  if(!canEdit)return '';var L=lastScores();if(!L.length)return '';
+  var h='<div class="lastp"><div class="lasth">Last 5 scores entered</div>';
+  L.forEach(function(x){var g=gameById(x.id),tm=gameTeams(g),v=S.s[x.id];
+    h+='<div class="lastr"><span class="mcode">'+esc(mcode(x.id))+'</span><span class="lastt">Ct '+(g?g.court:"")+' &middot; '+esc(tm[0]?nm(tm[0]):"?")+' <b>'+esc(v[0])+'-'+esc(v[1])+'</b> '+esc(tm[1]?nm(tm[1]):"?")+' <small>'+hm12(x.t)+'</small></span><button class="cp" data-undosc="'+x.id+'">'+(UNDOARM===x.id?'Tap again':'Undo')+'</button></div>';});
+  return h+'</div>';
+}
+function saveScore(id,v){UNDO[id]=(S.s[id]||["",""]).slice();S.s[id]=v;ds=1;wr(id,v);markEnd(id);logScore(id);}
+document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-svq],[data-svx],[data-cfok],[data-cfno],[data-undosc]"):null;if(!t||!canEdit)return;var d=t.dataset;
+  if(d.svq){var ae=document.activeElement;if(ae&&ae.blur)ae.blur();CONF=d.svq;render();}
+  else if(d.svx){delete SDRAFT[d.svx];render();}
+  else if(d.cfno){var back=CONF;CONF=null;render();setTimeout(function(){var el=document.querySelector('input[data-id="'+back+'"]');if(el)el.focus();},0);}
+  else if(d.cfok){var id=CONF,v=(SDRAFT[id]||["",""]).map(function(x){return String(x);});if(scoreChecks(id,v).stop)return;saveScore(id,v);delete SDRAFT[id];CONF=null;ST="Saved "+mcode(id)+": "+v[0]+"-"+v[1]+".";render();}
+  else if(d.undosc){var u=d.undosc;if(UNDOARM!==u){UNDOARM=u;render();setTimeout(function(){if(UNDOARM===u){UNDOARM=null;render();}},4000);return;}
+    UNDOARM=null;var pv=UNDO[u]&&UNDO[u][0]!==""&&UNDO[u][0]!=null?UNDO[u]:["",""];S.s[u]=pv;ds=1;wr(u,pv);markEnd(u);delete UNDO[u];ST=(pv[0]===""?"Removed the score for ":"Put back the earlier score for ")+mcode(u)+".";render();}
+});
+document.addEventListener("keydown",function(e){if(!CONF)return;if(e.key==="Escape"){CONF=null;render();}else if(e.key==="Enter"){var b=document.querySelector("[data-cfok]");if(b){e.preventDefault();b.click();}}});
 
 /* scorekeeper: put any unplayed match on any open court */
 function plannedCourt(id){var g=allGames().filter(function(x){return x.id===id;})[0];return g?g.pc:null;}
@@ -711,15 +794,15 @@ function vScores(){
   var h='<div class="bar"><select data-f="div"><option value="">All divisions</option>'+DIVN.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select><select data-f="court"><option value="">All courts</option>';
   COURTS.forEach(function(c){h+='<option value="'+c+'">Court '+c+'</option>';});
   h+='</select></div>';
-  h+='<input type="search" class="srch" data-ssrch="1" value="'+esc(SSEARCH)+'" placeholder="Search a team or player" aria-label="Search matches by team or player"><p class="sub" id="snores" style="display:none">No matches found.</p>';
-  if(canEdit)h+=freePanel();
+  h+='<input type="search" class="srch" data-ssrch="1" value="'+esc(SSEARCH)+'" placeholder="Search a team, player or match code (A1-2)" aria-label="Search matches by team, player or match code"><p class="sub" id="snores" style="display:none">No matches found.</p>';
+  if(canEdit)h+=lastPanel()+freePanel();
   var n=M.filter(function(m){return sc(m.id);}).length,last=-1,q=SSEARCH.trim().toLowerCase(),open=false;
-  h+='<p class="sub">'+n+' of '+M.length+' pool matches entered. A &#10003; means the team has checked in (it disappears once everyone is in). READY means both teams are here for their next game. Enter both scores, then tap outside the box. Tap &times; to clear a score. Playoffs are on their own tab.</p>';
+  h+='<p class="sub">'+n+' of '+M.length+' pool matches entered. A &#10003; means the team has checked in (it disappears once everyone is in). READY means both teams are here for their next game. Enter both scores, tap <b>Save score</b>, then check the confirm screen against the sheet. Tap &times; to clear a score. Playoffs are on their own tab.</p>';
   M.forEach(function(m){
     var ecm=S.mv[m.id]||m.court;
     if(F.div&&m.div!==F.div)return;if(F.court&&ecm!=F.court)return;
     if(m.slot!==last){h+=(open?'</div>':'')+'<div class="sgrp"><h3>'+T[m.slot]+'</h3>';last=m.slot;open=true;}
-    var qq=srchText(m.a)+' '+srchText(m.b);
+    var qq=srchText(m.a)+' '+srchText(m.b)+' '+mcode(m.id).toLowerCase();
     h+='<div class="srow" data-q="'+esc(qq)+'"'+(q&&qq.indexOf(q)<0?' style="display:none"':'')+'>'+row(m.id,"Ct "+ecm+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'')+'</div>';
   });
   if(open)h+='</div>';
@@ -1774,6 +1857,7 @@ function render(){NXC=null;FRC=null;
   var fa=document.activeElement,fk=null,fs=null;
   if(fa&&fa.tagName==="INPUT"&&fa.type!=="checkbox"){var ds2=fa.dataset;["id|i","pn","tn","mysrch","ph","tm","wlnew","srch","rsrch","ssrch","cf","cr","dv|k","rge","rgd|k","dr"].some(function(k){var ks=k.split("|");if(ds2[ks[0]]===undefined)return false;fk='input'+ks.map(function(x){return '[data-'+x+'="'+String(ds2[x]).replace(/"/g,'\\"')+'"]';}).join('');return true;});try{fs=fa.selectionStart;}catch(e){}}
   document.getElementById("app").innerHTML=nextBanner()+fns[tab]();
+  var cr=document.getElementById("cfroot");if(!cr){cr=document.createElement("div");cr.id="cfroot";document.body.appendChild(cr);}cr.innerHTML=confHTML();
   if(fk){var nf=document.querySelector(fk);if(nf&&!nf.disabled){nf.focus();try{if(fs!=null)nf.setSelectionRange(fs,fs);}catch(e){}}}if(tab==="teams")filterTeams();if(tab==="roster")filterRoster();if(tab==="scores")filterScores();
   Array.prototype.forEach.call(document.querySelectorAll("select[data-f]"),function(x){x.value=F[x.dataset.f];});
   try{fitBrackets();}catch(e){}
@@ -1975,13 +2059,13 @@ function slipTeam(t,ph,n){
 function slipHtml(g){
   var blank=!g,rule=blank?null:slipRule(g),ph=["",""];
   if(g&&g.po){var R=resolve(g.di).R[g.id]||{};ph=[R.pa||"",R.pb||""];}
-  var head=blank?'<div class="slc">COURT <span class="slblank"></span></div><div class="slm">Time <span class="slblank s"></span> &nbsp; Division <span class="slblank s"></span></div><div class="slm">Round <span class="slblank l"></span></div>'
-    :'<div class="slc">COURT '+g.court+'</div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
+  var head=blank?'<div class="slc">COURT <span class="slblank"></span> <span class="slcode">MATCH <span class="slblank s"></span></span></div><div class="slm">Time <span class="slblank s"></span> &nbsp; Division <span class="slblank s"></span></div><div class="slm">Round <span class="slblank l"></span></div>'
+    :'<div class="slc">COURT '+g.court+' <span class="slcode">MATCH '+esc(mcode(g.id))+'</span></div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
   var rl=blank?'Game to ____ &nbsp; win by 2 &nbsp; cap ____':esc('Game to '+rule.to+', win by 2'+(rule.cap?', cap '+rule.cap:''))+(rule.sw?' &middot; switch ends at '+rule.sw:'');
   var L='<div class="sll">'+head;
   [0,1].forEach(function(i){var t=blank?null:(i?g.b:g.a);
     L+='<div class="slrow">'+slipTeam(t,ph[i],i+1)+'<div class="slbox"><span>SCORE</span></div></div>';});
-  L+='<div class="slin">Winner initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. The winning team initials above to confirm.<br>Winning team: bring this sheet, the ball and the basket back to the scorekeeper table.</div>'+(g?'<div class="slid">'+esc(g.id)+'</div>':'')+'</div>';
+  L+='<div class="slin">Team 1 initials <span></span> Team 2 initials <span></span></div><div class="slf">Write your score in <b>your own team\'s</b> box. <b>Both teams</b> initial to confirm the final score.<br>Winning team: bring this sheet, the ball and the basket back to the scorekeeper table.</div>'+''+'</div>';
   var nmA=blank?'Team 1':(g.a?nm(g.a)+(tnm(g.a)&&plnames(g.a)?' ('+plnames(g.a)+')':''):ph[0]),nmB=blank?'Team 2':(g.b?nm(g.b)+(tnm(g.b)&&plnames(g.b)?' ('+plnames(g.b)+')':''):ph[1]);
   var cells='';for(var k=1;k<=17;k++)cells+='<i>'+k+'</i>';
   var Rt='<div class="slrt"><div class="slph">Point tracker <span>(cross off each point)</span></div>'+
@@ -1997,15 +2081,15 @@ function csRow(g,i){
   var ph=["",""];if(g&&g.po){var R=resolve(g.di).R[g.id]||{};ph=[R.pa||"",R.pb||""];}
   function team(t,p){return t?'<b>'+esc(nm(t))+'</b>'+(tnm(t)&&plnames(t)?'<small>'+esc(plnames(t))+'</small>':''):(p?'<em>'+esc(p)+'</em>':'<span class="csline"></span>');}
   var info=g?(g.po?esc(g.lab.replace(DIVN[g.di]+" ","")):(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return 'Pool '+(m?m[1]+' &middot; Rd '+(+m[2]+1):'');})())+(isWU(g.id)?'<br><b>+ '+CFG.warm+'-min warm-up</b>':''):'';
-  return '<tr'+(g&&dk(g.di)?' class="cs-'+dk(g.di)+'"':'')+'><td class="csn">'+(i+1)+'</td><td class="cst">'+(g?'<b>'+T[g.slot].replace(" PM","")+'</b><small>'+(g?esc(DIVN[g.di]):'')+'<br>'+info+'</small>':'<span class="csline s"></span>')+'</td>'+
-    '<td class="csa">'+team(g&&g.a,ph[0])+'</td><td class="csbx"></td><td class="csv">vs</td><td class="csbx"></td><td class="csb">'+team(g&&g.b,ph[1])+'</td><td class="csin"></td></tr>';
+  return '<tr'+(g&&dk(g.di)?' class="cs-'+dk(g.di)+'"':'')+'><td class="csn">'+(g?'<b>'+esc(mcode(g.id))+'</b>':(i+1))+'</td><td class="cst">'+(g?'<b>'+T[g.slot].replace(" PM","")+'</b><small>'+(g?esc(DIVN[g.di]):'')+'<br>'+info+'</small>':'<span class="csline s"></span>')+'</td>'+
+    '<td class="csa">'+team(g&&g.a,ph[0])+'</td><td class="csbx"></td><td class="csv">vs</td><td class="csbx"></td><td class="csb">'+team(g&&g.b,ph[1])+'</td><td class="csin"></td><td class="csin"></td></tr>';
 }
 function courtSheet(c,rows,part,parts){
   var seen={},parts2=[];
   rows.filter(Boolean).forEach(function(g){var r=refRule(g),lab=g.po?(r.t==="gold"?"Gold":"Playoffs"):"Pool play",txt=lab+': to '+r.to+', win by 2'+(r.cap?', cap '+r.cap:'')+(r.sw?', switch ends at '+r.sw:'');if(!seen[txt]){seen[txt]=1;parts2.push(txt);}});
   var rl=parts2.join(' &middot; ');
-  var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+'<br>':'')+'<b>Write each score in the box right next to that team\'s name.</b> The winning team initials the last box to confirm. Play matches in order, top to bottom.</div></div>';
-  h+='<table class="cstb"><tr><th>#</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>Winner<br>initials</th></tr>';
+  var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+'<br>':'')+'<b>Write each score in the box right next to that team\'s name.</b> <b>Both teams</b> initial to confirm the final score. Play matches in order, top to bottom.</div></div>';
+  h+='<table class="cstb"><tr><th>Match</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>T1<br>initials</th><th>T2<br>initials</th></tr>';
   rows.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+i);});
   return h+'</table><div class="csf">Winning team: bring this sheet, the ball and the basket back to the scorekeeper table after every match.</div></div>';
 }
@@ -2131,7 +2215,7 @@ document.addEventListener("change",function(e){
   else if(d.tx!==undefined){TX=+t.value;}
   else if(d.ck){if(!canEdit)return;S.c=Object.assign({},S.c);if(t.checked)S.c[d.ck]=true;else delete S.c[d.ck];dc=1;wc();}
   else if(d.tm){if(t.value.trim())S.n[d.tm]=t.value.trim();else delete S.n[d.tm];dn=1;wn();return;}
-  else if(d.id){if(!canEdit&&!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);if(canEdit)markEnd(d.id);setTimeout(refresh,0);return;}
+  else if(d.id){if(canEdit){var dv0=(SDRAFT[d.id]||S.s[d.id]||["",""]).slice();dv0[+d.i]=t.value;SDRAFT[d.id]=dv0;if(!draftDiff(d.id))delete SDRAFT[d.id];CONF_LAST=d.id;setTimeout(refresh,0);return;}if(!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);setTimeout(refresh,0);return;}
   else return;
   render();
 });
@@ -2147,12 +2231,12 @@ document.addEventListener("input",function(e){
   if(d.tm!==undefined){if(t.value.trim())S.n[d.tm]=t.value.trim();else delete S.n[d.tm];dn=1;wn();}
   else if(d.dr!==undefined){var dvv=t.value.replace(/[^0-9.,]/g,"");if(dvv!==t.value)t.value=dvv;S.dr=Object.assign({},S.dr);if(dvv)S.dr[d.dr]=dvv;else delete S.dr[d.dr];wdr();setTimeout(refresh,0);}
   else if(d.ph!==undefined){S.p=Object.assign({},S.p);if(t.value.trim())S.p[d.ph]=t.value.trim();else delete S.p[d.ph];dp=1;wp();}
-  else if(d.id){if(!canEdit&&!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);}
+  else if(d.id){if(canEdit){var dv1=(SDRAFT[d.id]||S.s[d.id]||["",""]).slice();dv1[+d.i]=t.value;SDRAFT[d.id]=dv1;CONF_LAST=d.id;return;}if(!isRefUser())return;var v=(S.s[d.id]||["",""]).slice();v[+d.i]=t.value;S.s[d.id]=v;ds=1;wr(d.id,v);}
 });
 document.addEventListener("click",function(e){
   var t=e.target;
   if(t.dataset&&t.dataset.t){var ae=document.activeElement;if(ae&&ae.blur)ae.blur();tab=t.dataset.t;lsSet("kc_tab",tab);armed=false;armedClr=false;render();window.scrollTo(0,0);}
-  else if(t.dataset&&t.dataset.clr){if(!canEdit)return;var cid=t.dataset.clr;S.s[cid]=["",""];ds=1;wr(cid,["",""]);markEnd(cid);if(RF()[cid]){S.rf=Object.assign({},RF());delete S.rf[cid];if(REFSAVED===cid)REFSAVED=null;if(db)queueSave("rf"+cid,function(){return db.collection("ref").doc(cid).delete();},function(){WT.rf=Date.now();});}render();}
+  else if(t.dataset&&t.dataset.clr){if(!canEdit)return;var cid=t.dataset.clr;delete SDRAFT[cid];if(sc(cid)){UNDO[cid]=S.s[cid].slice();logScore(cid);}S.s[cid]=["",""];ds=1;wr(cid,["",""]);markEnd(cid);if(RF()[cid]){S.rf=Object.assign({},RF());delete S.rf[cid];if(REFSAVED===cid)REFSAVED=null;if(db)queueSave("rf"+cid,function(){return db.collection("ref").doc(cid).delete();},function(){WT.rf=Date.now();});}render();}
   else if(t.dataset&&t.dataset.cp!==undefined){copyText(t);}
   else if(t.dataset&&t.dataset.start&&canEdit){S.st=Object.assign({},S.st);S.st[t.dataset.start]=Date.now();wst();render();}
   else if(t.dataset&&t.dataset.unstart&&canEdit){S.st=Object.assign({},S.st);delete S.st[t.dataset.unstart];wst();render();}
