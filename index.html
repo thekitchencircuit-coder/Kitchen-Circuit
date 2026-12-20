@@ -1775,7 +1775,7 @@ function vSign(){
     if(di<0)h+='<p class="sub">No scoreboard division is named "'+esc(d.name)+'", so teams can\'t be placed on the roster yet. Match the names in the format editor.</p>';
     if(!rows.length)h+='<p class="sub">No teams yet.</p>';
     act.concat(wl,wd).forEach(function(r,i){
-      var fl=r.status==="withdrawn"?[]:rgFlags(r,d),tk=function(w){var n=w===1?r.p1_name:r.p2_name,id=w===1?r.p1_dupr:r.p2_dupr,rt=/singles/i.test(d.name||"")?(w===1?r.p1_singles:r.p2_singles):(w===1?r.p1_rating:r.p2_rating);if(!n)return '<span class="sub">'+esc(r.partner_name||"(no partner)")+'</span>';var ph=w===1?r.p1_phone:r.p2_phone;return esc(n)+' <span class="sub">'+esc(id||"no DUPR")+' · '+esc(rt!=null?rt:'NR')+(ph?' · <a href="tel:'+esc(String(ph).replace(/[^0-9+]/g,""))+'">'+esc(ph)+'</a>':' · <span class="rgfl">no phone</span>')+'</span>';};
+      var fl=r.status==="withdrawn"?[]:rgFlags(r,d),tk=function(w){var n=w===1?r.p1_name:r.p2_name,id=w===1?r.p1_dupr:r.p2_dupr,rt=/singles/i.test(d.name||"")?(w===1?r.p1_singles:r.p2_singles):(w===1?r.p1_rating:r.p2_rating);if(!n)return '<span class="sub">'+esc(r.partner_name||"(no partner)")+'</span>';var ph=w===1?r.p1_phone:r.p2_phone;var sg=/singles/i.test(d.name||""),sf=w===1?(sg?r.p1_self_s:r.p1_self_d):(sg?r.p2_self_s:r.p2_self_d);return esc(n)+' <span class="sub">'+esc(id||"no DUPR")+' · '+esc(rt!=null?rt:'NR'+(sf!=null?' (self '+sf+')':''))+(ph?' · <a href="tel:'+esc(String(ph).replace(/[^0-9+]/g,""))+'">'+esc(ph)+'</a>':' · <span class="rgfl">no phone</span>')+'</span>';};
       var used={};RG.rows.forEach(function(x){if(x.slot&&x.id!==r.id&&x.status!=="withdrawn")used[x.slot]=1;});
       var opts=codes.filter(function(c){return c===r.slot||(!used[c]&&!players(c).some(Boolean));});
       if(r.slot&&opts.indexOf(r.slot)<0)opts.unshift(r.slot);
@@ -1839,7 +1839,7 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
     try{navigator.clipboard.writeText(txt).then(function(){RG.msg=note;render();},function(){RG.msg=note+"\n"+txt;render();});}catch(x){RG.msg=note+"\n"+txt;render();}}
   else if(a==="emails"){var em={};RG.rows.forEach(function(r){if(r.status==="withdrawn")return;[r.p1_email,r.p2_email].forEach(function(x){if(x)em[x.toLowerCase()]=1;});});var s=Object.keys(em).join(", ");
     try{navigator.clipboard.writeText(s).then(function(){RG.msg="Copied "+Object.keys(em).length+" emails. Paste them into BCC.";render();});}catch(x){RG.msg=s;render();}}
-  else if(a==="csv"){var e2=rgEv(),cols=["division","status","paid","team_name","slot","p1_name","p1_email","p1_phone","p1_dupr","p1_rating","p2_name","p2_email","p2_phone","p2_dupr","p2_rating","p1_singles","p2_singles","partner_email","created_at"];
+  else if(a==="csv"){var e2=rgEv(),cols=["division","status","paid","team_name","slot","p1_name","p1_email","p1_phone","p1_dupr","p1_rating","p2_name","p2_email","p2_phone","p2_dupr","p2_rating","p1_singles","p2_singles","p1_self_d","p1_self_s","p2_self_d","p2_self_s","partner_email","created_at"];
     var dn2={};(e2.divisions||[]).forEach(function(x){dn2[x.key]=x.name;});
     var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
     var csv=[cols.join(",")].concat(RG.rows.map(function(r){return cols.map(function(c){return q(c==="division"?(dn2[r.division]||r.division):r[c]);}).join(",");})).join("\n");
