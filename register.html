@@ -9,6 +9,15 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Kitchen Circuit · Register</title>
+<meta name="description" content="Register for Kitchen Circuit pickleball tournaments. Jan 16-17, 2027 at Zero Zero Pickleball, Richmond.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Kitchen Circuit">
+<meta property="og:title" content="Register · Kitchen Circuit Jan 16-17, 2027">
+<meta property="og:description" content="DUPR-rated pickleball tournament at Zero Zero Pickleball, Richmond. 4.0-4.5 and OPEN divisions, mixed and men's singles. NR players welcome.">
+<meta property="og:url" content="https://kitchen-circuit.vercel.app/register.html">
+<meta property="og:image" content="https://kitchen-circuit.vercel.app/og-register.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f5f8f4;--card:#ffffff;--ink:#14211b;--muted:#586a60;--line:#cdd8d0;--accent:#1f6b45;--accent-ink:#ffffff;--ok:#1f6b45;--warn:#9a6700;--bad:#b42318;--okbg:#e3f1e8;--warnbg:#fff4d6;--badbg:#fde8e6;color-scheme:light;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--card:#16221b;--ink:#e5eee8;--muted:#9bb0a4;--line:#2b3b32;--accent:#58c28a;--accent-ink:#06150d;--ok:#58c28a;--warn:#e0b44a;--bad:#ff8a80;--okbg:#173524;--warnbg:#3a2f10;--badbg:#3d1a17;color-scheme:dark}}
@@ -70,6 +79,13 @@ button:disabled{opacity:.55;cursor:default}
 .info .kv b{color:var(--muted);font-weight:600}
 .info .dis{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-weight:600;font-size:.85rem}
 .chk{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;margin-top:6px;cursor:pointer}.chk input{width:auto;margin:0}
+.note{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--ink);border:1px solid var(--warn);font-size:.86rem}
+.wv{align-items:flex-start;margin:12px 0 4px;font-weight:500}.wv input{margin-top:3px}
+.shr{margin-top:10px;padding:12px;border-radius:12px;border:1.5px dashed var(--warn);background:var(--warnbg)}.shrh{font-weight:800}
+.shrm{font-size:.85rem;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+a.btnl{display:inline-flex;align-items:center;text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink)}a.btnl.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.paysent{margin-top:10px;font-weight:700;font-size:.92rem}
+.calr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.86rem;margin:4px 0 10px}.calr span{color:var(--muted)}.calr a{font-weight:700}
 .req{color:var(--bad);font-weight:800}
 .ferr{color:var(--bad);font-size:.8rem;font-weight:600;margin:4px 0 0}
 input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
@@ -100,6 +116,15 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
 <div class="wrap">
   <header><h1>Kitchen Circuit · Register</h1><div class="hdrr"><a class="thm sbl" href="./">&#127942; Scoreboard</a><div class="who" id="who"></div><button class="thm" id="thm" type="button" data-thm="1" aria-label="Change light or dark mode"></button></div></header>
   <div id="app"><p class="sub">Loading…</p></div>
+  <div class="card pol" id="faq">
+    <h2 style="margin:0 0 4px">Event-day FAQ</h2>
+    <details><summary>When should I arrive?</summary><p>Arrive 20 to 30 minutes before your division's first match and check in at the scorekeeper table. Start times are posted closer to the event.</p></details>
+    <details><summary>What should I bring?</summary><p>Your paddle, court shoes, water and a towel. Tournament balls (LT48) are provided.</p></details>
+    <details><summary>How do I know when and where I'm playing?</summary><p>Follow the live scoreboard for your event. It shows your court and your next match. We'll also text you if your match is up or there's a delay.</p></details>
+    <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
+    <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
+    <details><summary>Is it DUPR rated?</summary><p>The 4.0-4.5 divisions are DUPR rated, and results are submitted to DUPR after the event. OPEN divisions have no DUPR requirement and play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
+  </div>
   <div class="card pol" id="policies">
     <details id="refund"><summary>Refund policy</summary>
       <ul>
@@ -120,15 +145,25 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
       <p><b>Where it's stored:</b> our database provider (Supabase). Sign-in is handled by Google; we never see your Google password.</p>
       <p><b>Your choices:</b> you can update your profile any time on this page. To have your profile and registrations deleted, email us.</p>
     </details>
+    <details id="waiver"><summary>Waiver &amp; release</summary>
+      <p>Pickleball is a physical activity with a risk of injury, including falls, collisions, strains and being hit by a ball or paddle. By registering for or accepting an invite to a Kitchen Circuit event, you confirm that:</p>
+      <ul>
+        <li>you are taking part voluntarily and at your own risk;</li>
+        <li>you are physically able to play, and you are responsible for your own health, fitness and equipment;</li>
+        <li>you release Kitchen Circuit, its organizers and volunteers, and the venue from claims for injury, loss or damage arising from your participation, to the extent permitted by law;</li>
+        <li>you will follow the venue's rules and the instructions of the organizers.</li>
+      </ul>
+    </details>
     <details id="media"><summary>Photo &amp; video consent</summary>
       <p>By registering for a Kitchen Circuit event, you consent to being photographed and filmed at the event, and to Kitchen Circuit using those photos and videos, including posting them on social media and our website, without payment.</p>
       <p>If you'd like a specific photo or video of you taken down, email us and we'll remove it.</p>
     </details>
     <p class="hint">Questions about refunds, privacy or media: <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a></p>
   </div>
-  <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a></p>
+  <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#waiver" data-pol="waiver">Waiver</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a> · <a href="#faq">FAQ</a><span id="igl"></span></p>
 </div>
-<script>document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
+<script>(function(){var IG="";if(IG){document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("igl");if(s)s.innerHTML=' · <a href="'+IG+'" target="_blank" rel="noopener">Instagram</a>';});}})();
+document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
 <script>(function(){function g(){try{return localStorage.getItem("kc_theme")||"auto";}catch(e){return "auto";}}
 function ap(){var t=g(),r=document.documentElement;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);var b=document.getElementById("thm");if(b)b.innerHTML=(t==="dark"?"&#9790; Dark":t==="light"?"&#9788; Light":"&#9680; Auto");}
 document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-thm]"):null;if(!b)return;var n={auto:"light",light:"dark",dark:"auto"}[g()];try{if(n==="auto")localStorage.removeItem("kc_theme");else localStorage.setItem("kc_theme",n);}catch(x){}
@@ -146,6 +181,17 @@ function addDays(d,n){var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]+n);
 /* each event's live scoreboard: Jan 16 -> ?e=jan16 */
 function boardURL(e){if(!e||!e.date)return "./";var p=e.date.split("-"),m=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][+p[1]-1];return "./?e="+m+(+p[2]);}
 function boardBtn(e){return '<a class="sbbtn" href="'+boardURL(e)+'">&#127942; Live scoreboard for '+esc(addDays(e.date,0))+' &rarr;</a>';}
+function vanToday(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"America/Vancouver"});}catch(x){return new Date().toISOString().slice(0,10);}}
+function isClosed(e){return !!(e&&e.closes&&vanToday()>e.closes);}
+function closeLine(e){if(!e||!e.closes)return '';return isClosed(e)?'<div class="rfd"><b>Registration closed</b> on '+esc(addDays(e.closes,0))+'.</div>':'<div class="rfd"><b>Registration closes</b> '+esc(addDays(e.closes,0))+' (end of day).</div>';}
+function evLoc(e){var m=String(e.info||"").match(/^\s*location:\s*(.+)$/im);return m?m[1].trim():"";}
+function calLinks(e){if(!e||!e.date)return '';var d=e.date.replace(/-/g,""),n=e.date.split("-"),nx=new Date(+n[0],+n[1]-1,+n[2]+1),d2=nx.getFullYear()+("0"+(nx.getMonth()+1)).slice(-2)+("0"+nx.getDate()).slice(-2),loc=evLoc(e),title=e.name||"Kitchen Circuit tournament";
+  var g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+d+"/"+d2+"&location="+encodeURIComponent(loc)+"&details="+encodeURIComponent("Live scoreboard: "+location.origin+boardURL(e).slice(1)+"\nRegistration: "+location.origin+location.pathname);
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Kitchen Circuit//EN","BEGIN:VEVENT","UID:"+e.id+"@kitchen-circuit","DTSTAMP:"+d+"T000000Z","DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+d2,"SUMMARY:"+title.replace(/[,;]/g," "),"LOCATION:"+loc.replace(/([,;])/g,"\\$1"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  return '<div class="calr"><span>&#128197; Add to calendar:</span><a href="'+esc(g)+'" target="_blank" rel="noopener">Google</a><a href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'" download="kitchen-circuit-'+esc(e.date)+'.ics">Apple / Outlook</a></div>';}
+function inviteMsg(r,e,d){var pn=(r.partner_name||"").split(" ")[0]||"there";return "Hey "+pn+"! I registered us for "+(d.name||"")+" at "+(e.name||"Kitchen Circuit")+(e.date&&!/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(e.name||"")?" ("+addDays(e.date,0)+")":"")+". To confirm our team, sign in at "+location.origin+location.pathname+" with Google using "+(r.partner_email||"your email")+", then tap Accept under Team invites. Thanks!";}
+function shareBox(r,e,d){var m=inviteMsg(r,e,d),u=encodeURIComponent(m);
+  return '<div class="shr"><div class="shrh">&#128227; Your partner hasn\'t accepted yet</div><p class="hint" style="margin:2px 0 8px">We don\'t email invites. Send your partner this message so they can sign in and accept:</p><div class="shrm">'+esc(m)+'</div><div class="acts"><a class="pri sm btnl" href="https://wa.me/?text='+u+'" target="_blank" rel="noopener">WhatsApp</a><a class="sm btnl" href="sms:?&body='+u+'">Text message</a><button class="sm" data-act="copyinv" data-v="'+esc(m)+'">Copy</button></div></div>';}
 function refundLine(e){if(!e||!e.date)return '';return '<div class="rfd"><b>Refunds:</b> full refund until '+esc(addDays(e.date,-14))+' · 50% until '+esc(addDays(e.date,-7))+' · no refund after that. <a href="#refund" data-pol="refund">Refund policy</a></div>';}
 function fmtDate(d){if(!d)return "";var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]);return dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
 function ev(id){return R.events.filter(function(e){return e.id===id;})[0];}
@@ -184,6 +230,7 @@ function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
   if(pi.amt!=null)h+='<div class="payamt">$'+pi.amt+(pi.solo?'':' <span>per player</span>')+'</div>'+(pi.solo?'':'<div class="paysub">$'+(pi.amt*2)+' for your team</div>');
   if(pi.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(pi.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(pi.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+(d.name||"")+(e.date?" · "+addDays(e.date,0):""))+'</div>';
+  h+=r.pay_sent_at?'<div class="paysent">&#9989; You told us you sent it on '+esc(new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'. We\'ll mark you paid once it arrives.</div>':'<div class="acts"><button class="pri" data-act="paysent" data-id="'+esc(r.id)+'">I\'ve sent my e-transfer</button></div>';
   h+='<div class="paynote">Your spot is held once we receive payment. This box goes away once we mark you as paid.</div>';
   return h+'<details class="paydet"><summary>Full payment details</summary><div class="pay">'+esc(e.pay)+'</div></details></div>';}
 function divReq(d){var lo=+d.pmin||0,hi=+d.pmax||0,s=[];
@@ -243,10 +290,10 @@ function infoHTML(t){
 function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
-  h+=refundLine(e)+boardBtn(e);
+  h+=closeLine(e)+refundLine(e)+boardBtn(e)+calLinks(e);
   h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
   h+=rosterHTML(e);
-  if(withForm&&e.status==="open")h+=vForm(e);
+  if(withForm&&e.status==="open"&&!isClosed(e))h+=vForm(e);
   return h+'</div>';
 }
 function vForm(e){
@@ -257,10 +304,10 @@ function vForm(e){
   var h='<h3>Register a team</h3><label>Division</label><select data-f="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+opts.map(function(d){var s=spots(e,d);return '<option value="'+esc(d.key)+'"'+(sel===d.key?' selected':'')+'>'+esc(d.name)+' ('+esc(s.txt)+')</option>';}).join('')+'</select>';
   var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';}
   if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
-  var agree='<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
+  var agree='<label class="chk wv"><input type="checkbox" data-f="waiver" data-ev="'+esc(e.id)+'"'+(f.waiver?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a>. I understand pickleball has a risk of injury and I play at my own risk. <span class="req">*</span></span></label>'+(R.ferr===e.id?'<p class="ferr">Tick the waiver box to register.</p>':'')+'<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
   if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap '+(spots(e,d).full?'Join waitlist':'Register')+'.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>'+(d&&spots(e,d).full?'Join waitlist':'Register')+'</button></div>';}
   h+='<div class="row2"><div><label>Partner\'s name</label><input data-f="pname" data-ev="'+esc(e.id)+'" value="'+esc(f.pname||"")+'" autocomplete="off"></div><div><label>Partner\'s email</label><input type="email" data-f="pemail" data-ev="'+esc(e.id)+'" value="'+esc(f.pemail||"")+'" autocomplete="off"></div></div>';
-  h+='<p class="hint">Use the email your partner signs in to Google with. They\'ll accept the invite on this page.</p>';
+  h+='<div class="note"><b>We don\'t send invite emails.</b> After you register, message your partner and ask them to sign in on this page with the email you enter here, then tap <b>Accept</b>. Use the email they sign in to Google with.</div>';
   h+='<label>Team name (optional)</label><input data-f="tname" data-ev="'+esc(e.id)+'" value="'+esc(f.tname||"")+'" maxlength="40" autocomplete="off">';
   h+=agree;
   return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>'+(d&&spots(e,d).full?'Join waitlist':'Register')+'</button></div>';
@@ -297,10 +344,11 @@ function vRegs(){
   var inv=R.regs.filter(function(r){return r.role==="invite";}),mine=R.regs.filter(function(r){return r.role!=="invite";});
   var h='';
   if(inv.length){h+='<div class="card"><h2>Team invites</h2>'+inv.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
-    return '<div class="team"><b>'+esc(r.partner_name)+'</b> invited you to play <b>'+esc(d.name)+'</b> at '+esc(e.name)+(r.team_name?' as "'+esc(r.team_name)+'"':'')+'.'+(r.status==="waitlist"?' <span class="tag warn">Waitlist</span>':'')+'<div class="acts"><button class="pri sm" data-act="accept" data-id="'+r.id+'"'+(profileDone()?'':' disabled')+'>Accept</button><button class="sm" data-act="decline" data-id="'+r.id+'">Decline</button></div>'+(profileDone()?'':'<p class="hint">Save your profile first, then accept.</p>')+'</div>';}).join('')+'</div>';}
+    return '<div class="team"><b>'+esc(r.partner_name)+'</b> invited you to play <b>'+esc(d.name)+'</b> at '+esc(e.name)+(r.team_name?' as "'+esc(r.team_name)+'"':'')+'.'+(r.status==="waitlist"?' <span class="tag warn">Waitlist</span>':'')+'<label class="chk wv"><input type="checkbox" data-iw="'+r.id+'"'+(R.iw&&R.iw[r.id]?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a> and play at my own risk. <span class="req">*</span></span></label><div class="acts"><button class="pri sm" data-act="accept" data-id="'+r.id+'"'+(profileDone()?'':' disabled')+'>Accept</button><button class="sm" data-act="decline" data-id="'+r.id+'">Decline</button></div>'+(profileDone()?'':'<p class="hint">Save your profile first, then accept.</p>')+'</div>';}).join('')+'</div>';}
   if(mine.length){h+='<div class="card"><h2>My teams</h2>'+mine.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
     var t='<div class="team"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><b>'+esc(d.name)+'</b><div class="sub" style="margin:0">'+esc(e.name)+' · '+esc(fmtDate(e.date))+'</div></div>'+statusTag(r)+'</div>';
     var solo=isSolo(d);if(solo)t+='<p style="margin:8px 0 0">Singles</p>';else t+='<p style="margin:8px 0 0">'+(r.team_name?'<b>'+esc(r.team_name)+'</b> · ':'')+'Partner: '+esc(r.partner_name||r.partner_email||"none yet")+(r.role==="captain"&&!r.accepted&&r.partner_email?' <span class="sub">('+esc(r.partner_email)+' hasn\'t accepted yet)</span>':'')+'</p>';
+    if(!solo&&r.role==="captain"&&!r.accepted&&r.partner_email&&R.chg!==r.id)t+=shareBox(r,e,d);
     if(!solo&&r.role==="captain"&&!r.partner_email)t+='<p class="hint" style="color:var(--bad)">Your partner declined. Invite someone else.</p>';
     if(r.status==="waitlist")t+='<p class="hint">The division is full. You\'ll move up automatically if a team withdraws, and we\'ll be in touch.</p>';
     else if(r.status==="pending"&&!r.paid&&e.pay)t+=payBox(e,d,r);
@@ -334,13 +382,17 @@ function rpc(name,args,okMsg){
   return sb.rpc(name,args).then(function(r){R.busy=false;if(r.error){say(errText(r.error));render();return false;}if(okMsg)say(okMsg,true);return load().then(function(){return true;});});
 }
 document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
-  if(d.f&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev][d.f]=t.value;if(d.f==="div")render();}
+  if(d.f==="waiver"&&d.ev){var fw=R.form[d.ev]=R.form[d.ev]||{};fw.waiver=t.checked;if(t.checked&&R.ferr===d.ev){R.ferr=null;render();}return;}
+  else if(d.iw){R.iw=R.iw||{};R.iw[d.iw]=t.checked;return;}
+  else if(d.f&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev][d.f]=t.value;if(d.f==="div")render();}
   else if(d.p&&R.me&&t.type==="checkbox"){R.me[d.p]=t.checked;if(R.perr){delete R.perr.dupr_rating;delete R.perr.dupr_singles;delete R.perr.self_d;delete R.perr.self_s;}render();return;}
   else if(d.p&&R.me){R.me[d.p]=t.value;if(R.perr&&R.perr[d.p]&&String(t.value).trim()){delete R.perr[d.p];t.classList.remove("bad");var n=t.nextElementSibling;if(n&&n.className==="ferr")n.remove();}}
 });
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b||b.disabled)return;var a=b.dataset.act,id=b.dataset.id;
+  if(a==="copyinv"){var cv=b.dataset.v;try{navigator.clipboard.writeText(cv).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this message:",cv);}return;}
+  if(a==="paysent"){rpc("mark_pay_sent",{p_id:id},"Thanks! We'll mark you paid once your e-transfer arrives.");return;}
   if(a==="copypay"){var v=b.dataset.v;try{navigator.clipboard.writeText(v).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this email:",v);}return;}
   if(a!=="wd")R.confirm=null;
   if(a==="google"){var back=location.origin+location.pathname;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back,queryParams:{prompt:"select_account"}}}).then(function(r){if(r.error){say(errText(r.error));render();}});}
@@ -369,8 +421,11 @@ document.addEventListener("click",function(e){
   else if(a==="reg"){var evid=b.dataset.ev,f=R.form[evid]||{};
     if(!f.div){say("Choose a division.");render();return;}
     var rq=ratingOK(dv(ev(evid),f.div),R.me);if(rq){say(rq);render();return;}
-    rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},(spots(ev(evid),dv(ev(evid),f.div)).full?(isSolo(dv(ev(evid),f.div))?"You're on the waitlist! If a spot opens you'll move up automatically, and we'll text you. No payment needed until then.":"You're on the waitlist! We've invited your partner to accept. If a spot opens you'll move up automatically, and we'll text you. No payment needed until then."):isSolo(dv(ev(evid),f.div))?"You're registered! Payment details are under My teams.":"You're registered! We've invited your partner. They just sign in here with that email and tap Accept.")).then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
-  else if(a==="accept"){var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id),rq=ie&&ratingOK(dv(ie,ir.division),R.me);if(rq){say(rq);render();return;}rpc("accept_invite",{p_id:id},"You're on the team!");}
+    if(!f.waiver){R.ferr=evid;say("Tick the waiver box to register.");render();return;}R.ferr=null;
+    sb.from("players").update({waiver_at:new Date().toISOString()}).eq("id",R.user.id).then(function(){},function(){});
+    rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},(spots(ev(evid),dv(ev(evid),f.div)).full?(isSolo(dv(ev(evid),f.div))?"You're on the waitlist! If a spot opens you'll move up automatically, and we'll text you. No payment needed until then.":"You're on the waitlist! Message your partner to sign in here and accept (we don't email invites). If a spot opens you'll move up automatically, and we'll text you. No payment needed until then."):isSolo(dv(ev(evid),f.div))?"You're registered! Payment details are under My teams.":"You're registered! We don't email invites, so message your partner now. Use the WhatsApp or text button under My teams.")).then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
+  else if(a==="accept"&&!(R.iw&&R.iw[id])){say("Tick the waiver box to accept the invite.");render();return;}
+  else if(a==="accept"){sb.from("players").update({waiver_at:new Date().toISOString()}).eq("id",R.user.id).then(function(){},function(){});var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id),rq=ie&&ratingOK(dv(ie,ir.division),R.me);if(rq){say(rq);render();return;}rpc("accept_invite",{p_id:id},"You're on the team!");}
   else if(a==="decline")rpc("decline_invite",{p_id:id},"Invite declined.");
   else if(a==="wd"){if(R.confirm!==id){R.confirm=id;render();return;}R.confirm=null;rpc("withdraw_team",{p_id:id},"Your team has been withdrawn.");}
   else if(a==="chg"){R.chg=id;render();}

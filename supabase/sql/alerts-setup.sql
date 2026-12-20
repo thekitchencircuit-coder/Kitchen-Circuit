@@ -1,4 +1,5 @@
 -- Kitchen Circuit: email alerts for registrations (sent with Resend).
+-- Note: extras-setup.sql includes an updated version of these alerts. If you run that one, you do not need to re-run this file.
 --
 -- Before running this, do these two things once:
 --   1. In Supabase: Database > Extensions, search "pg_net" and turn it on.

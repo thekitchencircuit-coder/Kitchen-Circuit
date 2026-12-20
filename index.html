@@ -1753,6 +1753,8 @@ function rgFlags(r,d){var f=[];
   if(!r.p1_dupr||(r.p2_name&&!r.p2_dupr))f.push("Missing DUPR ID");
   var mx=+(d&&d.max)||0;if(mx&&r.p1_rating!=null&&r.p2_rating!=null){var c=+r.p1_rating+ +r.p2_rating;if(c>mx+1e-9)f.push("Team DUPR "+c.toFixed(2)+" is over "+mx);}
   else if(mx&&r.p2_name)f.push("Rating not entered");
+  if(!r.paid&&r.pay_sent_at)f.push("Says e-transfer sent "+new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})+". Check and mark paid");
+  if("p1_waiver" in r){if(r.p1_name&&!r.p1_waiver)f.push(r.p1_name+": waiver not accepted");if(r.p2_name&&!r.p2_waiver)f.push(r.p2_name+": waiver not accepted");}
   var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||"");
   if(lo||hi)[[r.p1_name,solo?r.p1_singles:r.p1_rating],[r.p2_name,solo?null:r.p2_rating]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];
     if(v==null||v==="")return; /* NR is accepted */
@@ -1792,7 +1794,7 @@ function vSign(){
 }
 function vSignEdit(){var d=RG.edit,h='<div class="rged"><h4>'+(d._new?'New event':'Edit event')+'</h4>';
   h+='<label>Name<input type="text" data-rge="name" value="'+esc(d.name)+'"></label>';
-  h+='<div class="rg2"><label>Date<input type="date" data-rge="date" value="'+esc(d.date||"")+'"></label><label>Registration<select data-rgesel="status">'+[["draft","Draft (hidden)"],["open","Open"],["closed","Closed"]].map(function(o){return '<option value="'+o[0]+'"'+(d.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label></div>';
+  h+='<div class="rg2"><label>Date<input type="date" data-rge="date" value="'+esc(d.date||"")+'"></label><label>Registration closes (optional)<input type="date" data-rge="closes" value="'+esc(d.closes||"")+'"></label></div><div class="rg2"><label>Registration<select data-rgesel="status">'+[["draft","Draft (hidden)"],["open","Open"],["closed","Closed"]].map(function(o){return '<option value="'+o[0]+'"'+(d.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label></div>';
   h+='<label>Event info players see<textarea data-rgta="info" rows="4" placeholder="Venue, start time, format…">'+esc(d.info||"")+'</textarea></label>';
   h+='<label>Payment instructions (shown until a team is marked paid)<textarea data-rgta="pay" rows="3" placeholder="E-transfer $X per team to …">'+esc(d.pay||"")+'</textarea></label>';
   h+='<table class="rgdt"><tr><th>Division (same name as on the scoreboard)</th><th>Max teams</th><th>Player DUPR min</th><th>Player DUPR max</th><th>Max team DUPR</th><th></th></tr>'+d.divisions.map(function(x,i){return '<tr><td><input type="text" data-rgd="'+i+'" data-k="name" value="'+esc(x.name)+'"></td><td><input type="number" min="0" data-rgd="'+i+'" data-k="cap" value="'+esc(x.cap||"")+'"></td><td><input type="number" step="0.05" min="0" data-rgd="'+i+'" data-k="pmin" value="'+esc(x.pmin||"")+'"></td><td><input type="number" step="0.05" min="0" data-rgd="'+i+'" data-k="pmax" value="'+esc(x.pmax||"")+'"></td><td><input type="number" step="0.25" min="0" data-rgd="'+i+'" data-k="max" value="'+esc(x.max||"")+'"></td><td><button class="rmx" data-rgact="deldiv" data-i="'+i+'">&times;</button></td></tr>';}).join('')+'</table>';
@@ -1833,10 +1835,11 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
     if(!d.name){RG.msg="Give the event a name.";render();return;}
     var keys={},bad=false;d.divisions=d.divisions.filter(function(x){return String(x.name||"").trim();}).map(function(x){var k=x.key||rgSlug(x.name);while(keys[k])k+="-2";keys[k]=1;return {key:k,name:String(x.name).trim(),cap:+x.cap||0,max:+x.max||0,pmin:+x.pmin||0,pmax:+x.pmax||0};});
     if(!d.divisions.length){RG.msg="Add at least one division.";render();return;}
-    var rec={name:d.name,date:d.date||null,status:d.status,info:d.info||"",pay:d.pay||"",divisions:d.divisions};
+    var rec={name:d.name,date:d.date||null,closes:d.closes||null,status:d.status,info:d.info||"",pay:d.pay||"",divisions:d.divisions};
     if(d._new){var id=rgSlug(d.name)+(d.date?"-"+d.date:"");if((RG.evs||[]).some(function(e){return e.id===id;}))id+="-"+Date.now().toString(36).slice(-4);rec.id=id;}
     RG.busy=true;render();
-    (d._new?sb.from("events").insert(rec):sb.from("events").update(rec).eq("id",d.id)).then(function(r){RG.busy=false;if(r.error){RG.msg="Could not save the event: "+rgErr(r.error);render();return;}RG.msg="Event saved.";if(d._new)RG.ev=rec.id;RG.edit=null;rgLoad();render();});}
+    var go=function(x){return d._new?sb.from("events").insert(x):sb.from("events").update(x).eq("id",d.id);};
+    go(rec).then(function(r){if(r.error&&/closes/.test(r.error.message||"")){delete rec.closes;return go(rec);}return r;}).then(function(r){RG.busy=false;if(r.error){RG.msg="Could not save the event: "+rgErr(r.error);render();return;}RG.msg="Event saved.";if(d._new)RG.ev=rec.id;RG.edit=null;rgLoad();render();});}
   else if(a==="phones"){var seen={},lines=[],miss=[];RG.rows.forEach(function(r){if(r.status==="withdrawn")return;[[r.p1_name,r.p1_phone,r.p1_email],[r.p2_name,r.p2_phone,r.p2_email]].forEach(function(p){if(!p[0])return;var k=(p[2]||p[0]).toLowerCase();if(seen[k])return;seen[k]=1;if(p[1])lines.push(p[0]+": "+p[1]);else miss.push(p[0]);});});
     var txt=lines.join("\n"),note="Copied "+lines.length+" phone number"+(lines.length===1?"":"s")+"."+(miss.length?" No phone number for: "+miss.join(", ")+".":"");
     try{navigator.clipboard.writeText(txt).then(function(){RG.msg=note;render();},function(){RG.msg=note+"\n"+txt;render();});}catch(x){RG.msg=note+"\n"+txt;render();}}
