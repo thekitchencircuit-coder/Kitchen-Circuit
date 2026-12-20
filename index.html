@@ -1247,8 +1247,11 @@ function clearAll(){
 }
 var SEARCH="";
 function players(t){var p=S.pl[t];if(p&&(p[0]||p[1]))return [p[0]||"",p[1]||""];var n=S.n[t]||"";if(!n)return ["",""];var x=n.split(/\s*(?:&|\band\b|\/|\+|,)\s*/i);return [x[0]||"",x.slice(1).join(" ")||""];}
+/* singles divisions: one player per spot */
+function sglDi(di){return /singles/i.test((CFG.divs[di]||{}).name||"");}
+function sgl(t){var p=String(t).charAt(0);return PDIV[p]!=null&&sglDi(PDIV[p]);}
 function cpOf(t){var c=S.cp[t];if(c)return [!!c[0],!!c[1]];return S.c[t]?[true,true]:[false,false];}
-function setPlayer(t,i,on){var c=cpOf(t);c[i]=on;S.cp=Object.assign({},S.cp);S.cp[t]=c;S.c=Object.assign({},S.c);if(c[0]&&c[1])S.c[t]=true;else delete S.c[t];dc=1;wc();}
+function setPlayer(t,i,on){var c=cpOf(t);c[i]=on;S.cp=Object.assign({},S.cp);S.cp[t]=c;S.c=Object.assign({},S.c);if(c[0]&&(c[1]||sgl(t)))S.c[t]=true;else delete S.c[t];dc=1;wc();}
 function setPlayerName(t,i,v){var p=players(t);p[i]=v.trim();S.pl=Object.assign({},S.pl);S.pl[t]=p;var nm2=p.filter(Boolean).join(" & ");S.n=Object.assign({},S.n);if(nm2)S.n[t]=nm2;else delete S.n[t];dn=1;wn();}
 function filterTeams(){
   var q=SEARCH.trim().toLowerCase();
@@ -1281,13 +1284,13 @@ function vRoster(){
   h+='<p class="sub">'+CFG.divs.length+' divisions &middot; '+reg+' of '+nTeams+' teams registered</p>';
   CFG.divs.forEach(function(d){
     var codes=[];for(var k=1;k<=d.size;k++)d.pl.forEach(function(p){if(k<=POOLS[p].length)codes.push(p+k);});
-    var named=codes.filter(function(t){return players(t).some(Boolean);}),open=codes.length-named.length;
-    h+='<div class="rd"><h2 class="dvh'+(dk(CFG.divs.indexOf(d))?' dx-'+dk(CFG.divs.indexOf(d)):'')+'">'+esc(d.name)+' <span class="pc">'+named.length+' of '+codes.length+' teams</span></h2>';
+    var named=codes.filter(function(t){return players(t).some(Boolean);}),open=codes.length-named.length,sg=sglDi(CFG.divs.indexOf(d)),U=function(n){return sg?(n===1?'player':'players'):(n===1?'team':'teams');};
+    h+='<div class="rd"><h2 class="dvh'+(dk(CFG.divs.indexOf(d))?' dx-'+dk(CFG.divs.indexOf(d)):'')+'">'+esc(d.name)+' <span class="pc">'+named.length+' of '+codes.length+' '+U(codes.length)+'</span></h2>';
     function rrow(t,i){var pl=players(t).filter(Boolean);
-      return '<tr data-r="'+t+'"><td>'+(i+1)+'</td><td class="l">'+(tnm(t)?'<b class="rtn">'+esc(tnm(t))+'</b> ':'')+pl.map(esc).join(' &amp; ')+(pl.length<2?' <span class="sub" style="margin:0">&amp; partner to be confirmed</span>':'')+'</td></tr>';}
-    if(!named.length)h+='<div class="rp"><table class="rt"><tr><td></td><td class="l"><span class="sub" style="margin:0">No teams yet</span></td></tr></table></div>';
+      return '<tr data-r="'+t+'"><td>'+(i+1)+'</td><td class="l">'+(!sg&&tnm(t)?'<b class="rtn">'+esc(tnm(t))+'</b> ':'')+pl.map(esc).join(' &amp; ')+(!sg&&pl.length<2?' <span class="sub" style="margin:0">&amp; partner to be confirmed</span>':'')+'</td></tr>';}
+    if(!named.length)h+='<div class="rp"><table class="rt"><tr><td></td><td class="l"><span class="sub" style="margin:0">No '+U(2)+' yet</span></td></tr></table></div>';
     else d.pl.forEach(function(p){var pt=(POOLS[p]||[]).filter(function(t){return players(t).some(Boolean);}),po=(POOLS[p]||[]).length-pt.length;if(!pt.length)return;
-      h+='<div class="rp"><h3 class="wlh">Pool '+esc(p)+' <span class="pc">'+pt.length+' team'+(pt.length>1?'s':'')+'</span></h3><table class="rt"><tr><th>#</th><th class="l">Players</th></tr>'+pt.map(rrow).join('')+'</table>'+(po>0?'<p class="sub">'+po+' spot'+(po>1?'s':'')+' still open in Pool '+esc(p)+'.</p>':'')+'</div>';});
+      h+='<div class="rp"><h3 class="wlh">Pool '+esc(p)+' <span class="pc">'+pt.length+' '+U(pt.length)+'</span></h3><table class="rt"><tr><th>#</th><th class="l">'+(sg?'Player':'Players')+'</th></tr>'+pt.map(rrow).join('')+'</table>'+(po>0?'<p class="sub">'+po+' spot'+(po>1?'s':'')+' still open in Pool '+esc(p)+'.</p>':'')+'</div>';});
     var wl=WL(CFG.divs.indexOf(d));
     if(wl.length){h+='<div class="rp"><h3 class="wlh">Waitlist <span class="pc">'+wl.length+'</span></h3><table class="rt wlt">';
       wl.forEach(function(x,i){h+='<tr data-r="wl" data-k="'+esc(x)+'"><td>'+(i+1)+'</td><td class="l">'+esc(x)+'</td></tr>';});
@@ -1306,8 +1309,8 @@ function vPlayerView(){
 }
 function vTeams(){
   var all=[];Object.keys(POOLS).forEach(function(p){all=all.concat(POOLS[p]);});
-  var nin=all.filter(function(t){return S.c[t];}).length,pin2=0;all.forEach(function(t){var c=cpOf(t);pin2+=(c[0]?1:0)+(c[1]?1:0);});
-  var h='<div class="cki'+(nin===all.length?' done':'')+'">Check-in: <b>'+nin+' of '+all.length+'</b> teams &middot; <b>'+pin2+' of '+(all.length*2)+'</b> players</div>';
+  var nin=all.filter(function(t){return S.c[t];}).length,pin2=0,ptot=0;all.forEach(function(t){var c=cpOf(t),one=sgl(t);pin2+=(c[0]?1:0)+(!one&&c[1]?1:0);ptot+=one?1:2;});
+  var h='<div class="cki'+(nin===all.length?' done':'')+'">Check-in: <b>'+nin+' of '+all.length+'</b> teams &middot; <b>'+pin2+' of '+ptot+'</b> players</div>';
   h+='<input type="search" class="srch" data-srch="1" value="'+esc(SEARCH)+'" placeholder="Search by player, team or code (e.g. A3)" aria-label="Search teams">';
   h+='<div class="txb" style="margin:6px 0 8px"><button class="cp" data-ckall="1">Check in all</button><button class="cp" data-ckall="0">Uncheck all</button></div>';
   if(MVMSG)h+='<div class="mvmsg">'+MVMSG.t+(MVMSG.u?' <button class="cp" data-mvundo="'+MVMSG.u+'">Undo</button>':'')+(MVMSG.bu&&BALUNDO?' <button class="cp" data-balundo="1">Undo</button>':'')+'</div>';
@@ -1318,10 +1321,10 @@ function vTeams(){
     if(PDIV[p]!==lastDi){lastDi=PDIV[p];var dav=divAvgs(lastDi);h+='<div class="drbar"><b>'+esc(DIVN[lastDi])+'</b> team DUPR by pool: '+dav+' <button class="cp" data-bal="'+lastDi+'">Balance pools by DUPR</button></div>';}
     h+='<div class="pw"><h3>'+esc(DIVN[PDIV[p]])+', Pool '+p+' <span class="pc">'+pc+' of '+POOLS[p].length+' checked in'+(av?' &middot; avg DUPR '+av.a.toFixed(2)+(av.n<POOLS[p].filter(hasTeam).length?' ('+av.n+' entered)':''):'')+'</span></h3><div class="tg">';
     POOLS[p].forEach(function(t){
-      var c=cpOf(t),pl=players(t),both=c[0]&&c[1],one=c[0]||c[1];
+      var c=cpOf(t),pl=players(t),sg=sgl(t),both=c[0]&&(c[1]||sg),one=c[0]||c[1];
       h+='<div class="tc'+(both?' in':one?' half':'')+'" data-s="'+t+'"><div class="tch"><b>'+t+'</b><em>'+(both?'Checked in':one?'1 of 2 here':'Not checked in')+'</em></div>';
-      h+='<input type="text" class="tnin" data-tn="'+t+'" value="'+esc(tnm(t))+'" placeholder="Team name (optional)" aria-label="Team name for '+t+'">';
-      [0,1].forEach(function(i){h+='<label class="prw"><input type="checkbox" data-pck="'+t+'|'+i+'"'+(c[i]?' checked':'')+' aria-label="Player '+(i+1)+' of '+t+' checked in"><input type="text" data-pn="'+t+'|'+i+'" value="'+esc(pl[i])+'" placeholder="Player '+(i+1)+'"></label>';});
+      if(!sg)h+='<input type="text" class="tnin" data-tn="'+t+'" value="'+esc(tnm(t))+'" placeholder="Team name (optional)" aria-label="Team name for '+t+'">';
+      (sg?[0]:[0,1]).forEach(function(i){h+='<label class="prw"><input type="checkbox" data-pck="'+t+'|'+i+'"'+(c[i]?' checked':'')+' aria-label="Player '+(i+1)+' of '+t+' checked in"><input type="text" data-pn="'+t+'|'+i+'" value="'+esc(pl[i])+'" placeholder="Player '+(i+1)+'"></label>';});
       h+='<div class="phdr"><input type="tel" data-ph="'+t+'" value="'+esc(S.p[t]||"")+'" placeholder="Phone(s)" aria-label="Phone numbers for '+t+'"><input type="text" inputmode="decimal" class="drin" data-dr="'+t+'" value="'+esc((S.dr||{})[t]||"")+'" placeholder="Team DUPR" aria-label="Team DUPR for '+t+'"></div>';
       h+=mvSelect(t)+'</div>';
     });
@@ -1771,7 +1774,7 @@ function vSign(){
   (e.divisions||[]).forEach(function(d){
     var rows=RG.rows.filter(function(r){return r.division===d.key;}),act=rows.filter(function(r){return r.status==="pending"||r.status==="confirmed";}),wl=rows.filter(function(r){return r.status==="waitlist";}),wd=rows.filter(function(r){return r.status==="withdrawn";});
     var di=rgScoreDiv(d.name),codes=di>=0?divCodes(di):[];
-    h+='<div class="rgdiv"><h4>'+esc(d.name)+' <span class="sub">'+act.length+(+d.cap?' of '+d.cap:'')+' teams · '+act.filter(function(r){return r.paid;}).length+' paid'+(wl.length?' · '+wl.length+' waitlist':'')+'</span></h4>';
+    h+='<div class="rgdiv"><h4>'+esc(d.name)+' <span class="sub">'+act.length+(+d.cap?' of '+d.cap:'')+(/singles/i.test(d.name||"")?' players · ':' teams · ')+act.filter(function(r){return r.paid;}).length+' paid'+(wl.length?' · '+wl.length+' waitlist':'')+'</span></h4>';
     if(di<0)h+='<p class="sub">No scoreboard division is named "'+esc(d.name)+'", so teams can\'t be placed on the roster yet. Match the names in the format editor.</p>';
     if(!rows.length)h+='<p class="sub">No teams yet.</p>';
     act.concat(wl,wd).forEach(function(r,i){
