@@ -69,8 +69,16 @@ button:disabled{opacity:.55;cursor:default}
 .foot{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
 .pol{margin-top:18px}.pol details{border-top:1px solid var(--line);padding:8px 0}.pol details:first-child{border-top:0}
 .pol summary{cursor:pointer;font-weight:700}.pol ul{margin:8px 0 4px;padding-left:20px;font-size:.88rem}.pol li{margin:4px 0}.pol p{font-size:.88rem;margin:8px 0}
-.who{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.who summary{cursor:pointer;font-weight:700;font-size:.9rem}
-.whod{margin:8px 0}.whod ol{margin:4px 0 0;padding-left:22px;font-size:.88rem}.whod li{margin:2px 0}
+.whoreg{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left}.whoreg summary{cursor:pointer;font-weight:700;font-size:.95rem}
+.wrn{display:inline-block;min-width:22px;padding:0 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.78rem;text-align:center;margin-left:4px}
+.wrd{margin:10px 0 4px}.wrdh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.8rem;letter-spacing:.04em;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.wrr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}.wrr:last-child{border-bottom:0}
+.wri{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:.72rem;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.wrt{flex:1;min-width:0}
+.pricebig{margin:10px 0 12px;padding:12px 14px;border-radius:12px;border:2px solid var(--accent);background:rgba(198,241,53,.08)}
+.pricebig .pl{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pricebig .pv{font-size:1.15rem;font-weight:600}.pricebig .pv b{font-size:1.7rem;font-weight:900;color:var(--accent)}
+.fmtsec{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}.fmth{font-size:.95rem;font-weight:800;margin:8px 0 0}
 .rfd{font-size:.82rem;margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
 </style>
 </head>
@@ -166,11 +174,13 @@ function ratingOK(d,me){var lo=+d.pmin||0,hi=+d.pmax||0;if(!lo&&!hi)return null;
 function rosterHTML(e){
   var L=R.roster[e.id];if(!R.user||!L)return '';
   var n=L.filter(function(r){return r.status!=="waitlist";}).length;
-  var h='<details class="who"><summary>Who\'s registered ('+n+(n===1?' entry':' entries')+')</summary>';
+  var h='<details class="whoreg"><summary>Who\'s registered <span class="wrn">'+n+'</span></summary>';
   if(!L.length)return h+'<p class="sub">Nobody yet. Be the first!</p></details>';
-  (e.divisions||[]).forEach(function(d){var rows=L.filter(function(r){return r.division===d.key;});if(!rows.length)return;var solo=isSolo(d);
-    h+='<div class="whod"><b>'+esc(d.name)+'</b><ol>'+rows.map(function(r){var nm=solo?esc(r.p1_name):esc(r.p1_name)+' &amp; '+(r.p2_name?esc(r.p2_name)+(r.accepted?'':' <span class="sub">(invited)</span>'):'<span class="sub">partner TBD</span>');
-      return '<li>'+(r.team_name?'<b>'+esc(r.team_name)+'</b> · ':'')+nm+(r.status==="waitlist"?' <span class="tag warn">Waitlist</span>':'')+'</li>';}).join('')+'</ol></div>';});
+  (e.divisions||[]).forEach(function(d){var rows=L.filter(function(r){return r.division===d.key;});if(!rows.length)return;var solo=isSolo(d),act=rows.filter(function(r){return r.status!=="waitlist";}).length;
+    h+='<div class="wrd"><div class="wrdh"><span>'+esc(d.name)+'</span><span class="sub">'+act+(+d.cap?' / '+esc(d.cap):'')+(solo?(act===1&&!+d.cap?' player':' players'):(act===1&&!+d.cap?' team':' teams'))+'</span></div>';
+    rows.forEach(function(r,i){var nm=solo?esc(r.p1_name):esc(r.p1_name)+' &amp; '+(r.p2_name?esc(r.p2_name):'<span class="sub">partner TBD</span>');
+      h+='<div class="wrr"><span class="wri">'+(i+1)+'</span><span class="wrt">'+(r.team_name?'<b>'+esc(r.team_name)+'</b><br>':'')+nm+'</span>'+(r.status==="waitlist"?'<span class="tag warn">Waitlist</span>':(!solo&&!r.accepted?'<span class="tag">Invited</span>':''))+'</div>';});
+    h+='</div>';});
   return h+'</details>';}
 function spots(e,d){var c=(R.counts[e.id]||{})[d.key]||{teams:0,waitlist:0},cap=+d.cap||0;
   if(!cap)return {txt:c.teams+" teams",cls:"ok",full:false};
@@ -181,19 +191,26 @@ var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6
 /* event details: plain text typed on the Sign-ups tab, laid out as headings, a format table, key: value details and a disclaimer */
 function infoHTML(t){
   var lk=function(x){return esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');};
-  var out=[],rows=[],kv=[];
-  function flush(){if(rows.length){out.push('<table class="ft">'+rows.map(function(r){return '<tr><td>'+lk(r[0])+'</td><td>'+lk(r[1])+'</td></tr>';}).join('')+'</table>');rows=[];}
-    if(kv.length){out.push('<div class="kv">'+kv.map(function(r){return '<b>'+lk(r[0])+'</b><span>'+lk(r[1])+'</span>';}).join('')+'</div>');kv=[];}}
+  /* sort the typed lines into: price (shown big, first), details, format (shown last), disclaimer */
+  var price=[],det=[],fmt=[],dis=[],rows=[],kv=[];
+  function flush(){if(rows.length){fmt.push('<table class="ft">'+rows.map(function(r){return '<tr><td>'+lk(r[0])+'</td><td>'+lk(r[1])+'</td></tr>';}).join('')+'</table>');rows=[];}
+    if(kv.length){det.push('<div class="kv">'+kv.map(function(r){return '<b>'+lk(r[0])+'</b><span>'+lk(r[1])+'</span>';}).join('')+'</div>');kv=[];}}
   String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();var m;
     if(!l){flush();return;}
-    if(/subject to change|may change/i.test(l)){flush();out.push('<div class="dis">'+lk(l)+'</div>');return;}
-    if((m=l.match(/^([^:]{1,24}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){if(rows.length)flush();kv.push([m[1],m[2]]);return;}
+    if(/subject to change|may change/i.test(l)){flush();dis.push('<div class="dis">'+lk(l)+'</div>');return;}
+    if((m=l.match(/^([^:]{1,24}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){
+      if(/^(price|fee|fees|cost|entry)$/i.test(m[1].trim())){price.push(m[2]);return;}
+      if(rows.length)flush();kv.push([m[1],m[2]]);return;}
     if((m=l.match(/^(.{1,30}?)\s+[-\u2013\u2014]\s+(.+)$/))){if(kv.length)flush();rows.push([m[1],m[2]]);return;}
-    if(l.length<=28&&!/[.!?]$/.test(l)){flush();out.push('<div class="ih">'+lk(l.replace(/:$/,""))+'</div>');return;}
-    flush();out.push('<p>'+lk(l)+'</p>');});
-  flush();var h=out.join('');
-  if(/class="ft"/.test(h)&&!/class="dis"/.test(h))h+='<div class="dis">Format is subject to change depending on registrations.</div>';
-  return h;}
+    if(l.length<=28&&!/[.!?]$/.test(l)){flush();fmt.push('<div class="ih">'+lk(l.replace(/:$/,""))+'</div>');return;}
+    flush();det.push('<p>'+lk(l)+'</p>');});
+  flush();
+  var h='';
+  if(price.length)h+='<div class="pricebig"><div class="pl">Price</div>'+price.join(", ").split(/\s*,\s*/).map(function(x){return '<div class="pv">'+esc(x).replace(/(\$\s?\d+(?:\.\d\d)?)/g,'<b>$1</b>')+'</div>';}).join('')+'</div>';
+  h+=det.join('');
+  if(fmt.length)h+='<div class="fmtsec"><div class="fmth">Format</div>'+fmt.join('')+'</div>';
+  if(fmt.length&&!dis.length)dis.push('<div class="dis">Format is subject to change depending on registrations.</div>');
+  return h+dis.join('');}
 function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
