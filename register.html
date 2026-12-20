@@ -24,6 +24,8 @@ a{color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .sub{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
 .who{font-size:.8rem;color:var(--muted);text-align:right}
+.sbl{text-decoration:none}
+.sbbtn{display:block;text-align:center;margin:10px 0;padding:11px 12px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent);font-weight:800;text-decoration:none}.sbbtn:hover{background:rgba(88,194,138,.1)}
 .hdrr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .thm{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .who button{margin-top:2px}
@@ -86,7 +88,7 @@ button:disabled{opacity:.55;cursor:default}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Kitchen Circuit · Register</h1><div class="hdrr"><div class="who" id="who"></div><button class="thm" id="thm" type="button" data-thm="1" aria-label="Change light or dark mode"></button></div></header>
+  <header><h1>Kitchen Circuit · Register</h1><div class="hdrr"><a class="thm sbl" href="./">&#127942; Scoreboard</a><div class="who" id="who"></div><button class="thm" id="thm" type="button" data-thm="1" aria-label="Change light or dark mode"></button></div></header>
   <div id="app"><p class="sub">Loading…</p></div>
   <div class="card pol" id="policies">
     <details id="refund"><summary>Refund policy</summary>
@@ -131,6 +133,9 @@ var R={roster:{},user:null,me:null,events:[],counts:{},regs:[],msg:null,busy:fal
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function addDays(d,n){var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]+n);return dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});}
+/* each event's live scoreboard: Jan 16 -> ?e=jan16 */
+function boardURL(e){if(!e||!e.date)return "./";var p=e.date.split("-"),m=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][+p[1]-1];return "./?e="+m+(+p[2]);}
+function boardBtn(e){return '<a class="sbbtn" href="'+boardURL(e)+'">&#127942; Live scoreboard for '+esc(addDays(e.date,0))+' &rarr;</a>';}
 function refundLine(e){if(!e||!e.date)return '';return '<div class="rfd"><b>Refunds:</b> full refund until '+esc(addDays(e.date,-14))+' · 50% until '+esc(addDays(e.date,-7))+' · no refund after that. <a href="#refund" data-pol="refund">Refund policy</a></div>';}
 function fmtDate(d){if(!d)return "";var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]);return dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
 function ev(id){return R.events.filter(function(e){return e.id===id;})[0];}
@@ -220,7 +225,7 @@ function infoHTML(t){
 function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
-  h+=refundLine(e);
+  h+=refundLine(e)+boardBtn(e);
   h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
   h+=rosterHTML(e);
   if(withForm&&e.status==="open")h+=vForm(e);
