@@ -24,6 +24,8 @@ a{color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .sub{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
 .who{font-size:.8rem;color:var(--muted);text-align:right}
+.hdrr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.thm{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .who button{margin-top:2px}
 label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:10px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -84,7 +86,7 @@ button:disabled{opacity:.55;cursor:default}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Kitchen Circuit · Register</h1><div class="who" id="who"></div></header>
+  <header><h1>Kitchen Circuit · Register</h1><div class="hdrr"><div class="who" id="who"></div><button class="thm" id="thm" type="button" data-thm="1" aria-label="Change light or dark mode"></button></div></header>
   <div id="app"><p class="sub">Loading…</p></div>
   <div class="card pol" id="policies">
     <details id="refund"><summary>Refund policy</summary>
@@ -115,6 +117,10 @@ button:disabled{opacity:.55;cursor:default}
   <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a></p>
 </div>
 <script>document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
+<script>(function(){function g(){try{return localStorage.getItem("kc_theme")||"auto";}catch(e){return "auto";}}
+function ap(){var t=g(),r=document.documentElement;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);var b=document.getElementById("thm");if(b)b.innerHTML=(t==="dark"?"&#9790; Dark":t==="light"?"&#9788; Light":"&#9680; Auto");}
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-thm]"):null;if(!b)return;var n={auto:"light",light:"dark",dark:"auto"}[g()];try{if(n==="auto")localStorage.removeItem("kc_theme");else localStorage.setItem("kc_theme",n);}catch(x){}
+  if(n==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",n);ap();});ap();})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
