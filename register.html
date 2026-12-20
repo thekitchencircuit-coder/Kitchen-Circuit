@@ -123,6 +123,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>How do I know when and where I'm playing?</summary><p>Follow the live scoreboard for your event. It shows your court and your next match. We'll also text you if your match is up or there's a delay.</p></details>
     <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
+    <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Yes. Every player needs a free DUPR account, because your DUPR ID is required to register, even if you don't have a rating yet. Create one at <a href="https://mydupr.com/signup" target="_blank" rel="noopener">mydupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app. Then tick <b>I'm NR</b> on your player profile and give your best self rating.</p></details>
     <details><summary>Is it DUPR rated?</summary><p>The 4.0-4.5 divisions are DUPR rated, and results are submitted to DUPR after the event. OPEN divisions have no DUPR requirement and play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
   </div>
   <div class="card pol" id="policies">
@@ -321,7 +322,7 @@ function vProfile(){
   h+='<label>Full name'+req+'</label><input data-p="name"'+bad("name")+' value="'+esc(m.name)+'" autocomplete="name">'+er("name");
   h+='<label>Phone number'+req+'</label><input type="tel" data-p="phone"'+bad("phone")+' value="'+esc(m.phone)+'" placeholder="e.g. 604-555-1234" autocomplete="tel">'+er("phone");
   h+='<p class="hint">We text you on event day if your match is up or there\'s a delay.</p>';
-  h+='<label>DUPR ID'+req+'</label><input data-p="dupr_id"'+bad("dupr_id")+' value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off">'+er("dupr_id");
+  h+='<label>DUPR ID'+req+'</label><p class="hint" style="margin:0 0 4px">Required for every player, including NR. No DUPR account? <a href="https://mydupr.com/signup" target="_blank" rel="noopener">Sign up free at mydupr.com/signup</a>.</p><input data-p="dupr_id"'+bad("dupr_id")+' value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off">'+er("dupr_id");
   var rbox=function(kind,lab){var rk=kind==="d"?"dupr_rating":"dupr_singles",nk="nr_"+kind,sk="self_"+kind,nr=isNR(m,kind),
       x='<div class="rbox">'+(nr?'':'<label>DUPR '+lab+' rating'+req+'</label>');
     if(nr)x+='<label>Self rating ('+lab+')'+req+'</label><input data-p="'+sk+'"'+bad(sk)+' inputmode="decimal" value="'+esc(m[sk]==null?"":m[sk])+'" placeholder="e.g. 3.75" autocomplete="off">'+er(sk);
@@ -363,7 +364,7 @@ function render(){
   var h='';if(R.msg)h+='<div class="msg '+(R.msg.ok?'ok':'bad')+'">'+esc(R.msg.t)+'</div>';
   if(!R.loaded){document.getElementById("app").innerHTML='<p class="sub">Loading…</p>';return;}
   if(!R.user){
-    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button></div>';
+    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button><div class="note" style="margin-top:12px"><b>You need a free DUPR account to register</b>, even if you\'re NR (not rated). Your DUPR ID is required on your player profile. No account yet? <a href="https://mydupr.com/signup" target="_blank" rel="noopener">Create one at mydupr.com/signup</a>. It takes about 5 minutes.</div></div>';
     h+=R.events.length?R.events.map(function(e){return vEvent(e,false);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
   }else{
     if(!profileDone()||R.editProfile)h+=vProfile();
