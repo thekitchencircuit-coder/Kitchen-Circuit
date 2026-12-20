@@ -1245,7 +1245,7 @@ function vTeams(){
     });
     h+='</div></div>';
   });
-  h+=vWait()+vPrint()+vPlayerView()+vStats()+vFormat()+vInfo();
+  h+=vWait()+vPrint()+vPlayerView()+vStats()+'<p class="sub">Divisions, pools, courts and scoring are on the <b>Format</b> tab.</p>'+vInfo();
   return h;
 }
 /* ---- team DUPR: pool averages and balancing ---- */
@@ -1762,11 +1762,11 @@ function tvTitleHtml(){var w=String(CFG.tvTitle||"TKC Moneyball").trim().split(/
 function render(){NXC=null;FRC=null;
   try{var h1=document.querySelector(".hdr h1");if(h1){h1.innerHTML=esc(evTitle())+(window.KC_EVENT&&canEdit?' <span class="evb">board: '+esc(window.KC_EVENT)+'</span>':'');}document.title=evTitle()+" · Live scores";}catch(e){}
   if(TV){document.getElementById("app").innerHTML=vTV();return;}
-  var fns={ref:vRef,roster:vRoster,scores:vScores,standings:vStand,playoffs:vPlay,mine:vMine,teams:vTeams,texts:vTexts,sign:vSign};
+  var fns={ref:vRef,roster:vRoster,scores:vScores,standings:vStand,playoffs:vPlay,mine:vMine,teams:vTeams,format:vFormat,texts:vTexts,sign:vSign};
   var tabs=[["roster","Roster"]];
   if(canEdit||isRefUser()||isOpen())tabs=tabs.concat([["scores","Scores"],["standings","Standings"],["playoffs","Playoffs"],["mine","My team"]]);
   if(canRef())tabs.push(["ref","Referee"]);
-  if(canEdit){tabs.push(["teams","Teams"]);if(window.KC_SB)tabs.push(["sign","Sign-ups"]);tabs.push(["texts","Texts"]);}
+  if(canEdit){tabs.push(["teams","Teams"]);tabs.push(["format","Format"]);if(window.KC_SB)tabs.push(["sign","Sign-ups"]);tabs.push(["texts","Texts"]);}
   if(!window.__tabDone){var want=lsGet("kc_tab");if(!want||tabs.some(function(x){return x[0]===want;})){if(want)tab=want;if(M.length&&(isOpen()||canEdit||!want||want==="roster"))window.__tabDone=1;}}
   if(!tabs.some(function(x){return x[0]===tab;}))tab=isOpen()||canEdit?"standings":"roster";
   document.getElementById("nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>';}).join('');
