@@ -59,14 +59,39 @@ button:disabled{opacity:.55;cursor:default}
 .info .dis{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-weight:600;font-size:.85rem}
 .hint{font-size:.78rem;color:var(--muted);margin-top:4px}
 .foot{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
+.pol{margin-top:18px}.pol details{border-top:1px solid var(--line);padding:8px 0}.pol details:first-child{border-top:0}
+.pol summary{cursor:pointer;font-weight:700}.pol ul{margin:8px 0 4px;padding-left:20px;font-size:.88rem}.pol li{margin:4px 0}.pol p{font-size:.88rem;margin:8px 0}
+.rfd{font-size:.82rem;margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><h1>Kitchen Circuit · Register</h1><div class="who" id="who"></div></header>
   <div id="app"><p class="sub">Loading…</p></div>
-  <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a></p>
+  <div class="card pol" id="policies">
+    <details id="refund"><summary>Refund policy</summary>
+      <ul>
+        <li><b>14 or more days before the event:</b> full refund.</li>
+        <li><b>7 to 13 days before:</b> 50% refund.</li>
+        <li><b>Less than 7 days before:</b> no refund.</li>
+        <li><b>Partner can't play?</b> You're responsible for finding a substitute. Let us know the sub's name before the event.</li>
+        <li><b>Division cancelled, or you stay on the waitlist and don't get in:</b> full refund, or you can move to another division with open spots.</li>
+        <li>To withdraw, tap <b>Withdraw</b> under My teams and email us to arrange your refund. Refunds go back by e-transfer.</li>
+      </ul>
+      <p class="hint">Refund dates are counted from the event date. Your exact dates are shown on each event above.</p>
+    </details>
+    <details id="privacy"><summary>Privacy policy</summary>
+      <p><b>What we collect:</b> your name and email (from Google sign-in), phone number, DUPR ID and DUPR ratings, and the teams and divisions you register for, including payment status.</p>
+      <p><b>Why:</b> to run registration, build pools and schedules, check DUPR eligibility, text you on event day about your matches or delays, and submit results to DUPR for DUPR-rated divisions.</p>
+      <p><b>Who sees it:</b> the Kitchen Circuit organizers and scorekeepers. Your name and team name appear on the public live scoreboard. For DUPR-rated divisions, DUPR receives your name, DUPR ID and match scores. The venue may receive player names for check-in. Your email and phone number are never shown publicly, and we never sell your information.</p>
+      <p><b>Where it's stored:</b> our database provider (Supabase). Sign-in is handled by Google; we never see your Google password.</p>
+      <p><b>Your choices:</b> you can update your profile any time on this page. To have your profile and registrations deleted, email us.</p>
+    </details>
+    <p class="hint">Questions about refunds or privacy: <a href="mailto:vikasseghal76@gmail.com">vikasseghal76@gmail.com</a></p>
+  </div>
+  <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a></p>
 </div>
+<script>document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -76,6 +101,8 @@ var sb=window.KC_REG_SB||window.supabase.createClient(URL,KEY,{auth:{storageKey:
 var R={user:null,me:null,events:[],counts:{},regs:[],msg:null,busy:false,editProfile:false,form:{},confirm:null,chg:null,loaded:false};
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function addDays(d,n){var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]+n);return dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});}
+function refundLine(e){if(!e||!e.date)return '';return '<div class="rfd"><b>Refunds:</b> full refund until '+esc(addDays(e.date,-14))+' · 50% until '+esc(addDays(e.date,-7))+' · no refund after that. <a href="#refund" data-pol="refund">Refund policy</a></div>';}
 function fmtDate(d){if(!d)return "";var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]);return dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
 function ev(id){return R.events.filter(function(e){return e.id===id;})[0];}
 function dv(e,k){return ((e&&e.divisions)||[]).filter(function(d){return d.key===k;})[0];}
@@ -124,6 +151,7 @@ function infoHTML(t){
 function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
+  h+=refundLine(e);
   h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+(+d.max?' <span class="sub">· team DUPR up to '+esc(d.max)+'</span>':'')+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
   if(withForm&&e.status==="open")h+=vForm(e);
   return h+'</div>';
@@ -135,10 +163,12 @@ function vForm(e){
   var f=R.form[e.id]||{};var sel=f.div||"";
   var h='<h3>Register a team</h3><label>Division</label><select data-f="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+opts.map(function(d){var s=spots(e,d);return '<option value="'+esc(d.key)+'"'+(sel===d.key?' selected':'')+'>'+esc(d.name)+' ('+esc(s.txt)+')</option>';}).join('')+'</select>';
   var d=dv(e,sel);if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
-  if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap Register.</p>';return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';}
+  var agree='<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a> and <a href="#privacy" data-pol="privacy">privacy policy</a>.</p>';
+  if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap Register.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';}
   h+='<div class="row2"><div><label>Partner\'s name</label><input data-f="pname" data-ev="'+esc(e.id)+'" value="'+esc(f.pname||"")+'" autocomplete="off"></div><div><label>Partner\'s email</label><input type="email" data-f="pemail" data-ev="'+esc(e.id)+'" value="'+esc(f.pemail||"")+'" autocomplete="off"></div></div>';
   h+='<p class="hint">Use the email your partner signs in to Google with. They\'ll accept the invite on this page.</p>';
   h+='<label>Team name (optional)</label><input data-f="tname" data-ev="'+esc(e.id)+'" value="'+esc(f.tname||"")+'" maxlength="40" autocomplete="off">';
+  h+=agree;
   return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';
 }
 function vProfile(){
