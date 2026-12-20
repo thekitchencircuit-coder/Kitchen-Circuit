@@ -83,6 +83,12 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
 .wrr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}.wrr:last-child{border-bottom:0}
 .wri{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:.72rem;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .wrt{flex:1;min-width:0}
+.nk{margin:0 0 10px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.nkl{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ballk{display:flex;align-items:center;gap:12px}.nki{font-size:1.8rem;line-height:1}.ballk .nkv{font-size:1.35rem;font-weight:900}
+.duprk .dr{display:flex;flex-direction:column;gap:1px;padding:8px 10px;margin-top:6px;border-radius:8px;border-left:4px solid var(--accent);background:var(--card)}
+.duprk .dr b{font-size:.95rem}.duprk .dr span{font-size:.92rem}
+.duprk .dr.dro{border-left-color:#e0b44a}.duprk .dr.drn{border-left-color:var(--muted)}
 .pricebig{margin:10px 0 12px;padding:12px 14px;border-radius:12px;border:2px solid var(--accent);background:rgba(198,241,53,.08)}
 .pricebig .pl{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .pricebig .pv{font-size:1.15rem;font-weight:600}.pricebig .pv b{font-size:1.7rem;font-weight:900;color:var(--accent)}
@@ -209,7 +215,7 @@ var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6
 function infoHTML(t){
   var lk=function(x){return esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');};
   /* sort the typed lines into: price (shown big, first), details, format (shown last), disclaimer */
-  var price=[],det=[],fmt=[],dis=[],rows=[],kv=[];
+  var price=[],ball=[],dupr=[],det=[],fmt=[],dis=[],rows=[],kv=[];
   function flush(){if(rows.length){fmt.push('<table class="ft">'+rows.map(function(r){return '<tr><td>'+lk(r[0])+'</td><td>'+lk(r[1])+'</td></tr>';}).join('')+'</table>');rows=[];}
     if(kv.length){det.push('<div class="kv">'+kv.map(function(r){return '<b>'+lk(r[0])+'</b><span>'+lk(r[1])+'</span>';}).join('')+'</div>');kv=[];}}
   String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();var m;
@@ -217,13 +223,19 @@ function infoHTML(t){
     if(/subject to change|may change/i.test(l)){flush();dis.push('<div class="dis">'+lk(l)+'</div>');return;}
     if((m=l.match(/^([^:]{1,24}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){
       if(/^(price|fee|fees|cost|entry)$/i.test(m[1].trim())){price.push(m[2]);return;}
+      if(/ball/i.test(m[1])){ball.push(m[2]);return;}
+      if(/division|dupr|rating/i.test(m[1])){dupr.push([m[1],m[2]]);return;}
       if(rows.length)flush();kv.push([m[1],m[2]]);return;}
     if((m=l.match(/^(.{1,30}?)\s+[-\u2013\u2014]\s+(.+)$/))){if(kv.length)flush();rows.push([m[1],m[2]]);return;}
     if(l.length<=28&&!/[.!?]$/.test(l)){flush();fmt.push('<div class="ih">'+lk(l.replace(/:$/,""))+'</div>');return;}
+    if(/\bDUPR\b|\bNR\b|not rated/i.test(l)){dupr.push(["",l]);return;}
     flush();det.push('<p>'+lk(l)+'</p>');});
   flush();
   var h='';
   if(price.length)h+='<div class="pricebig"><div class="pl">Price</div>'+price.join(", ").split(/\s*,\s*/).map(function(x){return '<div class="pv">'+esc(x).replace(/(\$\s?\d+(?:\.\d\d)?)/g,'<b>$1</b>')+'</div>';}).join('')+'</div>';
+  if(ball.length)h+='<div class="nk ballk"><span class="nki">&#127934;</span><div><div class="nkl">Tournament ball</div><div class="nkv">'+lk(ball.join(", "))+'</div></div></div>';
+  if(dupr.length)h+='<div class="nk duprk"><div class="nkl">DUPR requirements</div>'+dupr.map(function(r){var open=/open/i.test(r[0]+" "+r[1])&&!/4\.0/.test(r[0]),nr=!r[0]&&/\bNR\b|not rated/i.test(r[1]);
+      return '<div class="dr'+(open?' dro':nr?' drn':'')+'">'+(r[0]?'<b>'+lk(r[0])+'</b>':'')+'<span>'+lk(r[1].charAt(0).toUpperCase()+r[1].slice(1))+'</span></div>';}).join('')+'</div>';
   h+=det.join('');
   if(fmt.length)h+='<div class="fmtsec"><div class="fmth">Format</div>'+fmt.join('')+'</div>';
   if(fmt.length&&!dis.length)dis.push('<div class="dis">Format is subject to change depending on registrations.</div>');
