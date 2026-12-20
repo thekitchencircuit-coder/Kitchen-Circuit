@@ -46,6 +46,14 @@ button:disabled{opacity:.55;cursor:default}
 .team b{font-size:1rem}
 .msg{padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:.9rem}
 .msg.ok{background:var(--okbg);color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad)}
+.paybig{margin-top:10px;border:2px solid var(--accent);border-radius:12px;padding:14px;background:rgba(198,241,53,.08)}
+.payh{font-size:1.05rem;font-weight:800;margin-bottom:6px}
+.payamt{font-size:2.2rem;font-weight:900;line-height:1.1;color:var(--accent)}.payamt span{font-size:1rem;font-weight:700;color:inherit}
+.paysub{font-size:.95rem;font-weight:700;margin-bottom:4px}
+.paylab{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.payem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1.25rem;font-weight:800;word-break:break-all}
+.paymsg{font-size:1rem;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:inline-block;margin-top:2px}
+.paynote{font-size:.82rem;color:var(--muted);margin-top:10px}.paydet{margin-top:8px;font-size:.85rem}.paydet summary{cursor:pointer;color:var(--muted)}
 .pay{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;font-size:.88rem;margin-top:8px}
 .info{font-size:.9rem;margin:4px 0 10px}
 .info p{margin:6px 0}
@@ -134,6 +142,19 @@ function load(){
   }).then(function(){R.loaded=true;render();}).catch(function(e){R.loaded=true;say("Could not load: "+errText(e));render();});
 }
 
+/* big payment box: amount, e-transfer email with copy, what to write in the message */
+function payInfo(e,d){var p=String(e.pay||""),solo=isSolo(d),em=(p.match(/[^\s@:,]+@[^\s@:,]+\.[a-z]{2,}/i)||[""])[0],amt=null,m;
+  if(solo&&(m=p.match(/singles[^$\n]*\$\s?(\d+(?:\.\d\d)?)/i)))amt=+m[1];
+  else if(!solo&&(m=p.match(/(?:mixed|doubles)[^$\n]*\$\s?(\d+(?:\.\d\d)?)/i)))amt=+m[1];
+  else{var all=p.match(/\$\s?(\d+(?:\.\d\d)?)/g)||[];if(all.length===1)amt=+all[0].replace(/[^0-9.]/g,"");}
+  return {email:em,amt:amt,solo:solo};}
+function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
+  var h='<div class="paybig"><div class="payh">&#128176; Payment needed to hold your spot</div>';
+  if(pi.amt!=null)h+='<div class="payamt">$'+pi.amt+(pi.solo?'':' <span>per player</span>')+'</div>'+(pi.solo?'':'<div class="paysub">$'+(pi.amt*2)+' for your team</div>');
+  if(pi.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(pi.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(pi.email)+'">Copy</button></div>';
+  h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+(d.name||"")+(e.date?" · "+addDays(e.date,0):""))+'</div>';
+  h+='<div class="paynote">Your spot is held once we receive payment. Your status changes to <b>Confirmed</b> here when it\'s marked paid.</div>';
+  return h+'<details class="paydet"><summary>Full payment details</summary><div class="pay">'+esc(e.pay)+'</div></details></div>';}
 function rosterHTML(e){
   var L=R.roster[e.id];if(!R.user||!L)return '';
   var n=L.filter(function(r){return r.status!=="waitlist";}).length;
@@ -220,7 +241,7 @@ function vRegs(){
     var solo=isSolo(d);if(solo)t+='<p style="margin:8px 0 0">Singles</p>';else t+='<p style="margin:8px 0 0">'+(r.team_name?'<b>'+esc(r.team_name)+'</b> · ':'')+'Partner: '+esc(r.partner_name||r.partner_email||"none yet")+(r.role==="captain"&&!r.accepted&&r.partner_email?' <span class="sub">('+esc(r.partner_email)+' hasn\'t accepted yet)</span>':'')+'</p>';
     if(!solo&&r.role==="captain"&&!r.partner_email)t+='<p class="hint" style="color:var(--bad)">Your partner declined. Invite someone else.</p>';
     if(r.status==="waitlist")t+='<p class="hint">The division is full. You\'ll move up automatically if a team withdraws, and we\'ll be in touch.</p>';
-    else if(r.status==="pending"&&!r.paid&&e.pay)t+='<div class="pay">'+esc(e.pay)+'</div>';
+    else if(r.status==="pending"&&!r.paid&&e.pay)t+=payBox(e,d,r);
     if(R.chg===r.id)t+='<div class="row2"><div><label>Partner\'s name</label><input data-c="name" value=""></div><div><label>Partner\'s email</label><input type="email" data-c="email" value=""></div></div><div class="acts"><button class="pri sm" data-act="chgsave" data-id="'+r.id+'">Send invite</button><button class="sm" data-act="chgcancel">Cancel</button></div>';
     t+='<div class="acts">'+(!solo&&r.role==="captain"&&!r.accepted&&R.chg!==r.id?'<button class="sm" data-act="chg" data-id="'+r.id+'">Change partner</button>':'')+(e.status!=="closed"||r.status!=="confirmed"?'<button class="sm danger" data-act="wd" data-id="'+r.id+'">'+(R.confirm===r.id?'Tap again to withdraw':'Withdraw')+'</button>':'')+'</div>';
     return t+'</div>';}).join('')+'</div>';}
@@ -257,6 +278,7 @@ document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b||b.disabled)return;var a=b.dataset.act,id=b.dataset.id;
+  if(a==="copypay"){var v=b.dataset.v;try{navigator.clipboard.writeText(v).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this email:",v);}return;}
   if(a!=="wd")R.confirm=null;
   if(a==="google"){var back=location.origin+location.pathname;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back,queryParams:{prompt:"select_account"}}}).then(function(r){if(r.error){say(errText(r.error));render();}});}
   else if(a==="out"){sb.auth.signOut().then(function(){R.msg=null;R.form={};load();});}
