@@ -1751,6 +1751,10 @@ function rgFlags(r,d){var f=[];
   if(!r.p1_dupr||(r.p2_name&&!r.p2_dupr))f.push("Missing DUPR ID");
   var mx=+(d&&d.max)||0;if(mx&&r.p1_rating!=null&&r.p2_rating!=null){var c=+r.p1_rating+ +r.p2_rating;if(c>mx+1e-9)f.push("Team DUPR "+c.toFixed(2)+" is over "+mx);}
   else if(mx&&r.p2_name)f.push("Rating not entered");
+  var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||"");
+  if(lo||hi)[[r.p1_name,solo?r.p1_singles:r.p1_rating],[r.p2_name,solo?null:r.p2_rating]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];
+    if(v==null||v==="")f.push(p[0]+": no "+(solo?"singles":"doubles")+" rating");
+    else if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))f.push(p[0]+": DUPR "+(+v).toFixed(2)+" is outside "+(lo||"any")+"–"+(hi||"any"));});
   return f;}
 function vSign(){
   var sb=rgSB(),h='<h3>Sign-ups</h3>';
@@ -1789,9 +1793,9 @@ function vSignEdit(){var d=RG.edit,h='<div class="rged"><h4>'+(d._new?'New event
   h+='<div class="rg2"><label>Date<input type="date" data-rge="date" value="'+esc(d.date||"")+'"></label><label>Registration<select data-rgesel="status">'+[["draft","Draft (hidden)"],["open","Open"],["closed","Closed"]].map(function(o){return '<option value="'+o[0]+'"'+(d.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label></div>';
   h+='<label>Event info players see<textarea data-rgta="info" rows="4" placeholder="Venue, start time, format…">'+esc(d.info||"")+'</textarea></label>';
   h+='<label>Payment instructions (shown until a team is marked paid)<textarea data-rgta="pay" rows="3" placeholder="E-transfer $X per team to …">'+esc(d.pay||"")+'</textarea></label>';
-  h+='<table class="rgdt"><tr><th>Division (same name as on the scoreboard)</th><th>Max teams</th><th>Max team DUPR</th><th></th></tr>'+d.divisions.map(function(x,i){return '<tr><td><input type="text" data-rgd="'+i+'" data-k="name" value="'+esc(x.name)+'"></td><td><input type="number" min="0" data-rgd="'+i+'" data-k="cap" value="'+esc(x.cap||"")+'"></td><td><input type="number" step="0.25" min="0" data-rgd="'+i+'" data-k="max" value="'+esc(x.max||"")+'"></td><td><button class="rmx" data-rgact="deldiv" data-i="'+i+'">&times;</button></td></tr>';}).join('')+'</table>';
+  h+='<table class="rgdt"><tr><th>Division (same name as on the scoreboard)</th><th>Max teams</th><th>Player DUPR min</th><th>Player DUPR max</th><th>Max team DUPR</th><th></th></tr>'+d.divisions.map(function(x,i){return '<tr><td><input type="text" data-rgd="'+i+'" data-k="name" value="'+esc(x.name)+'"></td><td><input type="number" min="0" data-rgd="'+i+'" data-k="cap" value="'+esc(x.cap||"")+'"></td><td><input type="number" step="0.05" min="0" data-rgd="'+i+'" data-k="pmin" value="'+esc(x.pmin||"")+'"></td><td><input type="number" step="0.05" min="0" data-rgd="'+i+'" data-k="pmax" value="'+esc(x.pmax||"")+'"></td><td><input type="number" step="0.25" min="0" data-rgd="'+i+'" data-k="max" value="'+esc(x.max||"")+'"></td><td><button class="rmx" data-rgact="deldiv" data-i="'+i+'">&times;</button></td></tr>';}).join('')+'</table>';
   h+='<div class="rgbar"><button class="rgb" data-rgact="adddiv">Add division</button><button class="rgb" data-rgact="fromcfg">Copy divisions from scoreboard</button></div>';
-  h+='<p class="sub">Leave Max team DUPR blank for no cap. Once teams have registered, rename a division here only if you also rename it on the scoreboard.</p>';
+  h+='<p class="sub">Player DUPR min/max: each player\'s own rating (singles rating for singles divisions). Leave blank for no limit, e.g. OPEN divisions. Leave Max team DUPR blank for no cap. Once teams have registered, rename a division here only if you also rename it on the scoreboard.</p>';
   return h+'<div class="rgbar"><button class="rgb pri" data-rgact="save"'+(RG.busy?' disabled':'')+'>Save event</button><button class="rgb" data-rgact="cancel">Cancel</button></div></div>';}
 function rgPlace(r,code){
   var old=r.slot;
@@ -1825,7 +1829,7 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
   else if(a==="fromcfg"){var have=RG.edit.divisions.map(function(x){return String(x.name).toLowerCase();});CFG.divs.forEach(function(d){if(have.indexOf(d.name.toLowerCase())<0)RG.edit.divisions.push({name:d.name,cap:divTot(d),max:""});});render();}
   else if(a==="save"){var d=RG.edit;d.name=String(d.name||"").trim();
     if(!d.name){RG.msg="Give the event a name.";render();return;}
-    var keys={},bad=false;d.divisions=d.divisions.filter(function(x){return String(x.name||"").trim();}).map(function(x){var k=x.key||rgSlug(x.name);while(keys[k])k+="-2";keys[k]=1;return {key:k,name:String(x.name).trim(),cap:+x.cap||0,max:+x.max||0};});
+    var keys={},bad=false;d.divisions=d.divisions.filter(function(x){return String(x.name||"").trim();}).map(function(x){var k=x.key||rgSlug(x.name);while(keys[k])k+="-2";keys[k]=1;return {key:k,name:String(x.name).trim(),cap:+x.cap||0,max:+x.max||0,pmin:+x.pmin||0,pmax:+x.pmax||0};});
     if(!d.divisions.length){RG.msg="Add at least one division.";render();return;}
     var rec={name:d.name,date:d.date||null,status:d.status,info:d.info||"",pay:d.pay||"",divisions:d.divisions};
     if(d._new){var id=rgSlug(d.name)+(d.date?"-"+d.date:"");if((RG.evs||[]).some(function(e){return e.id===id;}))id+="-"+Date.now().toString(36).slice(-4);rec.id=id;}

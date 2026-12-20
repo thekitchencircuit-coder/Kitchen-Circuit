@@ -155,6 +155,14 @@ function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+(d.name||"")+(e.date?" · "+addDays(e.date,0):""))+'</div>';
   h+='<div class="paynote">Your spot is held once we receive payment. This box goes away once we mark you as paid.</div>';
   return h+'<details class="paydet"><summary>Full payment details</summary><div class="pay">'+esc(e.pay)+'</div></details></div>';}
+function divReq(d){var lo=+d.pmin||0,hi=+d.pmax||0,s=[];
+  if(lo||hi)s.push((isSolo(d)?"Singles ":"")+"DUPR "+(lo?lo.toFixed(2):"")+(lo&&hi?"–":hi?"up to ":"+")+(hi?hi.toFixed(2):""));
+  else if(/open/i.test(d.name||""))s.push("No DUPR requirement · Cash prizes");
+  if(+d.max)s.push("team DUPR up to "+d.max);
+  return s.length?' <span class="sub">· '+esc(s.join(" · "))+'</span>':'';}
+function ratingOK(d,me){var lo=+d.pmin||0,hi=+d.pmax||0;if(!lo&&!hi)return null;var solo=isSolo(d),v=me&&(solo?me.dupr_singles:me.dupr_rating),k=solo?"singles":"doubles";
+  if(v==null||v==="")return "This division is for DUPR "+(lo||"")+(lo&&hi?" to ":"")+(hi||"")+". Add your DUPR "+k+" rating to your profile first.";
+  if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))return "Your DUPR "+k+" rating ("+(+v).toFixed(2)+") is outside this division's range of "+(lo||"any")+" to "+(hi||"any")+".";return null;}
 function rosterHTML(e){
   var L=R.roster[e.id];if(!R.user||!L)return '';
   var n=L.filter(function(r){return r.status!=="waitlist";}).length;
@@ -190,7 +198,7 @@ function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
   h+=refundLine(e);
-  h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+(+d.max?' <span class="sub">· team DUPR up to '+esc(d.max)+'</span>':'')+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
+  h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
   h+=rosterHTML(e);
   if(withForm&&e.status==="open")h+=vForm(e);
   return h+'</div>';
@@ -201,7 +209,8 @@ function vForm(e){
   if(!opts.length)return '<p class="sub" style="margin-top:12px">You\'re registered in every division of this event.</p>';
   var f=R.form[e.id]||{};var sel=f.div||"";
   var h='<h3>Register a team</h3><label>Division</label><select data-f="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+opts.map(function(d){var s=spots(e,d);return '<option value="'+esc(d.key)+'"'+(sel===d.key?' selected':'')+'>'+esc(d.name)+' ('+esc(s.txt)+')</option>';}).join('')+'</select>';
-  var d=dv(e,sel);if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
+  var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';}
+  if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
   var agree='<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
   if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap Register.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Register</button></div>';}
   h+='<div class="row2"><div><label>Partner\'s name</label><input data-f="pname" data-ev="'+esc(e.id)+'" value="'+esc(f.pname||"")+'" autocomplete="off"></div><div><label>Partner\'s email</label><input type="email" data-f="pemail" data-ev="'+esc(e.id)+'" value="'+esc(f.pemail||"")+'" autocomplete="off"></div></div>';
@@ -299,8 +308,9 @@ document.addEventListener("click",function(e){
   }
   else if(a==="reg"){var evid=b.dataset.ev,f=R.form[evid]||{};
     if(!f.div){say("Choose a division.");render();return;}
+    var rq=ratingOK(dv(ev(evid),f.div),R.me);if(rq){say(rq);render();return;}
     rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},isSolo(dv(ev(evid),f.div))?"You're registered! Payment details are under My teams.":"You're registered! We've invited your partner. They just sign in here with that email and tap Accept.").then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
-  else if(a==="accept")rpc("accept_invite",{p_id:id},"You're on the team!");
+  else if(a==="accept"){var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id),rq=ie&&ratingOK(dv(ie,ir.division),R.me);if(rq){say(rq);render();return;}rpc("accept_invite",{p_id:id},"You're on the team!");}
   else if(a==="decline")rpc("decline_invite",{p_id:id},"Invite declined.");
   else if(a==="wd"){if(R.confirm!==id){R.confirm=id;render();return;}R.confirm=null;rpc("withdraw_team",{p_id:id},"Your team has been withdrawn.");}
   else if(a==="chg"){R.chg=id;render();}
