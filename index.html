@@ -327,7 +327,11 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .slcells{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}.slcells i{font-style:normal;border:1pt solid #6b7280;height:.27in;font-size:7.5pt;color:#6b7280;display:flex;align-items:center;justify-content:center}
 .slto{font-size:8.5pt}.slnotes{flex:1;border:1pt solid #d1d5db;border-radius:6px;font-size:7.5pt;color:#9ca3af;padding:3px 6px;min-height:.5in}
 .slip.cs{display:flex;flex-direction:column;gap:.08in;padding:.28in .32in}
-.slpage.fp .slip.cs{height:11in;padding:.4in .4in}
+.slpage.fp .slip.cs{height:11in;padding:0 .4in;display:block}
+.csq{height:5.5in;box-sizing:border-box;padding:.3in 0 .12in;display:flex;flex-direction:column;gap:.06in;overflow:hidden}.csq2{padding-top:.22in}
+.csq .cstb td{height:.43in}
+.slfold{position:absolute;left:0;right:0;top:5.5in;border-top:1.5px dashed #374151}.slfold span{position:absolute;left:50%;transform:translateX(-50%);top:-7pt;background:#fff;font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#374151;padding:0 6px}
+.cscont{font-size:13pt;font-weight:900}.cscont span{font-size:9pt;font-weight:600;color:#6b7280}
 .csh{display:flex;align-items:flex-end;gap:.25in}.csc{font-size:26pt;font-weight:900;line-height:1;white-space:nowrap}.csi{font-size:8pt;color:#374151;line-height:1.35}
 .cstb{width:100%;border-collapse:collapse;table-layout:fixed}
 .cstb th{font-size:7pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;text-align:center;padding:0 0 3px;border-bottom:1.5pt solid #111}
@@ -2113,9 +2117,14 @@ function courtSheet(c,rows,part,parts){
   rows.filter(Boolean).forEach(function(g){var r=refRule(g),lab=g.po?(r.t==="gold"?"Gold":"Playoffs"):"Pool play",txt=lab+': to '+r.to+', win by 2'+(r.cap?', cap '+r.cap:'')+(r.sw?', switch ends at '+r.sw:'');if(!seen[txt]){seen[txt]=1;parts2.push(txt);}});
   var rl=parts2.join(' &middot; ');
   var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+'<br>':'')+'<b>Write each score in the box right next to that team\'s name.</b> <b>Both teams</b> initial to confirm the final score. Play matches in order, top to bottom.</div></div>';
-  h+='<table class="cstb"><tr><th>Match</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>T1<br>initials</th><th>T2<br>initials</th></tr>';
-  rows.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+i);});
-  return h+'</table><div class="csf">Winning team: bring this sheet, the ball and the basket back to the scorekeeper table after every match.</div></div>';
+  var th='<table class="cstb"><tr><th>Match</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>T1<br>initials</th><th>T2<br>initials</th></tr>';
+  var foot='<div class="csf">Winning team: fold this sheet on the dashed line and bring it back with the ball and the basket to the scorekeeper table after every match.</div>';
+  var half=Math.ceil(rows.length/2),top=rows.slice(0,half),bot=rows.slice(half);
+  h='<div class="slip cs csfull"><div class="csq">'+h.replace('<div class="slip cs">','')+th;
+  top.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+i);});
+  h+='</table></div><div class="slfold"><span>fold here</span></div><div class="csq csq2"><div class="cscont">COURT '+(c==null?'____':c)+' <span>(continued)</span></div>'+th;
+  bot.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+half+i);});
+  return h+'</table>'+foot+'</div></div>';
 }
 function printSlips(){
   var list=[];
