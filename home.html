@@ -5,6 +5,7 @@
 <title>The Kitchen Circuit · Pickleball tournaments in the Greater Vancouver Area</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Pickleball tournaments across the Greater Vancouver Area. DUPR rated and Open divisions, with live scores on your phone.">
+<link rel="canonical" href="https://thekitchencircuit.ca/">
 <meta property="og:title" content="The Kitchen Circuit">
 <meta property="og:description" content="Pickleball tournaments across the Greater Vancouver Area. Next up: Jan 16–17, 2027 at Zero Zero Pickleball, Richmond.">
 <meta property="og:url" content="https://thekitchencircuit.ca/">
@@ -14,6 +15,7 @@
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"The Kitchen Circuit","url":"https://thekitchencircuit.ca/"},{"@type":"Organization","name":"The Kitchen Circuit","url":"https://thekitchencircuit.ca/","logo":"https://thekitchencircuit.ca/tkc-logo.png","email":"thekitchencircuit@gmail.com","areaServed":"Greater Vancouver Area","sameAs":["https://www.instagram.com/the.kitchen.circuit/"]}]}</script>
 <style>
 :root{color-scheme:dark;--bg:#0c1712;--deep:#08100c;--card:#15241c;--line:#2b4435;--ink:#f1f7f2;--soft:#b3c7ba;--green:#58c48b;--lime:#cbe53a}
 *{box-sizing:border-box;min-width:0}
@@ -35,7 +37,7 @@ nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{display:flex;align-items:center
 .hero{background:var(--deep);text-align:center}
 .hero div{padding:clamp(28px,5vw,60px) 16px 8px}
 .hero h1{font-size:clamp(46px,9vw,92px)}
-.hero p{margin:14px auto 24px;font-size:19px;color:var(--soft);max-width:44ch}
+.hero h1 span{display:block;margin:14px auto 24px;font:400 19px/1.55 Barlow,system-ui,sans-serif;color:var(--soft);max-width:44ch}
 .row{display:flex;flex-wrap:wrap;gap:12px}.hero .row{justify-content:center;padding:0}
 .hero svg{display:block;width:100%;height:clamp(250px,38vw,480px)}
 #next{background:var(--lime);color:#10180a}
@@ -75,13 +77,12 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <body>
 <header>
   <a class="brand" href="/"><img src="/tkc-logo.png" alt=""><b>The Kitchen Circuit</b></a>
-  <nav aria-label="Main"><a href="#next">Next event</a><a href="#day">How it works</a><a href="#results">Results</a><a href="/scores">Live scores</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="#next">Next event</a><a href="/tournaments">Tournaments</a><a href="#day">How it works</a><a href="#results">Results</a><a href="/scores">Live scores</a><a href="#contact">Contact</a></nav>
 </header>
 <main>
 <section class="hero">
   <div>
-    <h1>The Kitchen Circuit</h1>
-    <p>Pickleball tournaments across the Greater Vancouver Area, with your scores live on your phone.</p>
+    <h1>The Kitchen Circuit <span>Pickleball tournaments across the Greater Vancouver Area, with your scores live on your phone.</span></h1>
     <div class="row"><a class="btn main" href="/register">Register for Jan 16–17</a><a class="btn" href="/scores">Live scores</a></div>
   </div>
   <svg viewBox="0 220 1200 480" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A pickleball flying over the net on a lit court at night">
@@ -125,7 +126,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
       <li><b>Mixed Doubles Advanced</b><span class="soft">DUPR 3.7–4.5</span></li>
       <li><b>Mixed Doubles Expert</b><span class="soft">DUPR 4.2–5.0</span></li></ul></article>
   </div>
-  <p class="fine">Each division has 10 spots. Not rated yet? NR players are welcome in every division. Play more than one event and take $10 off your second and $5 off your third.</p>
+  <p class="fine">Each division has 10 spots. Not rated yet? NR players are welcome in every division. Play more than one event and take $10 off your second and $5 off your third. <a href="/tournaments/january-2027-richmond">Full event details</a></p>
 </div></section>
 
 <section class="band" id="day"><div class="in">
@@ -140,7 +141,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 </div></section>
 
 <section class="band" id="results"><div class="in">
-  <div class="top"><h2>December 19 champions</h2><a class="btn" href="/scores?e=dec19">Full results</a></div>
+  <div class="top"><h2>December 19 champions</h2><a class="btn" href="/results/december-2026-richmond">Full results</a></div>
   <div class="win">
     <article><figure><a href="/img/dec19-md9.jpg" target="_blank" rel="noopener" aria-label="Open photo full size"><img src="/img/dec19-md9.jpg" width="1400" height="933" loading="lazy" alt="Men's Doubles DUPR 9 podium on December 19"></a></figure><div class="wt"><span class="soft">Men's Doubles DUPR 9</span><h3>Patrick M. &amp; Johnny N.</h3><p>2nd: Varshit A. &amp; Montana G.</p><p>3rd: Lukas W. &amp; Nelson L.</p></div></article>
     <article><figure><a href="/img/dec19-wd9.jpg" target="_blank" rel="noopener" aria-label="Open photo full size"><img src="/img/dec19-wd9.jpg" width="1400" height="933" loading="lazy" alt="Women's Doubles DUPR 9 podium on December 19"></a></figure><div class="wt"><span class="soft">Women's Doubles DUPR 9</span><h3>Alice C. &amp; Meriam L.</h3><p>2nd: Tina P. &amp; Nancy L.</p><p>3rd: Lilly &amp; Sophia E.</p></div></article>
@@ -157,6 +158,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   </ul>
 </div></section>
 </main>
-<footer><div class="in"><span>© 2026 The Kitchen Circuit, Greater Vancouver Area</span><span class="row"><a href="/register">Register</a><a href="/scores">Live scores</a></span></div></footer>
+<footer><div class="in"><span>© 2026 The Kitchen Circuit, Greater Vancouver Area</span><span class="row"><a href="/tournaments">Tournaments</a><a href="/register">Register</a><a href="/scores">Live scores</a></span></div></footer>
 </body>
 </html>
