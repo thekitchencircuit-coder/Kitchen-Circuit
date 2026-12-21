@@ -167,7 +167,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
   </div>
   <p class="foot"><a href="https://kitchen-circuit.vercel.app/">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#waiver" data-pol="waiver">Waiver</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a> · <a href="#faq">FAQ</a><span id="igl"></span></p>
 </div>
-<script>(function(){var IG="";if(IG){document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("igl");if(s)s.innerHTML=' · <a href="'+IG+'" target="_blank" rel="noopener">Instagram</a>';});}})();
+<script>(function(){var IG="https://www.instagram.com/the.kitchen.circuit/";if(IG){document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("igl");if(s)s.innerHTML=' · <a href="'+IG+'" target="_blank" rel="noopener">Instagram</a>';});}})();
 document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
 <script>(function(){function g(){try{return localStorage.getItem("kc_theme")||"auto";}catch(e){return "auto";}}
 function ap(){var t=g(),r=document.documentElement;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);var b=document.getElementById("thm");if(b)b.innerHTML=(t==="dark"?"&#9790; Dark":t==="light"?"&#9788; Light":"&#9680; Auto");}
