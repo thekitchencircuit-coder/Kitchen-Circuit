@@ -317,6 +317,8 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .cfb{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.cfb button{padding:12px 18px;font-size:1rem}.cfb .cfrisk{background:#b45309}
 .lastp{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:8px 0}.lasth{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
 .lastr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line,#eee);font-size:.88rem}.lastr:first-of-type{border-top:0}.lastt{flex:1;min-width:0}.lastt small{opacity:.6}
+.slrd{font-size:13pt;font-weight:900;margin-left:.1in;padding:1pt 6pt;background:#111;color:#fff;border-radius:4pt;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.csrd{display:block;font-size:6.5pt;font-weight:900;color:#111;margin-top:1pt;letter-spacing:.02em}
 .slcode{font-size:13pt;font-weight:800;margin-left:.15in;padding:1pt 5pt;border:1.5pt solid #111;border-radius:4pt;vertical-align:middle}
 
 .slblank{display:inline-block;border-bottom:1.2pt solid #111;width:.8in;height:.28in;vertical-align:bottom}.slblank.s{width:.9in;height:.18in}.slblank.l{width:1.4in;height:.18in}
@@ -626,6 +628,8 @@ function slotRounds(sl){var by={},dv={};M.forEach(function(x){if(x.slot!==sl)ret
   var rs=Object.keys(by).map(Number).sort(function(a,b){return a-b;});if(!rs.length)return T[sl];
   var all=Object.keys(dv).length===CFG.divs.length&&rs.length===1;
   return rs.map(function(r){return 'Round '+r+(all||CFG.divs.length<2?'':' <span class="rdv">'+by[r].slice().sort(function(a,b){return a-b;}).map(function(di){return esc(CFG.divs[di].name);}).join(', ')+'</span>');}).join(' <span class="rsep">|</span> ');}
+/* round label for printed sheets: ROUND 2, or the playoff stage */
+function rlab(g){if(!g)return '';var r=rnd(g.id);if(r)return 'ROUND '+r;var p=String(g.id).match(/^P\d+([a-z])/);if(!p)return '';return {q:'QUARTERFINAL',s:'SEMIFINAL',b:'BRONZE',g:'GOLD',r:'PLAYOFF ROUND'}[p[1]]||'';}
 function rnd(id){var m=String(id).match(/^[A-Z]r(\d+)g/);return m?(+m[1]+1):0;}
 function mcode(id){id=String(id);var m=id.match(/^([A-Z])r(\d+)g(\d+)$/);if(m)return m[1]+(+m[2]+1)+"-"+(+m[3]+1);
   var p=id.match(/^P(\d+)(.+)$/);if(!p)return id;var d=CFG.divs[+p[1]]||{},pre=(d.pl||[]).join("")||("D"+(+p[1]+1)),k=p[2];
@@ -808,7 +812,7 @@ function vScores(){
   M.forEach(function(m){
     var ecm=S.mv[m.id]||m.court;
     if(F.div&&m.div!==F.div)return;if(F.court&&ecm!=F.court)return;
-    if(m.slot!==last){h+=(open?'</div>':'')+'<div class="sgrp"><h3>'+slotRounds(m.slot)+'</h3>';last=m.slot;open=true;}
+    if(m.slot!==last){h+=(open?'</div>':'')+'<div class="sgrp"><h3>'+T[m.slot]+'</h3>';last=m.slot;open=true;}
     var qq=srchText(m.a)+' '+srchText(m.b)+' '+mcode(m.id).toLowerCase();
     h+='<div class="srow" data-q="'+esc(qq)+'"'+(q&&qq.indexOf(q)<0?' style="display:none"':'')+'>'+row(m.id,"Ct "+ecm+(rnd(m.id)?" · R"+rnd(m.id):"")+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'')+'</div>';
   });
@@ -2079,7 +2083,7 @@ function slipHtml(g){
   var blank=!g,rule=blank?null:slipRule(g),ph=["",""];
   if(g&&g.po){var R=resolve(g.di).R[g.id]||{};ph=[R.pa||"",R.pb||""];}
   var head=blank?'<div class="slc">COURT <span class="slblank"></span> <span class="slcode">MATCH <span class="slblank s"></span></span></div><div class="slm">Time <span class="slblank s"></span> &nbsp; Division <span class="slblank s"></span></div><div class="slm">Round <span class="slblank l"></span></div>'
-    :'<div class="slc">COURT '+g.court+' <span class="slcode">MATCH '+esc(mcode(g.id))+'</span></div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
+    :'<div class="slc">COURT '+g.court+' <span class="slcode">MATCH '+esc(mcode(g.id))+'</span>'+(rlab(g)?' <span class="slrd">'+rlab(g)+'</span>':'')+'</div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
   var rl=blank?'Game to ____ &nbsp; win by 2 &nbsp; cap ____':esc('Game to '+rule.to+', win by 2'+(rule.cap?', cap '+rule.cap:''))+(rule.sw?' &middot; switch ends at '+rule.sw:'');
   var L='<div class="sll">'+head;
   [0,1].forEach(function(i){var t=blank?null:(i?g.b:g.a);
@@ -2100,7 +2104,7 @@ function csRow(g,i){
   var ph=["",""];if(g&&g.po){var R=resolve(g.di).R[g.id]||{};ph=[R.pa||"",R.pb||""];}
   function team(t,p){return t?'<b>'+esc(nm(t))+'</b>'+(tnm(t)&&plnames(t)?'<small>'+esc(plnames(t))+'</small>':''):(p?'<em>'+esc(p)+'</em>':'<span class="csline"></span>');}
   var info=g?(g.po?esc(g.lab.replace(DIVN[g.di]+" ","")):(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return 'Pool '+(m?m[1]+' &middot; Rd '+(+m[2]+1):'');})())+(isWU(g.id)?'<br><b>+ '+CFG.warm+'-min warm-up</b>':''):'';
-  return '<tr'+(g&&dk(g.di)?' class="cs-'+dk(g.di)+'"':'')+'><td class="csn">'+(g?'<b>'+esc(mcode(g.id))+'</b>':(i+1))+'</td><td class="cst">'+(g?'<b>'+T[g.slot].replace(" PM","")+'</b><small>'+(g?esc(DIVN[g.di]):'')+'<br>'+info+'</small>':'<span class="csline s"></span>')+'</td>'+
+  return '<tr'+(g&&dk(g.di)?' class="cs-'+dk(g.di)+'"':'')+'><td class="csn">'+(g?'<b>'+esc(mcode(g.id))+'</b>'+(rlab(g)?'<span class="csrd">'+rlab(g).replace('QUARTERFINAL','QF').replace('SEMIFINAL','SF')+'</span>':''):(i+1))+'</td><td class="cst">'+(g?'<b>'+T[g.slot].replace(" PM","")+'</b><small>'+(g?esc(DIVN[g.di]):'')+'<br>'+info+'</small>':'<span class="csline s"></span>')+'</td>'+
     '<td class="csa">'+team(g&&g.a,ph[0])+'</td><td class="csbx"></td><td class="csv">vs</td><td class="csbx"></td><td class="csb">'+team(g&&g.b,ph[1])+'</td><td class="csin"></td><td class="csin"></td></tr>';
 }
 function courtSheet(c,rows,part,parts){
