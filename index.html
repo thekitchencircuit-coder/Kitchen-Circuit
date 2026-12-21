@@ -303,6 +303,7 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .slbox{width:.95in;border:2pt solid #111;border-radius:6px;position:relative;flex:none}.slbox span{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:6.5pt;font-weight:800;letter-spacing:.1em;color:#6b7280}
 .slf{font-size:8pt;color:#374151;line-height:1.35;margin-top:auto}.slin{display:flex;align-items:center;gap:.1in;font-size:9pt;font-weight:700}.slin span{display:inline-block;width:.75in;height:.4in;border:2pt solid #111;border-radius:6px}
 .slid{position:absolute;right:0;top:0;font-size:6.5pt;color:#9ca3af}
+.rdv{font-size:.72em;font-weight:600;opacity:.7}.rsep{opacity:.35;margin:0 4px}
 .mcode{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:4px;background:var(--line,#e5e7eb);font-size:.68rem;font-weight:800;letter-spacing:.03em;vertical-align:1px}
 .svl{display:flex;gap:8px;align-items:center;margin:6px 0 2px}.svl .sb{padding:8px 14px}
 .cfbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -620,6 +621,12 @@ function courtFront(){
 function courtOK(id){var F=courtFront();return F.c[id]!=null&&F.f[F.c[id]]===id;}
 function dshort(di){return String((CFG.divs[di]||{}).name||DIVN[di]||'').toUpperCase().replace(/\s+/g,' ').trim();}
 /* short match code printed on every sheet and shown on every score row: pool A round 1 game 2 = A1-2; playoffs use the division's pool letters, e.g. AB-QF1 */
+/* Scores tab heading for a time slot: its round(s), with division names unless every division is in it */
+function slotRounds(sl){var by={},dv={};M.forEach(function(x){if(x.slot!==sl)return;var r=rnd(x.id);if(!r)return;(by[r]=by[r]||[]);if(by[r].indexOf(x.di)<0)by[r].push(x.di);dv[x.di]=1;});
+  var rs=Object.keys(by).map(Number).sort(function(a,b){return a-b;});if(!rs.length)return T[sl];
+  var all=Object.keys(dv).length===CFG.divs.length&&rs.length===1;
+  return rs.map(function(r){return 'Round '+r+(all||CFG.divs.length<2?'':' <span class="rdv">'+by[r].slice().sort(function(a,b){return a-b;}).map(function(di){return esc(CFG.divs[di].name);}).join(', ')+'</span>');}).join(' <span class="rsep">|</span> ');}
+function rnd(id){var m=String(id).match(/^[A-Z]r(\d+)g/);return m?(+m[1]+1):0;}
 function mcode(id){id=String(id);var m=id.match(/^([A-Z])r(\d+)g(\d+)$/);if(m)return m[1]+(+m[2]+1)+"-"+(+m[3]+1);
   var p=id.match(/^P(\d+)(.+)$/);if(!p)return id;var d=CFG.divs[+p[1]]||{},pre=(d.pl||[]).join("")||("D"+(+p[1]+1)),k=p[2];
   var t=k.charAt(0)==="q"?"QF"+k.slice(1):k.charAt(0)==="s"?"SF"+k.slice(1):k==="b"?"BRZ":k.charAt(0)==="r"?"R"+k.slice(1):k.charAt(0)==="g"?(CFG.goldBo>1?"GOLD"+k.slice(1):"GOLD"):k.toUpperCase();
@@ -801,9 +808,9 @@ function vScores(){
   M.forEach(function(m){
     var ecm=S.mv[m.id]||m.court;
     if(F.div&&m.div!==F.div)return;if(F.court&&ecm!=F.court)return;
-    if(m.slot!==last){h+=(open?'</div>':'')+'<div class="sgrp"><h3>'+T[m.slot]+'</h3>';last=m.slot;open=true;}
+    if(m.slot!==last){h+=(open?'</div>':'')+'<div class="sgrp"><h3>'+slotRounds(m.slot)+'</h3>';last=m.slot;open=true;}
     var qq=srchText(m.a)+' '+srchText(m.b)+' '+mcode(m.id).toLowerCase();
-    h+='<div class="srow" data-q="'+esc(qq)+'"'+(q&&qq.indexOf(q)<0?' style="display:none"':'')+'>'+row(m.id,"Ct "+ecm+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'')+'</div>';
+    h+='<div class="srow" data-q="'+esc(qq)+'"'+(q&&qq.indexOf(q)<0?' style="display:none"':'')+'>'+row(m.id,"Ct "+ecm+(rnd(m.id)?" · R"+rnd(m.id):"")+(S.mv[m.id]?'<span class="mvb">moved</span>':''),m.a,m.b,true,CLS(m.di),null,null,CFG.divs.length>1?dshort(m.di):'')+'</div>';
   });
   if(open)h+='</div>';
   return h;
