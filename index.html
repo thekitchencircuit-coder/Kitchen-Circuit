@@ -294,9 +294,9 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .slfold{position:absolute;left:50%;top:.2in;bottom:.2in;border-left:1px dashed #9ca3af}.slfold span{position:absolute;top:-2px;left:-11px;background:#fff;font-size:7pt;color:#9ca3af}
 .slcut{position:absolute;left:0;right:0;top:5.5in;border-top:1px dashed #6b7280}.slcut span{position:absolute;left:.15in;top:-6pt;background:#fff;font-size:7pt;color:#6b7280;padding:0 3px}
 .sll{display:flex;flex-direction:column;gap:.07in;position:relative}
-.slc{font-size:30pt;font-weight:900;letter-spacing:.02em;line-height:1}
+.slc{font-size:26pt;font-weight:900;letter-spacing:.02em;line-height:1}
 .slm{font-size:10pt}.slr{font-size:9pt;color:#374151;margin-bottom:.04in}
-.slrow{display:flex;align-items:stretch;gap:.12in;border:1.5pt solid #111;border-radius:8px;padding:.08in .1in;min-height:.95in}
+.slrow{display:flex;align-items:stretch;gap:.12in;border:1.5pt solid #111;border-radius:8px;padding:.07in .1in;min-height:.8in}
 .slt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .sltl{font-size:7pt;font-weight:800;letter-spacing:.1em;color:#6b7280}.sltn{font-size:14pt;font-weight:800;line-height:1.15}.sltp{font-size:9pt;color:#374151}
 .sltline{border-bottom:1px solid #9ca3af;height:.3in}
@@ -319,6 +319,7 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .lastr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line,#eee);font-size:.88rem}.lastr:first-of-type{border-top:0}.lastt{flex:1;min-width:0}.lastt small{opacity:.6}
 .slrd{font-size:13pt;font-weight:900;margin-left:.1in;padding:1pt 6pt;background:#111;color:#fff;border-radius:4pt;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .csrd{display:block;font-size:6.5pt;font-weight:900;color:#111;margin-top:1pt;letter-spacing:.02em}
+.slrule{margin:3pt 0;padding:3pt 6pt;border:1.5pt solid #111;border-radius:4pt;font-size:10pt}.slrule b{font-weight:900}.slrule span{display:block;font-size:6.5pt;color:#4b5563}
 .slcode{font-size:13pt;font-weight:800;margin-left:.15in;padding:1pt 5pt;border:1.5pt solid #111;border-radius:4pt;vertical-align:middle}
 
 .slblank{display:inline-block;border-bottom:1.2pt solid #111;width:.8in;height:.28in;vertical-align:bottom}.slblank.s{width:.9in;height:.18in}.slblank.l{width:1.4in;height:.18in}
@@ -329,9 +330,11 @@ html.tvmode .tvdots i.on{background:#c9dc22}
 .slip.cs{display:flex;flex-direction:column;gap:.08in;padding:.28in .32in}
 .slpage.fp .slip.cs{height:11in;padding:0 .4in;display:block}
 .csq{height:5.5in;box-sizing:border-box;padding:.3in 0 .12in;display:flex;flex-direction:column;gap:.06in;overflow:hidden}.csq2{padding-top:.22in}
-.csq .cstb td{height:.43in}
-.slfold{position:absolute;left:0;right:0;top:5.5in;border-top:1.5px dashed #374151}.slfold span{position:absolute;left:50%;transform:translateX(-50%);top:-7pt;background:#fff;font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#374151;padding:0 6px}
-.cscont{font-size:13pt;font-weight:900}.cscont span{font-size:9pt;font-weight:600;color:#6b7280}
+.csq .cstb td{height:.355in}
+.fstrip{border:2pt solid #111;border-radius:5pt;padding:3pt 7pt;line-height:1.3}
+.fsr{font-size:11pt}.fsr b{font-weight:900}.fsp{font-size:8.5pt}.fsd{font-size:6.5pt;color:#4b5563;margin-top:1pt}
+.csfold{position:absolute;left:0;right:0;top:5.5in;border-top:1.5px dashed #374151}.csfold span{position:absolute;left:50%;transform:translateX(-50%);top:-7pt;background:#fff;font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#374151;padding:0 6px}
+.cscont{font-size:13pt;font-weight:900;display:flex;align-items:baseline;gap:8pt}.cscont em{font-style:normal;font-size:7.5pt;font-weight:600;color:#374151;margin-left:auto;text-align:right;max-width:4.2in;line-height:1.25}.cscont span{font-size:9pt;font-weight:600;color:#6b7280}
 .csh{display:flex;align-items:flex-end;gap:.25in}.csc{font-size:26pt;font-weight:900;line-height:1;white-space:nowrap}.csi{font-size:8pt;color:#374151;line-height:1.35}
 .cstb{width:100%;border-collapse:collapse;table-layout:fixed}
 .cstb th{font-size:7pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;text-align:center;padding:0 0 3px;border-bottom:1.5pt solid #111}
@@ -2088,7 +2091,7 @@ function slipHtml(g){
   var blank=!g,rule=blank?null:slipRule(g),ph=["",""];
   if(g&&g.po){var R=resolve(g.di).R[g.id]||{};ph=[R.pa||"",R.pb||""];}
   var head=blank?'<div class="slc">COURT <span class="slblank"></span> <span class="slcode">MATCH <span class="slblank s"></span></span></div><div class="slm">Time <span class="slblank s"></span> &nbsp; Division <span class="slblank s"></span></div><div class="slm">Round <span class="slblank l"></span></div>'
-    :'<div class="slc">COURT '+g.court+' <span class="slcode">MATCH '+esc(mcode(g.id))+'</span>'+(rlab(g)?' <span class="slrd">'+rlab(g)+'</span>':'')+'</div><div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
+    :'<div class="slc">COURT '+g.court+' <span class="slcode">MATCH '+esc(mcode(g.id))+'</span>'+(rlab(g)?' <span class="slrd">'+rlab(g)+'</span>':'')+'</div>'+(function(){var t=g.po?poType(g.id):"rr",tx=ruleTxt(t)||(t==="br"?ruleTxt("qf"):"");return tx?'<div class="slrule"><b>'+(t==="rr"?'ROUND ROBIN':t==="gold"?'GOLD':'PLAYOFFS')+':</b> '+esc(tx)+'<span>Format is subject to change depending on registrations.</span></div>':'';})()+'<div class="slm"><b>'+T[g.slot]+'</b> &middot; '+esc(g.po?g.lab:(function(){var m=String(g.id).match(/^([A-Z])r(\d+)/);return DIVN[g.di]+(m?', Pool '+m[1]+', Round '+(+m[2]+1):'');})())+'</div>';
   var rl=blank?'Game to ____ &nbsp; win by 2 &nbsp; cap ____':esc('Game to '+rule.to+', win by 2'+(rule.cap?', cap '+rule.cap:''))+(rule.sw?' &middot; switch ends at '+rule.sw:'');
   var L='<div class="sll">'+head;
   [0,1].forEach(function(i){var t=blank?null:(i?g.b:g.a);
@@ -2112,19 +2115,27 @@ function csRow(g,i){
   return '<tr'+(g&&dk(g.di)?' class="cs-'+dk(g.di)+'"':'')+'><td class="csn">'+(g?'<b>'+esc(mcode(g.id))+'</b>'+(rlab(g)?'<span class="csrd">'+rlab(g).replace('QUARTERFINAL','QF').replace('SEMIFINAL','SF')+'</span>':''):(i+1))+'</td><td class="cst">'+(g?'<b>'+T[g.slot].replace(" PM","")+'</b><small>'+(g?esc(DIVN[g.di]):'')+'<br>'+info+'</small>':'<span class="csline s"></span>')+'</td>'+
     '<td class="csa">'+team(g&&g.a,ph[0])+'</td><td class="csbx"></td><td class="csv">vs</td><td class="csbx"></td><td class="csb">'+team(g&&g.b,ph[1])+'</td><td class="csin"></td><td class="csin"></td></tr>';
 }
+/* format box for printed sheets: the rules for the games listed, pool play first and biggest */
+function fmtStrip(rows){var have={rr:0,po:0,gold:0};rows.forEach(function(g){if(!g){have.rr=have.rr||!rows.some(Boolean);return;}var t=g.po?poType(g.id):"rr";if(t==="rr")have.rr=1;else if(t==="gold")have.gold=1;else have.po=1;});
+  if(!rows.some(Boolean))have={rr:1,po:1,gold:1};
+  var po=ruleTxt("qf")||ruleTxt("sf"),out=[];
+  if(have.rr&&ruleTxt("rr"))out.push('<div class="fsr"><b>ROUND ROBIN:</b> '+esc(ruleTxt("rr"))+'</div>');
+  var pl=[];if(have.po&&po)pl.push('<b>PLAYOFFS (QF, SF, BRONZE):</b> '+esc(po));if(have.gold&&ruleTxt("gold"))pl.push('<b>GOLD:</b> '+esc(ruleTxt("gold")));
+  if(pl.length)out.push('<div class="fsp">'+pl.join(' &nbsp;·&nbsp; ')+'</div>');
+  if(!out.length)return '';
+  return '<div class="fstrip">'+out.join('')+'<div class="fsd">Format is subject to change depending on registrations.</div></div>';}
 function courtSheet(c,rows,part,parts){
   var seen={},parts2=[];
   rows.filter(Boolean).forEach(function(g){var r=refRule(g),lab=g.po?(r.t==="gold"?"Gold":"Playoffs"):"Pool play",txt=lab+': to '+r.to+', win by 2'+(r.cap?', cap '+r.cap:'')+(r.sw?', switch ends at '+r.sw:'');if(!seen[txt]){seen[txt]=1;parts2.push(txt);}});
   var rl=parts2.join(' &middot; ');
   var h='<div class="slip cs"><div class="csh"><div class="csc">COURT '+(c==null?'<span class="slblank"></span>':c)+'</div><div class="csi">'+(parts>1?'Sheet '+part+' of '+parts+'<br>':'')+'<b>Write each score in the box right next to that team\'s name.</b> <b>Both teams</b> initial to confirm the final score. Play matches in order, top to bottom.</div></div>';
   var th='<table class="cstb"><tr><th>Match</th><th>Time</th><th class="csa">Team 1</th><th>Score</th><th></th><th>Score</th><th class="csb">Team 2</th><th>T1<br>initials</th><th>T2<br>initials</th></tr>';
-  var foot='<div class="csf">Winning team: fold this sheet on the dashed line and bring it back with the ball and the basket to the scorekeeper table after every match.</div>';
-  var half=Math.ceil(rows.length/2),top=rows.slice(0,half),bot=rows.slice(half);
-  h='<div class="slip cs csfull"><div class="csq">'+h.replace('<div class="slip cs">','')+th;
+    var half=Math.ceil(rows.length/2),top=rows.slice(0,half),bot=rows.slice(half);
+  h='<div class="slip cs csfull"><div class="csq">'+h.replace('<div class="slip cs">','')+fmtStrip(top)+th;
   top.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+i);});
-  h+='</table></div><div class="slfold"><span>fold here</span></div><div class="csq csq2"><div class="cscont">COURT '+(c==null?'____':c)+' <span>(continued)</span></div>'+th;
+  h+='</table></div><div class="csfold"><span>fold here</span></div><div class="csq csq2"><div class="cscont">COURT '+(c==null?'____':c)+' <span>(continued)</span><em>Winners: fold on the dashed line and bring this sheet, the ball and the basket to the scorekeeper table.</em></div>'+fmtStrip(bot)+th;
   bot.forEach(function(g,i){h+=csRow(g,(part-1)*CSROWS+half+i);});
-  return h+'</table>'+foot+'</div></div>';
+  return h+'</table></div></div>';
 }
 function printSlips(){
   var list=[];
