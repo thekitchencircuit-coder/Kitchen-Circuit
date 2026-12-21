@@ -2,7 +2,7 @@
   "name": "Kitchen Circuit Moneyball",
   "short_name": "Kitchen Circuit",
   "description": "Live scores, court calls and standings for Kitchen Circuit pickleball tournaments.",
-  "start_url": "/",
+  "start_url": "/scores",
   "scope": "/",
   "display": "standalone",
   "background_color": "#14532d",
