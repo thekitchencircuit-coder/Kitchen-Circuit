@@ -48,6 +48,8 @@ button.danger{color:var(--bad)}
 button:disabled{opacity:.55;cursor:default}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-size:1rem}
 .gbtn svg{width:20px;height:20px}
+.emor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:var(--muted);font-size:.85rem}.emor:before,.emor:after{content:"";flex:1;border-top:1px solid var(--line)}
+.ebtn{width:100%;margin-top:8px;padding:12px;font-size:1rem}.emlinks{margin-top:8px;font-size:.85rem}.lnk{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .divs{list-style:none;margin:8px 0 0;padding:0}
 .divs li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.9rem}
@@ -204,6 +206,13 @@ function fmtDate(d){if(!d)return "";var p=d.split("-");var dt=new Date(+p[0],+p[
 function ev(id){return R.events.filter(function(e){return e.id===id;})[0];}
 function dv(e,k){return ((e&&e.divisions)||[]).filter(function(d){return d.key===k;})[0];}
 function errText(e){var m=(e&&(e.message||e.error_description))||String(e||"Something went wrong.");return m.replace(/^.*?ERROR:\s*/,"");}
+/* Email sign-in codes. Turn on once Supabase sends email through Resend (or test with ?email=1). */
+var EMAIL_ON=false;function emailOn(){return EMAIL_ON||/[?&]email=1/.test(location.search);}
+if(!R.em)R.em={step:"email",email:"",code:"",busy:false};
+function vEmailIn(){var m=R.em,h='<div class="emor"><span>or</span></div>';
+  if(m.step==="code"){h+='<p class="sub" style="margin:0 0 8px">We sent a sign-in code to <b>'+esc(m.email)+'</b>. It can take a minute, and check your spam or junk folder.</p><label>Code<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" data-em="code" value="'+esc(m.code)+'" placeholder="6-digit code"></label><button class="pri" data-act="emverify"'+(m.busy?' disabled':'')+'>Sign in</button><div class="emlinks"><button class="lnk" data-act="emsend"'+(m.busy?' disabled':'')+'>Send a new code</button> · <button class="lnk" data-act="emback">Use a different email</button></div>';}
+  else h+='<label>Email<input type="email" autocomplete="email" data-em="email" value="'+esc(m.email)+'" placeholder="you@icloud.com"></label><button class="ebtn" data-act="emsend"'+(m.busy?' disabled':'')+'>Email me a sign-in code</button><p class="sub" style="margin:6px 0 0">Works with any email: iCloud, Outlook, Yahoo, Shaw, work email. Use the same email your partner will invite.</p>';
+  return h;}
 function profileDone(){return R.me&&R.me.name&&R.me.dupr_id;}
 /* NR = no DUPR rating for that format; they give a self rating instead. Older profiles with no rating count as NR. */
 function isNR(m,kind){var f=m["nr_"+kind];if(f===true||f===false)return f;var r=m[kind==="d"?"dupr_rating":"dupr_singles"];return !m._new&&(r==null||r==="");}
@@ -431,7 +440,7 @@ function render(){
   var h='';if(R.msg)h+='<div class="msg '+(R.msg.ok?'ok':'bad')+'">'+esc(R.msg.t)+'</div>';
   if(!R.loaded){document.getElementById("app").innerHTML='<p class="sub">Loading…</p>';return;}
   if(!R.user){
-    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button><div class="note" style="margin-top:12px"><b>DUPR ID required after sign in.</b> Non-rated players, please register for a free DUPR account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
+    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google'+(emailOn()?' or your email':'')+' to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button>'+(emailOn()?vEmailIn():'')+'<div class="note" style="margin-top:12px"><b>DUPR ID required after sign in.</b> Non-rated players, please register for a free DUPR account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
     h+=R.events.length?R.events.map(function(e){return vEvent(e,false);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
   }else{
     if(!profileDone()||R.editProfile)h+=vProfile();
@@ -449,7 +458,7 @@ function rpc(name,args,okMsg){
   R.busy=true;R.msg=null;render();
   return sb.rpc(name,args).then(function(r){R.busy=false;if(r.error){say(errText(r.error));render();return false;}if(okMsg)say(okMsg,true);return load().then(function(){return true;});});
 }
-document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
+document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(d&&d.em){R.em[d.em]=t.value;return;}
   if(d.tuw){R.tuw=t.checked;return;}
   if(d.lf&&d.ev){R.lf[d.ev]=R.lf[d.ev]||{};R.lf[d.ev][d.lf]=t.value;return;}
   if(d.f==="waiver"&&d.ev){var fw=R.form[d.ev]=R.form[d.ev]||{};fw.waiver=t.checked;if(t.checked&&R.ferr===d.ev){R.ferr=null;render();}return;}
@@ -479,6 +488,12 @@ document.addEventListener("click",function(e){
   if(a==="copypay"){var v=b.dataset.v;try{navigator.clipboard.writeText(v).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this email:",v);}return;}
   if(a!=="wd")R.confirm=null;
   if(a==="google"){var back=location.origin+location.pathname;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back,queryParams:{prompt:"select_account"}}}).then(function(r){if(r.error){say(errText(r.error));render();}});}
+  else if(a==="emsend"){var m=R.em,em=String(m.email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){say("Enter a valid email address.");render();return;}
+    m.email=em;m.busy=true;R.msg=null;render();sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}}).then(function(r){m.busy=false;
+      if(r.error){say(/rate|too many|seconds/i.test(r.error.message||"")?"Please wait a minute before asking for another code.":errText(r.error));}else{m.step="code";m.code="";}render();});}
+  else if(a==="emverify"){var m2=R.em,tk=String(m2.code||"").replace(/\s/g,"");if(!/^\d{6,10}$/.test(tk)){say("Enter the code from the email.");render();return;}
+    m2.busy=true;R.msg=null;render();sb.auth.verifyOtp({email:m2.email,token:tk,type:"email"}).then(function(r){m2.busy=false;if(r.error){say("That code didn't work or has expired. Ask for a new one.");render();}else{R.em={step:"email",email:"",code:"",busy:false};}});}
+  else if(a==="emback"){R.em={step:"email",email:R.em.email,code:"",busy:false};R.msg=null;render();}
   else if(a==="out"){sb.auth.signOut().then(function(){R.msg=null;R.form={};load();});}
   else if(a==="editprof"){R.editProfile=true;render();}
   else if(a==="cancelprof"){R.editProfile=false;load();}
