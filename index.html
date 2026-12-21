@@ -1051,7 +1051,7 @@ function fmtBox(full){
     var g0=CFG.divs[0],same=CFG.divs.every(function(d){return d.size===g0.size&&d.pools===g0.pools&&!(+d.short);});
     h+='<li><b>Round robin:</b> you play every team in your pool once. '+CFG.divs.map(function(d){var sz=d.pl.map(function(p){return POOLS[p].length;}),u=sz.filter(function(x,i,a){return a.indexOf(x)===i;}),gm=u.map(function(x){return x-1;}),odd=sz.some(function(x){return x%2;});
       return esc(d.name)+': '+(sz.length===1?'1 pool of '+sz[0]:sz.length+' pools'+(u.length===1?' of '+u[0]:' ('+sz.join(', ')+')'))+', '+gm.join(' or ')+' games each'+(odd?', one bye per team':', no byes');}).join('. ')+'.</li>';
-    if(CFG.divs.some(function(d){return +d.begin&&+d.begin!==CFG.start;})||PLAN.days.length>1)h+='<li><b>Check-in and start times:</b> '+CFG.divs.map(function(d,di){var f=divFirst(di),dd=divDay(di);return esc(d.name)+': '+(dd?esc(dd)+', ':'')+'check in by '+hhmm(divBegin(di)-30)+', first matches '+(f||hhmm(divBegin(di)));}).join('. ')+'.</li>';
+    if(!CFG.hideTimes&&(CFG.divs.some(function(d){return +d.begin&&+d.begin!==CFG.start;})||PLAN.days.length>1))h+='<li><b>Check-in and start times:</b> '+CFG.divs.map(function(d,di){var f=divFirst(di),dd=divDay(di);return esc(d.name)+': '+(dd?esc(dd)+', ':'')+'check in by '+hhmm(divBegin(di)-30)+', first matches '+(f||hhmm(divBegin(di)));}).join('. ')+'.</li>';
     h+='<li><b>Your next match:</b> check the app (tap My team and turn on notifications). When your match is called, both teams go to the scorekeeper table and pick up your court\'s basket (ball and score sheet).</li>';
     h+='<li><b>After your game:</b> fill in the score sheet and the winning team initials it. The winning team brings the basket back to the scorekeeper table with the ball and score sheet. The ball must be in the basket for the score to count.</li>';
   }
@@ -1176,7 +1176,7 @@ function vFormat(){
   h+='<label>QF / SF / bronze slot (min)<input type="number" min="10" max="60" data-cf="poSlot" value="'+D.poSlot+'"'+dis+'></label>';
   h+='<label>Gold game slot (min)<input type="number" min="10" max="60" data-cf="goldSlot" value="'+D.goldSlot+'"'+dis+'></label>';
   h+='<label>Warm-up before each team\'s first match (min)<input type="number" min="0" max="15" data-cf="warm" value="'+(+D.warm||0)+'"'+dis+'></label></div>';
-  h+='<h3>Division dates and start times</h3><p class="sub" style="margin-top:0">Pick a date for each division to run them on different days; each day uses the same courts and court hours. A division with no date goes on the earliest date set. Leave the time blank to start at the event start time; a later time holds that division\'s matches until then, so they can check in later.</p><div class="fg">'+D.divs.map(function(d,i){var n=esc(d.name||("Division "+(i+1)));return '<label>'+n+' date<input type="date" data-dv="'+i+'" data-k="date" value="'+esc(d.date||"")+'"'+dis+'></label><label>'+n+' starts at<input type="time" data-dv="'+i+'" data-k="begin" value="'+(+d.begin?m2t(+d.begin):"")+'"'+dis+'></label>';}).join('')+'</div>';
+  h+='<h3>Division dates and start times</h3><p class="sub" style="margin-top:0">Pick a date for each division to run them on different days; each day uses the same courts and court hours. A division with no date goes on the earliest date set. Leave the time blank to start at the event start time; a later time holds that division\'s matches until then, so they can check in later.</p><div class="fg">'+D.divs.map(function(d,i){var n=esc(d.name||("Division "+(i+1)));return '<label>'+n+' date<input type="date" data-dv="'+i+'" data-k="date" value="'+esc(d.date||"")+'"'+dis+'></label><label>'+n+' starts at<input type="time" data-dv="'+i+'" data-k="begin" value="'+(+d.begin?m2t(+d.begin):"")+'"'+dis+'></label>';h+='<label class="ckl" style="margin:4px 0 8px"><input type="checkbox" data-cf="hideTimes"'+(D.hideTimes?' checked':'')+'> Hide check-in and start times from players (turn off once times are final)</label>';}).join('')+'</div>';
   h+='<h3>Divisions</h3><table class="dvt"><tr><th class="l">Name</th><th>Pools</th><th>Teams</th><th>Pool sizes</th><th>Advance</th><th></th></tr>';
   D.divs.forEach(function(d,i){
     h+='<tr><td class="l"><input type="text" data-dv="'+i+'" data-k="name" value="'+esc(d.name)+'"'+dis+'></td>'+
@@ -1216,7 +1216,7 @@ function cfgInput(t){
   if(d.cf){var k=d.cf;
     if(k==="start"||k==="close"||k==="ovclose"||k==="lcopen"||k==="lcclose")DRAFT[k]=t2m(t.value);
     else if(k==="courts"||k==="ovc"||k==="goldCourts"||k==="lc")DRAFT[k]=readCourts(t.value);
-    else if(k==="bronze")DRAFT.bronze=t.checked;
+    else if(k==="bronze"||k==="hideTimes")DRAFT[k]=t.checked;
     else if(k==="title"||k==="tvTitle")DRAFT[k]=t.value;
     else DRAFT[k]=+t.value;}
   else if(d.dv!==undefined){var dv=DRAFT.divs[+d.dv];if(d.k==="teams"||d.k==="pools"){var tot=d.k==="teams"?Math.max(3,+t.value||3):divTot(dv),pn=d.k==="pools"?Math.max(1,+t.value||1):dv.pools;dv.pools=pn;dv.size=Math.ceil(tot/pn);dv.short=dv.size*pn-tot;return;}
