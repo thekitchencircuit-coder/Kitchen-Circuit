@@ -207,7 +207,7 @@ function ev(id){return R.events.filter(function(e){return e.id===id;})[0];}
 function dv(e,k){return ((e&&e.divisions)||[]).filter(function(d){return d.key===k;})[0];}
 function errText(e){var m=(e&&(e.message||e.error_description))||String(e||"Something went wrong.");return m.replace(/^.*?ERROR:\s*/,"");}
 /* Email sign-in codes. Turn on once Supabase sends email through Resend (or test with ?email=1). */
-var EMAIL_ON=false;function emailOn(){return EMAIL_ON||/[?&]email=1/.test(location.search);}
+var EMAIL_ON=true;function emailOn(){return EMAIL_ON||/[?&]email=1/.test(location.search);}
 if(!R.em)R.em={step:"email",email:"",code:"",busy:false};
 function vEmailIn(){var m=R.em,h='<div class="emor"><span>or</span></div>';
   if(m.step==="code"){h+='<p class="sub" style="margin:0 0 8px">We sent a sign-in code to <b>'+esc(m.email)+'</b>. It can take a minute, and check your spam or junk folder.</p><label>Code<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" data-em="code" value="'+esc(m.code)+'" placeholder="6-digit code"></label><button class="pri" data-act="emverify"'+(m.busy?' disabled':'')+'>Sign in</button><div class="emlinks"><button class="lnk" data-act="emsend"'+(m.busy?' disabled':'')+'>Send a new code</button> · <button class="lnk" data-act="emback">Use a different email</button></div>';}
