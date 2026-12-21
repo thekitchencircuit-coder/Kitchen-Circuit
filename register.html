@@ -97,6 +97,8 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
 .foot{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
 .pol{margin-top:18px}.pol details{border-top:1px solid var(--line);padding:8px 0}.pol details:first-child{border-top:0}
 .pol summary{cursor:pointer;font-weight:700}.pol ul{margin:8px 0 4px;padding-left:20px;font-size:.88rem}.pol li{margin:4px 0}.pol p{font-size:.88rem;margin:8px 0}
+.lfpw{margin:10px 0;border:1.5px solid var(--accent);border-radius:10px;padding:8px 12px;text-align:left}.lfpw summary{cursor:pointer;font-weight:700;font-size:.95rem}
+.lfn{font-size:.85rem}.tup{padding:4px 0 10px;border-bottom:1px solid var(--line)}.lfadd{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .whoreg{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left}.whoreg summary{cursor:pointer;font-weight:700;font-size:.95rem}
 .wrn{display:inline-block;min-width:22px;padding:0 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.78rem;text-align:center;margin-left:4px}
 .wrd{margin:10px 0 4px}.wrdh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.8rem;letter-spacing:.04em;padding-bottom:4px;border-bottom:1px solid var(--line)}
@@ -146,7 +148,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details id="privacy"><summary>Privacy policy</summary>
       <p><b>What we collect:</b> your name and email (from Google sign-in), phone number, DUPR ID and DUPR ratings, and the teams and divisions you register for, including payment status.</p>
       <p><b>Why:</b> to run registration, build pools and schedules, check DUPR eligibility, text you on event day about your matches or delays, and submit results to DUPR for DUPR-rated divisions.</p>
-      <p><b>Who sees it:</b> the Kitchen Circuit organizers and scorekeepers. Your name and team name appear on the public live scoreboard, and players who sign in to this page can see who has registered for each event (names and team names only). For DUPR-rated divisions, DUPR receives your name, DUPR ID and match scores. The venue may receive player names for check-in. Your email and phone number are never shown publicly, and we never sell your information.</p>
+      <p><b>Who sees it:</b> the Kitchen Circuit organizers and scorekeepers. Your name and team name appear on the public live scoreboard, and players who sign in to this page can see who has registered for each event (names and team names only). If you add yourself to the Looking for a partner list, signed-in players see your name, rating and note. For DUPR-rated divisions, DUPR receives your name, DUPR ID and match scores. The venue may receive player names for check-in. Your email and phone number are never shown publicly, and we never sell your information.</p>
       <p><b>Where it's stored:</b> our database provider (Supabase). Sign-in is handled by Google; we never see your Google password.</p>
       <p><b>Your choices:</b> you can update your profile any time on this page. To have your profile and registrations deleted, email us.</p>
     </details>
@@ -179,7 +181,7 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
 var URL="https://yhtlwmkktayzttwrcaqv.supabase.co",KEY="sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ";
 /* a separate sign-in slot from the scorekeeper sign-in on the scoreboard, so the two never replace each other */
 var sb=window.KC_REG_SB||window.supabase.createClient(URL,KEY,{auth:{storageKey:"kc-player",flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
-var R={roster:{},user:null,me:null,events:[],counts:{},regs:[],msg:null,busy:false,editProfile:false,form:{},confirm:null,chg:null,loaded:false};
+var R={roster:{},lfp:{},lf:{},user:null,me:null,events:[],counts:{},regs:[],msg:null,busy:false,editProfile:false,form:{},confirm:null,chg:null,loaded:false};
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function addDays(d,n){var p=d.split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]+n);return dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});}
@@ -220,7 +222,8 @@ function load(){
       if(!R.me){var md=R.user.user_metadata||{};R.me={id:R.user.id,email:R.user.email,name:md.full_name||md.name||"",phone:"",dupr_id:"",dupr_rating:null,dupr_singles:null,_new:true};}
     }else{R.me=null;R.regs=[];}
     return Promise.all(R.events.map(function(e){return Promise.all([sb.rpc("reg_counts",{p_event:e.id}).then(function(c){var m={};(c.data||[]).forEach(function(x){m[x.division]=x;});R.counts[e.id]=m;}),
-      R.user?sb.rpc("event_roster",{p_event:e.id}).then(function(x){R.roster[e.id]=x.error?null:(x.data||[]);},function(){R.roster[e.id]=null;}):Promise.resolve()]);}));
+      R.user?sb.rpc("event_roster",{p_event:e.id}).then(function(x){R.roster[e.id]=x.error?null:(x.data||[]);},function(){R.roster[e.id]=null;}):Promise.resolve(),
+      R.user?sb.rpc("lfp_list",{p_event:e.id}).then(function(x){R.lfp[e.id]=x.error?null:(x.data||[]);},function(){R.lfp[e.id]=null;}):Promise.resolve()]);}));
   }).then(function(){R.loaded=true;render();}).catch(function(e){R.loaded=true;say("Could not load: "+errText(e));render();});
 }
 
@@ -280,6 +283,29 @@ function divReq(d){var lo=+d.pmin||0,hi=+d.pmax||0,s=[];
 function ratingOK(d,me){var lo=+d.pmin||0,hi=+d.pmax||0;if(!lo&&!hi)return null;var solo=isSolo(d),v=me&&(solo?me.dupr_singles:me.dupr_rating),k=solo?"singles":"doubles";
   if(v==null||v==="")return null; /* NR (not rated) players are welcome in every division */
   if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))return "Your DUPR "+k+" rating ("+(+v).toFixed(2)+") is outside this division's range of "+(lo||"any")+" to "+(hi||"any")+".";return null;}
+/* "Looking for a partner": list yourself for a doubles division, or team up with someone listed */
+function myDivs(e){var m={};(R.regs||[]).forEach(function(r){if(r.event_id===e.id&&r.status!=="withdrawn"&&r.role!=="invite")m[r.division]=1;});return m;}
+function lfpRate(x){return x.nr_d||x.rating==null?'NR'+(x.self_d!=null?' (self '+(+x.self_d).toFixed(2)+')':''):'DUPR '+(+x.rating).toFixed(2);}
+function lfpHTML(e){var L=R.lfp[e.id];if(!R.user||!L||e.status!=="open"||isClosed(e))return '';
+  var dd=(e.divisions||[]).filter(function(d){return !isSolo(d);});if(!dd.length)return '';
+  var mine=myDivs(e),f=R.lf[e.id]=R.lf[e.id]||{},others=L.filter(function(x){return !x.mine;});
+  var h='<details class="lfpw"'+(R.lfOpen===e.id?' open':'')+' data-lfopen="'+esc(e.id)+'"><summary>&#129309; Looking for a partner <span class="wrn">'+others.length+'</span></summary>';
+  h+='<p class="hint" style="margin:6px 0">Need a partner? Add yourself below. Or tap <b>Team up</b> next to someone who\'s looking: that registers your team and sends them an invite to accept. Only signed-in players see this list, and emails stay private.</p>';
+  dd.forEach(function(d){var rows=L.filter(function(x){return x.division===d.key;});if(!rows.length)return;
+    h+='<div class="wrd"><div class="wrdh"><span>'+esc(d.name)+'</span><span class="sub">'+rows.length+' looking</span></div>';
+    rows.forEach(function(x){h+='<div class="wrr"><span class="wrt"><b>'+esc(x.name)+'</b> <span class="sub">· '+esc(lfpRate(x))+'</span>'+(x.note?'<br><span class="lfn">'+esc(x.note)+'</span>':'')+'</span>';
+      if(x.mine)h+='<button class="sm" data-act="lfprm" data-id="'+esc(x.id)+'">Remove me</button>';
+      else if(mine[d.key])h+='<span class="sub">You\'re already on a team</span>';
+      else if(R.tu===x.id)h+='</div><div class="tup"><label class="chk wv"><input type="checkbox" data-tuw="1"'+(R.tuw?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a> and play at my own risk. <span class="req">*</span></span></label><div class="acts"><button class="pri sm" data-act="lfpgo" data-id="'+esc(x.id)+'"'+(R.busy?' disabled':'')+'>Register with '+esc(String(x.name).split(" ")[0])+'</button><button class="sm" data-act="lfpx">Cancel</button></div>';
+      else h+='<button class="pri sm" data-act="lfptu" data-id="'+esc(x.id)+'" data-dv="'+esc(d.key)+'" data-ev="'+esc(e.id)+'">Team up</button>';
+      h+='</div>';});
+    h+='</div>';});
+  if(!others.length&&!L.some(function(x){return x.mine;}))h+='<p class="sub" style="margin:4px 0 8px">Nobody is looking yet.</p>';
+  var free=dd.filter(function(d){return !mine[d.key]&&!L.some(function(x){return x.mine&&x.division===d.key;});});
+  if(free.length&&profileDone()){h+='<div class="lfadd"><b>Add me to the list</b><select data-lf="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+free.map(function(d){return '<option value="'+esc(d.key)+'"'+(f.div===d.key?' selected':'')+'>'+esc(d.name)+'</option>';}).join('')+'</select>';
+    h+='<input data-lf="note" data-ev="'+esc(e.id)+'" maxlength="120" value="'+esc(f.note||"")+'" placeholder="Optional note, e.g. right side, best way to reach me">';
+    h+='<div class="acts"><button class="pri sm" data-act="lfpadd" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>Add me</button></div><p class="hint" style="margin:4px 0 0">Your name and rating show on the list. Only add contact info to the note if you\'re comfortable sharing it.</p></div>';}
+  return h+'</details>';}
 function rosterHTML(e){
   var L=R.roster[e.id];if(!R.user||!L)return '';
   var n=L.filter(function(r){return r.status!=="waitlist";}).length;
@@ -331,7 +357,7 @@ function vEvent(e,withForm){
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
   h+=closeLine(e)+refundLine(e)+boardBtn(e)+calLinks(e);
   h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
-  h+=rosterHTML(e);
+  h+=rosterHTML(e)+lfpHTML(e);
   if(withForm&&e.status==="open"&&!isClosed(e))h+=vForm(e);
   return h+'</div>';
 }
@@ -424,6 +450,8 @@ function rpc(name,args,okMsg){
   return sb.rpc(name,args).then(function(r){R.busy=false;if(r.error){say(errText(r.error));render();return false;}if(okMsg)say(okMsg,true);return load().then(function(){return true;});});
 }
 document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
+  if(d.tuw){R.tuw=t.checked;return;}
+  if(d.lf&&d.ev){R.lf[d.ev]=R.lf[d.ev]||{};R.lf[d.ev][d.lf]=t.value;return;}
   if(d.f==="waiver"&&d.ev){var fw=R.form[d.ev]=R.form[d.ev]||{};fw.waiver=t.checked;if(t.checked&&R.ferr===d.ev){R.ferr=null;render();}return;}
   else if(d.pp){t.disabled=true;sb.rpc("set_pays_both",{p_id:d.pp,p_on:t.checked}).then(function(r){if(r.error){say(/set_pays_both/.test(r.error.message||"")?"Paying for your partner isn't switched on yet. Please check back soon.":errText(r.error));}load();});return;}
   else if(d.iw){R.iw=R.iw||{};R.iw[d.iw]=t.checked;return;}
@@ -431,10 +459,19 @@ document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
   else if(d.p&&R.me&&t.type==="checkbox"){R.me[d.p]=t.checked;if(R.perr){delete R.perr.dupr_rating;delete R.perr.dupr_singles;delete R.perr.self_d;delete R.perr.self_s;}render();return;}
   else if(d.p&&R.me){R.me[d.p]=t.value;if(R.perr&&R.perr[d.p]&&String(t.value).trim()){delete R.perr[d.p];t.classList.remove("bad");var n=t.nextElementSibling;if(n&&n.className==="ferr")n.remove();}}
 });
+document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.lfopen){R.lfOpen=t.open?t.dataset.lfopen:(R.lfOpen===t.dataset.lfopen?null:R.lfOpen);}},true);
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b||b.disabled)return;var a=b.dataset.act,id=b.dataset.id;
   if(a==="copyinv"){var cv=b.dataset.v;try{navigator.clipboard.writeText(cv).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this message:",cv);}return;}
+  if(a==="lfptu"){var ee=ev(b.dataset.ev),dd2=dv(ee,b.dataset.dv),rq=ratingOK(dd2,R.me);if(rq){say(rq);render();return;}R.tu=id;R.tuw=false;R.lfOpen=b.dataset.ev;render();return;}
+  if(a==="lfpx"){R.tu=null;render();return;}
+  if(a==="lfpgo"){if(!R.tuw){say("Tick the waiver box to register.");render();return;}sb.from("players").update({waiver_at:new Date().toISOString()}).eq("id",R.user.id).then(function(){},function(){});
+    var who=((R.lfp&&Object.keys(R.lfp).reduce(function(z,k){return z.concat(R.lfp[k]||[]);},[]).filter(function(x){return x.id===id;})[0])||{}).name||"your partner";
+    R.tu=null;rpc("lfp_team",{p_id:id,p_team_name:""},"You're registered with "+who+"! They'll see your invite under Team invites when they sign in. Message them to accept, since we don't email invites.");return;}
+  if(a==="lfprm"){rpc("lfp_remove",{p_id:id},"You've been removed from the list.");return;}
+  if(a==="lfpadd"){var evid2=b.dataset.ev,ff=R.lf[evid2]||{};if(!ff.div){say("Choose a division to list yourself for.");render();return;}var rq2=ratingOK(dv(ev(evid2),ff.div),R.me);if(rq2){say(rq2);render();return;}
+    R.lfOpen=evid2;rpc("lfp_add",{p_event:evid2,p_div:ff.div,p_note:ff.note||""},"You're on the list! Players can now team up with you.").then(function(ok){if(ok)R.lf[evid2]={};});return;}
   if(a==="paysentall"){var ids=(b.dataset.ids||"").split(",").filter(Boolean);R.busy=true;render();
     ids.reduce(function(p,x){return p.then(function(ok){return ok===false?false:sb.rpc("mark_pay_sent",{p_id:x}).then(function(r){if(r.error){say(errText(r.error));return false;}return true;});});},Promise.resolve(true))
       .then(function(ok){R.busy=false;if(ok)say("Thanks! We'll mark you paid once your e-transfer arrives.",true);return load();});return;}
