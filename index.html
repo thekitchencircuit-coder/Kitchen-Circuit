@@ -1772,6 +1772,8 @@ function rgFlags(r,d){var f=[];
   if(!r.p1_dupr||(r.p2_name&&!r.p2_dupr))f.push("Missing DUPR ID");
   var mx=+(d&&d.max)||0;if(mx&&r.p1_rating!=null&&r.p2_rating!=null){var c=+r.p1_rating+ +r.p2_rating;if(c>mx+1e-9)f.push("Team DUPR "+c.toFixed(2)+" is over "+mx);}
   else if(mx&&r.p2_name)f.push("Rating not entered");
+  if(!r.paid&&r.pays_both_name)f.push(r.pays_both_name+" is paying for both players");
+  if(!r.paid&&((r.p1_n||0)>=2||(r.p2_n||0)>=2))f.push("Multi-event discount: "+[[r.p1_name,r.p1_n],[r.p2_name,r.p2_n]].filter(function(x){return x[0]&&x[1]>=2;}).map(function(x){return x[0]+" in "+x[1]+" events";}).join(", "));
   if(!r.paid&&r.pay_sent_at)f.push("Says e-transfer sent "+new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})+". Check and mark paid");
   if("p1_waiver" in r){if(r.p1_name&&!r.p1_waiver)f.push(r.p1_name+": waiver not accepted");if(r.p2_name&&!r.p2_waiver)f.push(r.p2_name+": waiver not accepted");}
   var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||"");
