@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Kitchen Circuit">
 <meta property="og:title" content="Register · Kitchen Circuit Jan 16-17, 2027">
-<meta property="og:description" content="Pickleball tournament at Zero Zero Pickleball, Richmond. ADVANCED divisions (DUPR 3.75-4.5, DUPR rated) and OPEN divisions (cash prizes). Doubles, mixed and men's singles. NR players welcome.">
+<meta property="og:description" content="Pickleball tournament at Zero Zero Pickleball, Richmond. ADVANCED (4.0-4.5) and EXPERT (4.5-5.0) divisions, DUPR rated, plus OPEN divisions with cash prizes. Doubles, mixed and men's singles. NR players welcome.">
 <meta property="og:url" content="https://kitchen-circuit.vercel.app/register.html">
 <meta property="og:image" content="https://kitchen-circuit.vercel.app/og-register.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -130,7 +130,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
     <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Yes. Every player needs a free DUPR account, because your DUPR ID is required to register, even if you don't have a rating yet. Create one at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app. Then tick <b>I'm NR</b> on your player profile and give your best self rating.</p></details>
-    <details><summary>Is it DUPR rated?</summary><p>The ADVANCED divisions are DUPR rated (DUPR minimum 3.75, maximum 4.5 per player; NR players allowed), and results are submitted to DUPR after the event. OPEN divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
+    <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) and EXPERT (4.5-5.0) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. EXPERT: DUPR minimum 4.2, maximum 5.0 per player. NR players allowed. OPEN divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
   </div>
   <div class="card pol" id="policies">
     <details id="refund"><summary>Refund policy</summary>
@@ -333,7 +333,7 @@ function infoHTML(t){
   String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();var m;
     if(!l){flush();return;}
     if(/subject to change|may change/i.test(l)){flush();dis.push('<div class="dis">'+lk(l)+'</div>');return;}
-    if((m=l.match(/^([^:]{1,24}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){
+    if((m=l.match(/^([^:]{1,34}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){
       if(/^(price|fee|fees|cost|entry)$/i.test(m[1].trim())){price.push(m[2]);return;}
       if(/ball/i.test(m[1])){ball.push(m[2]);return;}
       if(/division|dupr|rating/i.test(m[1])){dupr.push([m[1],m[2]]);return;}
