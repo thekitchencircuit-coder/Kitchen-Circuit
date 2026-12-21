@@ -405,7 +405,7 @@ function render(){
   var h='';if(R.msg)h+='<div class="msg '+(R.msg.ok?'ok':'bad')+'">'+esc(R.msg.t)+'</div>';
   if(!R.loaded){document.getElementById("app").innerHTML='<p class="sub">Loading…</p>';return;}
   if(!R.user){
-    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button><div class="note" style="margin-top:12px"><b>You need a free DUPR account to register</b>, even if you\'re NR (not rated). Your DUPR ID is required on your player profile. No account yet? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Create one at dashboard.dupr.com/signup</a>. It takes about 5 minutes.</div></div>';
+    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google to set up your player profile, register a team and invite your partner. No new password needed.</p><button class="gbtn" data-act="google">'+G+'Sign in with Google</button><div class="note" style="margin-top:12px"><b>DUPR ID required after sign in.</b> Non-rated players, please register for a free DUPR account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
     h+=R.events.length?R.events.map(function(e){return vEvent(e,false);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
   }else{
     if(!profileDone()||R.editProfile)h+=vProfile();
