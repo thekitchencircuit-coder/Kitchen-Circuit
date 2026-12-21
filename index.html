@@ -1788,6 +1788,12 @@ function rgFlags(r,d){var f=[];
     if(v==null||v==="")return; /* NR is accepted */
     if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))f.push(p[0]+": DUPR "+(+v).toFixed(2)+" is outside "+(lo||"any")+"–"+(hi||"any"));});
   return f;}
+function rgFit(r,d){var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||""),bad=[];if(!lo&&!hi)return bad;
+  [[r.p1_name,solo?r.p1_singles:r.p1_rating],[r.p2_name,solo?null:r.p2_rating]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];if(v==null||v==="")return;
+    if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))bad.push(p[0]+" ("+(+v).toFixed(2)+")");});return bad;}
+function rgMoveOpts(e,r,d){var solo=/singles/i.test(d.name||"");return (e.divisions||[]).filter(function(x){return x.key!==d.key&&/singles/i.test(x.name||"")===solo;}).map(function(x){
+  var n=RG.rows.filter(function(y){return y.division===x.key&&(y.status==="pending"||y.status==="confirmed");}).length,full=+x.cap&&n>=+x.cap,bad=rgFit(r,x);
+  return {d:x,full:full,n:n,bad:bad,lab:x.name+(bad.length?" \u26a0 DUPR outside "+(x.pmin||"any")+"\u2013"+(x.pmax||"any"):((x.pmin||x.pmax)?" \u2713 DUPR fits":""))+(full?" \u00b7 full":"")};});}
 function vSign(){
   var sb=rgSB(),h='<h3>Sign-ups</h3>';
   if(!sb)return h+'<p class="sub">Player registration works on the live site only.</p>';
@@ -1814,7 +1820,7 @@ function vSign(){
       if(r.slot&&opts.indexOf(r.slot)<0)opts.unshift(r.slot);
       h+='<div class="rgrow'+(r.status==="withdrawn"?' wd':'')+'"><div class="rgn"><b>'+(r.team_name?esc(r.team_name)+' · ':'')+'</b>'+tk(1)+(/singles/i.test(d.name||"")?'':' &amp; '+tk(2))+'</div>';
       if(fl.length)h+='<div class="rgfl">'+fl.map(esc).join(' · ')+'</div>';
-      if(r.status!=="withdrawn")h+='<div class="rgctl"><select data-rgst="'+r.id+'">'+[["pending","Pending"],["confirmed","Confirmed"],["waitlist","Waitlist"],["withdrawn","Withdrawn"]].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><label class="rgpd"><input type="checkbox" data-rgpaid="'+r.id+'"'+(r.paid?' checked':'')+'> Paid</label>'+(di>=0?'<select data-rgslot="'+r.id+'"><option value="">Not on roster</option>'+opts.map(function(c){return '<option value="'+c+'"'+(r.slot===c?' selected':'')+'>Roster spot '+c+'</option>';}).join('')+'</select>':'')+'</div>';
+      if(r.status!=="withdrawn")h+='<div class="rgctl"><select data-rgst="'+r.id+'">'+[["pending","Pending"],["confirmed","Confirmed"],["waitlist","Waitlist"],["withdrawn","Withdrawn"]].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><label class="rgpd"><input type="checkbox" data-rgpaid="'+r.id+'"'+(r.paid?' checked':'')+'> Paid</label>'+(di>=0?'<select data-rgslot="'+r.id+'"><option value="">Not on roster</option>'+opts.map(function(c){return '<option value="'+c+'"'+(r.slot===c?' selected':'')+'>Roster spot '+c+'</option>';}).join('')+'</select>':'')+(function(){var mo=rgMoveOpts(e,r,d);return mo.length?'<select data-rgmv="'+r.id+'" aria-label="Move to another division"><option value="">Move to\u2026</option>'+mo.map(function(o){return '<option value="'+esc(o.d.key)+'">'+esc(o.lab)+'</option>';}).join('')+'</select>':'';})()+'</div>';
       else h+='<div class="sub">Withdrawn'+(r.slot?' · <span class="rgfl">still in roster spot '+esc(r.slot)+'</span> <button class="rgb" data-rgact="unslot" data-id="'+r.id+'">Remove from roster</button>':'')+'</div>';
       h+='</div>';});
     h+='</div>';});
@@ -1843,6 +1849,16 @@ document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(!d|
   if(d.rgev!==undefined){RG.ev=t.value;RG.edit=null;RG.rows=[];rgRows();render();}
   else if(d.rgst){var r=row(d.rgst);if(!r)return;var p={status:t.value};if(t.value==="withdrawn"&&r.slot){rgPlace(r,"");p.slot="";}rgSet(r,p);}
   else if(d.rgpaid){var r2=row(d.rgpaid);if(r2)rgSet(r2,{paid:t.checked,status:t.checked&&r2.status==="pending"&&r2.p2_name?"confirmed":null});}
+  else if(d.rgmv){var rm=row(d.rgmv),to=t.value;t.value="";if(!rm||!to)return;var ev=rgEv(),cur=(ev.divisions||[]).filter(function(x){return x.key===rm.division;})[0]||{},o=rgMoveOpts(ev,rm,cur).filter(function(x){return x.d.key===to;})[0];if(!o)return;
+    var who=(rm.team_name?rm.team_name+" ("+[rm.p1_name,rm.p2_name].filter(Boolean).join(" & ")+")":[rm.p1_name,rm.p2_name||rm.partner_name].filter(Boolean).join(" & "));
+    var msg="Move "+who+" from "+(cur.name||"?")+" to "+o.d.name+"?";
+    if(o.bad.length)msg+="\n\nDUPR outside "+(o.d.pmin||"any")+"\u2013"+(o.d.pmax||"any")+": "+o.bad.join(", ")+".";
+    if(o.full)msg+="\n\n"+o.d.name+" is full ("+o.n+" of "+o.d.cap+"). Moving them in puts it over the cap.";
+    if(rm.slot)msg+="\n\nThey'll be taken off roster spot "+rm.slot+" on the scoreboard.";
+    if(!confirm(msg))return;
+    RG.busy=true;rgSB().rpc("admin_move",{p_id:rm.id,p_division:to,p_force:true}).then(function(x){RG.busy=false;
+      if(x.error){RG.msg="Could not move: "+rgErr(x.error);rgRows();return;}
+      if(rm.slot)rgPlace(rm,"");RG.msg="Moved "+who+" to "+o.d.name+(o.d.key&&rgScoreDiv(o.d.name)>=0?". Pick their roster spot below.":".");rgRows();});}
   else if(d.rgslot){var r3=row(d.rgslot);if(!r3)return;rgPlace(r3,t.value);rgSet(r3,{slot:t.value});}
   else if(d.rgesel&&RG.edit){RG.edit[d.rgesel]=t.value;}
 });
