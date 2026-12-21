@@ -1731,11 +1731,11 @@ function tvCheckin(big){
 }
 function vTV(){
   var G=allGames(),now=new Date(),clock=(function(){try{return now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit",timeZone:CFG.tz||VTZ});}catch(e){return now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}})();
-  var h='<div class="tvtop"><img class="tvlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvtitle">'+tvTitleHtml()+'</div><div class="tvclock">'+clock+'</div><div class="tvqr"><img src="qr.png" alt=""><span>Live scores on your phone<br><b>thekitchencircuit.ca</b></span></div></div>';
+  var h='<div class="tvtop"><img class="tvlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvtitle">'+tvTitleHtml()+'</div><div class="tvclock">'+clock+'</div><div class="tvqr"><img src="qr.png" alt=""><span>Live scores on your phone<br><b>thekitchencircuit.ca/scores</b></span></div></div>';
   var ck0=ckCounts(),allIn=ck0.total.n>0&&ck0.total.i===ck0.total.n;
   if((!isOpen()&&!allIn)||!M.length){
     var reg=0;Object.keys(POOLS).forEach(function(p){POOLS[p].forEach(function(t){if(players(t).some(Boolean))reg++;});});
-    return h+'<div class="tvwel"><img class="tvwlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvwl">Welcome to <span class="tvlime">'+esc(String(CFG.tvTitle||"TKC Moneyball"))+'</span></div><div class="tvws">Check in at the scorekeeper table.<br>Scan the code to find your team and turn on match alerts.</div>'+tvCheckin(true)+'<img class="tvwq" src="qr.png" alt="QR code for thekitchencircuit.ca"><div class="tvwc">'+reg+' teams &middot; '+CFG.divs.map(function(d){return esc(d.name);}).join(' &middot; ')+'</div></div>';
+    return h+'<div class="tvwel"><img class="tvwlogo" src="tkc-logo.png" alt="The Kitchen Circuit"><div class="tvwl">Welcome to <span class="tvlime">'+esc(String(CFG.tvTitle||"TKC Moneyball"))+'</span></div><div class="tvws">Check in at the scorekeeper table.<br>Scan the code to find your team and turn on match alerts.</div>'+tvCheckin(true)+'<img class="tvwq" src="qr.png" alt="QR code for thekitchencircuit.ca/scores"><div class="tvwc">'+reg+' teams &middot; '+CFG.divs.map(function(d){return esc(d.name);}).join(' &middot; ')+'</div></div>';
   }
   var called=calledGames(G);
   if(called.length)h+='<div class="tvcall"><span class="tvcl">To the scorekeeper table now</span>'+called.map(function(g){return '<span class="tvci'+(dk(g.di)?' ci-'+dk(g.di):'')+'"><b>Ct '+g.court+'</b> '+esc(nm(g.a))+' <i>v</i> '+esc(nm(g.b))+'</span>';}).join('')+'</div>';
@@ -1751,12 +1751,12 @@ if(TV){document.documentElement.classList.add("tvmode");setInterval(function(){i
   tvlock();document.addEventListener("visibilitychange",tvlock);document.addEventListener("click",tvlock);}
 
 /* "next event" banner on the plain address (the finished Dec 19 board); hides itself after Jan 17 */
-var NEXTEV={until:"2027-01-18T08:00:00Z",title:"Next up: Jan 16\u201317, 2027",where:"Zero Zero Pickleball, Richmond",links:[["Sat Jan 16 scores","./"],["Sun Jan 17 scores","?e=jan17"],["Register","register.html"]]};
+var NEXTEV={until:"2027-01-18T08:00:00Z",title:"Next up: Jan 16\u201317, 2027",where:"Zero Zero Pickleball, Richmond",links:[["Sat Jan 16 scores","/scores"],["Sun Jan 17 scores","?e=jan17"],["Register","register.html"]]};
 /* event switcher at the top of every board */
 var EVTABS=[["jan16","Sat Jan 16"],["jan17","Sun Jan 17"],["dec19","Dec 19 results"]];
 function evTabs(){if(document.documentElement.classList.contains("tvmode"))return '';var cur=window.KC_EVENT||"",main=window.KC_MAIN_EV||"jan16";
   if(!EVTABS.some(function(t){return t[0]===cur;}))return '';
-  return '<nav class="evtabs" aria-label="Events">'+EVTABS.map(function(t){var href=t[0]===main?"./":"./?e="+t[0];return '<a href="'+href+'"'+(t[0]===cur?' class="on" aria-current="page"':'')+'>'+esc(t[1])+'</a>';}).join('')+'<a class="evreg" href="register.html">Register</a></nav>';}
+  return '<nav class="evtabs" aria-label="Events">'+EVTABS.map(function(t){var href=t[0]===main?"/scores":"/scores?e="+t[0];return '<a href="'+href+'"'+(t[0]===cur?' class="on" aria-current="page"':'')+'>'+esc(t[1])+'</a>';}).join('')+'<a class="evreg" href="register.html">Register</a></nav>';}
 function nextBanner(){if(window.KC_EVENT!=="dec19"||!NEXTEV||Date.now()>Date.parse(NEXTEV.until))return '';
   return '<div class="nxev"><div><b>'+esc(NEXTEV.title)+'</b> &middot; '+esc(NEXTEV.where)+'</div><div class="nxl">'+NEXTEV.links.map(function(l){return '<a href="'+esc(l[1])+'">'+esc(l[0])+'</a>';}).join('')+'</div><div class="sub" style="margin:4px 0 0">You\'re viewing the final results from Dec 19.</div></div>';}
 /* ===== Sign-ups: player registrations (register.html) for scorekeepers ===== */

@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "thekitchencircuit.ca" }], "missing": [{ "type": "query", "key": "e" }], "destination": "/home.html" },
+    { "source": "/", "has": [{ "type": "host", "value": "www.thekitchencircuit.ca" }], "missing": [{ "type": "query", "key": "e" }], "destination": "/home.html" },
+    { "source": "/scores", "destination": "/index.html" },
+    { "source": "/home", "destination": "/home.html" },
     { "source": "/register", "destination": "/register.html" }
   ]
 }
