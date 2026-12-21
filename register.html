@@ -230,9 +230,9 @@ function payInfo(e,d){var p=String(e.pay||""),solo=isSolo(d),em=(p.match(/[^\s@:
   else if(!solo&&(m=p.match(/(?:mixed|doubles)[^$\n]*\$\s?(\d+(?:\.\d\d)?)/i)))amt=+m[1];
   else{var all=p.match(/\$\s?(\d+(?:\.\d\d)?)/g)||[];if(all.length===1)amt=+all[0].replace(/[^0-9.]/g,"");}
   return {email:em,amt:amt,solo:solo};}
-/* multi-event discount: 2 events = $10 off the 2nd, 3 or more = $10 off every event */
-var DISC=10;
-function discFor(n,rk){n=+n||0;rk=+rk||0;if(n>=3)return DISC;if(n===2&&rk===2)return DISC;return 0;}
+/* multi-event discount: $10 off your 2nd event, $5 off your 3rd (max $15) */
+var DISC=10,DISC3=5;
+function discFor(n,rk){n=+n||0;rk=+rk||0;if(n>=2&&rk===2)return DISC;if(n>=3&&rk===3)return DISC3;return 0;}
 function active(r){return r&&r.role!=="invite"&&(r.status==="pending"||r.status==="confirmed");}
 /* my own event count and order, from the server if it has it, else counted here */
 function myNR(r){if(r.my_n!=null)return [r.my_n,r.my_rk];var L=R.regs.filter(active).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});var i=L.indexOf(r);return [L.length,i<0?0:i+1];}
@@ -262,7 +262,7 @@ function payTotalBox(){var P=payPlan();if(!P.lines.length)return '';var me=(R.me
   if(P.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(P.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(P.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+P.parts.join(" + "))+'</div>';
   h+=P.allSent?'<div class="paysent">&#9989; You told us you sent it. We\'ll mark you paid once it arrives.</div>':'<div class="acts"><button class="pri" data-act="paysentall" data-ids="'+P.ids.join(",")+'">I\'ve sent my e-transfer of $'+P.total+'</button></div>';
-  h+='<div class="paynote">Multi-event discount applies automatically: <b>$10 off your 2nd event</b>, or <b>$10 off every event</b> if you play 3. Paying for your partner? Tick the box on that team below and their share is added.</div></div>';
+  h+='<div class="paynote">Multi-event discount applies automatically: <b>$10 off your 2nd event</b> and <b>$5 off your 3rd</b>. Paying for your partner? Tick the box on that team below and their share is added.</div></div>';
   return h;}
 function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
   var h='<div class="paybig"><div class="payh">&#128176; Payment needed to hold your spot</div>';
@@ -318,7 +318,7 @@ function infoHTML(t){
     flush();det.push('<p>'+lk(l)+'</p>');});
   flush();
   var h='';
-  if(price.length)h+='<div class="pricebig"><div class="pl">Price</div>'+price.join(", ").split(/\s*,\s*/).map(function(x){return '<div class="pv">'+esc(x).replace(/(\$\s?\d+(?:\.\d\d)?)/g,'<b>$1</b>')+'</div>';}).join('')+'<div class="pdisc">&#128184; <b>Play more, save more:</b> $10 off your 2nd event, or <b>$10 off every event</b> if you play all 3. Applied automatically.</div></div>';
+  if(price.length)h+='<div class="pricebig"><div class="pl">Price</div>'+price.join(", ").split(/\s*,\s*/).map(function(x){return '<div class="pv">'+esc(x).replace(/(\$\s?\d+(?:\.\d\d)?)/g,'<b>$1</b>')+'</div>';}).join('')+'<div class="pdisc">&#128184; <b>Play more, save more:</b> <b>$10 off</b> your 2nd event and <b>$5 off</b> your 3rd. Applied automatically.</div></div>';
   if(ball.length)h+='<div class="nk ballk"><img class="nki" src="pickleball.svg" alt="" width="34" height="34"><div><div class="nkl">Tournament ball</div><div class="nkv">'+lk(ball.join(", "))+'</div></div></div>';
   if(dupr.length)h+='<div class="nk duprk"><div class="nkl">DUPR requirements</div>'+dupr.map(function(r){var open=/open/i.test(r[0]+" "+r[1])&&!/4\.0/.test(r[0]),nr=!r[0]&&/\bNR\b|not rated/i.test(r[1]);
       return '<div class="dr'+(open?' dro':nr?' drn':'')+'">'+(r[0]?'<b>'+lk(r[0])+'</b>':'')+'<span>'+lk(r[1].charAt(0).toUpperCase()+r[1].slice(1))+'</span></div>';}).join('')+'</div>';
@@ -392,7 +392,7 @@ function vRegs(){
     if(r.status==="waitlist")t+='<p class="hint">The division is full. You\'ll move up automatically if a team withdraws, and we\'ll be in touch.</p>';
     else if(r.status==="pending"&&!r.paid&&e.pay){var other=r.pays_both&&r.pays_both!==r.me,minep=r.pays_both&&r.pays_both===r.me,ms=shareFor(r,"me"),ps=solo?null:shareFor(r,"partner");
       if(other)t+='<div class="pyline">&#9989; '+esc(r.partner_name||"Your partner")+' is paying for both of you.</div>';
-      else if(ms)t+='<div class="pyline">Your share: <b>$'+ms.amt+'</b>'+(ms.off?' <span class="pyoff">($10 multi-event discount)</span>':'')+(minep&&ps?' + '+esc((r.partner_name||"partner").split(" ")[0])+' <b>$'+ps.amt+'</b>':'')+' · included in <a href="#paytot">your e-transfer total</a></div>';
+      else if(ms)t+='<div class="pyline">Your share: <b>$'+ms.amt+'</b>'+(ms.off?' <span class="pyoff">($'+ms.off+' multi-event discount)</span>':'')+(minep&&ps?' + '+esc((r.partner_name||"partner").split(" ")[0])+' <b>$'+ps.amt+'</b>':'')+' · included in <a href="#paytot">your e-transfer total</a></div>';
       if(!solo&&!other)t+='<label class="chk pyck"><input type="checkbox" data-pp="'+r.id+'"'+(minep?' checked':'')+'> I\'m paying for my partner too'+(ps?' (+$'+ps.amt+')':'')+'</label>';}
     if(R.chg===r.id)t+='<div class="row2"><div><label>Partner\'s name</label><input data-c="name" value=""></div><div><label>Partner\'s email</label><input type="email" data-c="email" value=""></div></div><div class="acts"><button class="pri sm" data-act="chgsave" data-id="'+r.id+'">Send invite</button><button class="sm" data-act="chgcancel">Cancel</button></div>';
     t+='<div class="acts">'+(!solo&&r.role==="captain"&&!r.accepted&&R.chg!==r.id?'<button class="sm" data-act="chg" data-id="'+r.id+'">Change partner</button>':'')+(e.status!=="closed"||r.status!=="confirmed"?'<button class="sm danger" data-act="wd" data-id="'+r.id+'">'+(R.confirm===r.id?'Tap again to withdraw':'Withdraw')+'</button>':'')+'</div>';
