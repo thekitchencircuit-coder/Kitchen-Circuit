@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Pickleball tournament at Zero Zero Pickleball in Richmond, BC, January 16–17, 2027. DUPR rated doubles, mixed and singles, plus Open divisions with cash prizes.">
 <link rel="canonical" href="https://thekitchencircuit.ca/tournaments/january-2027-richmond">
-<meta property="og:title" content="Richmond BC Pickleball Tournament, January 16–17, 2027">
+<meta property="og:title" content="The Kitchen Circuit Tournament, January 16–17, 2027">
 <meta property="og:description" content="DUPR rated doubles, mixed and singles, plus Open divisions with cash prizes, at Zero Zero Pickleball.">
 <meta property="og:url" content="https://thekitchencircuit.ca/tournaments/january-2027-richmond">
 <meta property="og:image" content="https://thekitchencircuit.ca/og-register.png">
@@ -22,7 +22,7 @@
   "@type": "SportsEvent",
   "name": "The Kitchen Circuit Pickleball Tournament, January 2027",
   "sport": "Pickleball",
-  "description": "Two-day pickleball tournament with DUPR rated Advanced and Expert divisions and Open divisions with cash prizes. Format is subject to change depending on registrations.",
+  "description": "Two-day pickleball tournament with DUPR rated Advanced and Upper Advanced divisions and Open divisions with cash prizes. Format is subject to change depending on registrations.",
   "startDate": "2027-01-16T15:00:00-08:00",
   "endDate": "2027-01-17",
   "eventStatus": "https://schema.org/EventScheduled",
@@ -59,8 +59,8 @@
 </header>
 <main>
 <section class="band lead"><div class="in">
-  <h1>Richmond pickleball tournament, January 16–17, 2027</h1>
-  <p>Zero Zero Pickleball, 6791 Elmbridge Way, Richmond, BC. Doubles on Saturday, men's singles and mixed doubles on Sunday.</p>
+  <h1>The Kitchen Circuit Tournament, January 16–17, 2027</h1>
+  <p>Zero Zero Pickleball, 6791 Elmbridge Way, Richmond, BC.</p>
   <div class="row"><a class="btn main" href="/register">See spots and register</a></div>
 </div></section>
 
@@ -69,22 +69,201 @@
   <div class="cards">
     <article><h3>Saturday, January 16</h3><p class="soft">$60 per player. First matches at 3:00 PM.</p><ul>
       <li><b>Men's Doubles Advanced</b><span class="soft">DUPR 3.7–4.5</span></li>
-      <li><b>Men's Doubles Expert</b><span class="soft">DUPR 4.2–5.0</span></li>
+      <li><b>Men's Doubles Upper Advanced</b><span class="soft">DUPR 4.2–5.0</span></li>
       <li><b>Men's Doubles Open</b><span class="soft">Cash prizes, no DUPR</span></li>
       <li><b>Women's Doubles Advanced</b><span class="soft">DUPR 3.7–4.5</span></li>
-      <li><b>Women's Doubles Expert</b><span class="soft">DUPR 4.2–5.0</span></li></ul></article>
+      <li><b>Women's Doubles Upper Advanced</b><span class="soft">DUPR 4.2–5.0</span></li></ul></article>
     <article><h3>Sunday, January 17</h3><p class="soft">$40 singles, $60 per player for mixed. Singles at 10:00 AM, mixed at 4:00 PM.</p><ul>
       <li><b>Men's Singles Advanced</b><span class="soft">DUPR 3.7–4.5</span></li>
       <li><b>Men's Singles Open</b><span class="soft">Cash prizes, no DUPR</span></li>
       <li><b>Mixed Doubles Advanced</b><span class="soft">DUPR 3.7–4.5</span></li>
-      <li><b>Mixed Doubles Expert</b><span class="soft">DUPR 4.2–5.0</span></li></ul></article>
+      <li><b>Mixed Doubles Upper Advanced</b><span class="soft">DUPR 4.2–5.0</span></li></ul></article>
   </div>
 </div></section>
 
 <section class="band alt"><div class="in stack">
   <h2>Format</h2>
-  <p>Each division has 10 spots in two pools of five. Pool games are one game to 11, win by 1. The top six move on to the playoffs, and the final is one game to 15.</p>
-  <p class="note">Format is subject to change depending on registrations.</p>
+<style>
+.kc-format,.kc-board{--lime:#cbe645;--ink:#0b120e;--card:#18231c;--line:#3d5546;--soft:#b4c8ba}
+.kc-format{list-style:none;margin:28px 0 20px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.kc-format li{background:var(--card);color:#f3f8f4;border-radius:12px;padding:26px;margin:0}
+.kc-format p{margin:0;font-size:1.1rem;line-height:1.5}
+.kc-format .kc-stage{font-weight:600}
+.kc-format .kc-num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(4rem,8vw,6.5rem);line-height:1;color:var(--lime);margin-top:10px}
+.kc-format .kc-num small{font-size:1.75rem;margin-left:10px}
+.kc-format .kc-balls{display:grid;grid-template-columns:repeat(5,16px);gap:8px;margin:16px 0 18px}
+.kc-format .kc-balls i{width:16px;height:16px;border-radius:50%;background:var(--lime)}
+.kc-format .kc-balls i.out{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.kc-format .kc-rule{color:var(--soft)}
+.kc-format .kc-rule b{color:#f3f8f4;font-weight:600}
+.kc-board{background:var(--ink);color:#f3f8f4;border-radius:12px;padding:26px;margin:0 0 20px}
+.kc-board h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:1.9rem;line-height:1.1;margin:0}
+.kc-board .kc-sub{color:var(--soft);margin:6px 0 24px;font-size:1rem}
+.kc-rounds{display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px}
+.kc-round{display:flex;flex-direction:column;position:relative}
+.kc-round h4{margin:0 0 4px;font-size:1.1rem;font-weight:600}
+.kc-round h4 span{display:block;color:var(--soft);font-weight:400;font-size:.95rem}
+.kc-slots{display:flex;flex-direction:column;height:500px;position:relative}
+.kc-slot{flex:1;display:flex;align-items:center;position:relative}
+.kc-match{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kc-team{display:flex;align-items:center;gap:10px;height:42px;padding-left:12px;color:var(--soft)}
+.kc-team+.kc-team{border-top:1px solid var(--line)}
+.kc-team b{margin-left:auto;width:48px;height:100%;display:grid;place-items:center;background:var(--ink);font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.kc-team.win{color:#fff;font-weight:600}
+.kc-team.win b{color:var(--lime)}
+.kc-bye{border-style:dashed;background:transparent}
+.kc-gold{border:2px solid var(--lime)}
+.kc-gold .win{background:var(--lime);color:var(--ink)}
+.kc-gold .win b{background:var(--lime);color:var(--ink)}
+.kc-link::after{content:"";position:absolute;left:100%;width:24px;height:50%;border-right:2px solid var(--line)}
+.kc-link:nth-child(odd)::after{top:50%;border-top:2px solid var(--line)}
+.kc-link:nth-child(even)::after{bottom:50%;border-bottom:2px solid var(--line)}
+.kc-in::before{content:"";position:absolute;right:100%;top:50%;width:24px;border-top:2px solid var(--line)}
+.kc-bronze{position:absolute;left:0;right:0;bottom:8px}
+.kc-bronze p{margin:0 0 6px;color:var(--soft);font-size:.95rem}
+@media(max-width:760px){.kc-format{grid-template-columns:1fr;gap:12px}.kc-format li,.kc-board{padding:20px}.kc-rounds{grid-template-columns:1fr;row-gap:26px}.kc-slots{height:auto;gap:12px;margin-top:10px}.kc-slot{flex:none}.kc-link::after,.kc-in::before{display:none}.kc-bronze{position:static;margin-top:8px}}
+</style>
+
+<ol class="kc-format">
+  <li>
+    <p class="kc-stage">Pool play</p>
+    <p class="kc-num">10<small>spots</small></p>
+    <div class="kc-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="kc-rule"><b>Two pools of five.</b> One game to 11, win by 1.</p>
+  </li>
+  <li>
+    <p class="kc-stage">Playoffs</p>
+    <p class="kc-num">6<small>move on</small></p>
+    <div class="kc-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i class="out"></i><i class="out"></i><i class="out"></i></div>
+    <p class="kc-rule"><b>Top three from each pool.</b> Seeds 1 and 2 skip to the semifinals.</p>
+  </li>
+</ol>
+
+<div class="kc-board">
+  <h3>Sample playoff bracket</h3>
+  <p class="kc-sub">Example scores only.</p>
+  <div class="kc-rounds">
+    <div class="kc-round">
+      <h4>Quarterfinals<span>One game to 11, win by 2, cap 13</span></h4>
+      <div class="kc-slots">
+      <div class="kc-slot kc-link"><div class="kc-match kc-bye">
+        <div class="kc-team win">Seed 1</div>
+        <div class="kc-team">Bye to semifinals</div>
+      </div></div>
+      <div class="kc-slot kc-link"><div class="kc-match ">
+        <div class="kc-team win">Seed 4<b>11</b></div>
+        <div class="kc-team">Seed 5<b>8</b></div>
+      </div></div>
+      <div class="kc-slot kc-link"><div class="kc-match kc-bye">
+        <div class="kc-team win">Seed 2</div>
+        <div class="kc-team">Bye to semifinals</div>
+      </div></div>
+      <div class="kc-slot kc-link"><div class="kc-match ">
+        <div class="kc-team">Seed 3<b>9</b></div>
+        <div class="kc-team win">Seed 6<b>11</b></div>
+      </div></div>
+      </div>
+    </div>
+    <div class="kc-round">
+      <h4>Semifinals<span>One game to 11, win by 2, cap 13</span></h4>
+      <div class="kc-slots">
+      <div class="kc-slot kc-link kc-in"><div class="kc-match ">
+        <div class="kc-team win">Seed 1<b>11</b></div>
+        <div class="kc-team">Seed 4<b>7</b></div>
+      </div></div>
+      <div class="kc-slot kc-link kc-in"><div class="kc-match ">
+        <div class="kc-team win">Seed 2<b>13</b></div>
+        <div class="kc-team">Seed 6<b>11</b></div>
+      </div></div>
+      </div>
+    </div>
+    <div class="kc-round">
+      <h4>Final<span>One game to 15, win by 2, no cap</span></h4>
+      <div class="kc-slots">
+      <div class="kc-slot kc-in"><div class="kc-match kc-gold">
+        <div class="kc-team win">Seed 1<b>15</b></div>
+        <div class="kc-team">Seed 2<b>12</b></div>
+      </div></div>
+      <div class="kc-bronze"><p>Bronze match: one game to 11, win by 2, cap 13</p><div class="kc-match ">
+        <div class="kc-team win">Seed 4<b>11</b></div>
+        <div class="kc-team">Seed 6<b>6</b></div>
+      </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="note">Format is subject to change depending on registrations.</p>
+</div></section>
+
+<section class="band" id="live"><div class="in">
+<style>
+.kc-live h2+p{margin-top:14px;color:var(--soft)}
+.kc-show{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:44px;align-items:center;margin-top:30px}
+.kc-show figure{margin:0}
+.kc-show figcaption{margin-top:16px;min-height:3.1em}
+.kc-show figcaption b{font-weight:600}
+.kc-show figcaption span{color:var(--soft)}
+.kc-tv{border:10px solid #000;border-radius:12px;outline:1px solid var(--line);background:#000}
+.kc-phone{border:9px solid #000;border-radius:34px;outline:1px solid var(--line);background:#000}
+.kc-shots{position:relative;overflow:hidden}
+.kc-tv .kc-shots{aspect-ratio:2/1;border-radius:3px}
+.kc-phone .kc-shots{aspect-ratio:390/800;border-radius:25px}
+.kc-shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.kc-shots img.on{opacity:1}
+.kc-ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.kc-ctl button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.kc-ctl button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#10180a}
+.kc-live .note{margin-top:22px}
+@media(max-width:860px){.kc-show{grid-template-columns:1fr;gap:30px}.kc-phone{width:270px;margin:auto}.kc-show figcaption{min-height:0}}
+@media(prefers-reduced-motion:reduce){.kc-shots img{transition:none}}
+</style>
+<div class="kc-live">
+  <h2>Follow every match live</h2>
+  <p>Scores, standings and brackets update on your phone and on the venue TV as games are played.</p>
+  <div class="kc-show">
+    <figure>
+      <div class="kc-tv"><div class="kc-shots" data-every="3500">
+        <img class="on" src="/img/app/tv-1.webp" loading="lazy" width="1600" height="800" alt="TV board with live scores on four courts, three matches being called, and pool standings" data-cap="Every court at a glance|Live scores, who's serving and who's up next.">
+        <img src="/img/app/tv-2.webp" loading="lazy" width="1600" height="800" alt="The same TV board a moment later with updated scores" data-cap="Every court at a glance|Live scores, who's serving and who's up next.">
+        <img src="/img/app/tv-3.webp" loading="lazy" width="1600" height="800" alt="TV board after a match finishes, with the standings updated" data-cap="Standings update themselves|A game ends and the table changes right away.">
+        <img src="/img/app/tv-4.webp" loading="lazy" width="1600" height="800" alt="TV board showing live semifinals beside the playoff bracket" data-cap="Playoffs on the big screen|Semifinal scores next to the full bracket.">
+        <img src="/img/app/tv-5.webp" loading="lazy" width="1600" height="800" alt="TV board showing the gold and bronze matches live" data-cap="Gold and bronze, point by point|Watch the finals from anywhere in the venue.">
+      </div></div>
+      <figcaption aria-hidden="true"><b></b><br><span></span></figcaption>
+    </figure>
+    <div class="kc-phone"><div class="kc-shots" data-every="4500" id="kc-phone">
+      <img class="on" src="/img/app/phone-call.webp" loading="lazy" width="640" height="1313" alt="Phone screen telling a team to come to the scorekeeper table for their match">
+      <img src="/img/app/phone-scores.webp" loading="lazy" width="640" height="1313" alt="Phone screen with match scores">
+      <img src="/img/app/phone-standings.webp" loading="lazy" width="640" height="1313" alt="Phone screen with pool standings">
+      <img src="/img/app/phone-playoffs.webp" loading="lazy" width="640" height="1313" alt="Phone screen with the playoff bracket">
+    </div></div>
+  </div>
+  <div class="kc-ctl" id="kc-ctl">
+    <button type="button" aria-pressed="true">Match calls</button><button type="button" aria-pressed="false">Scores</button><button type="button" aria-pressed="false">Standings</button><button type="button" aria-pressed="false">Playoffs</button><button type="button" id="kc-pause">Pause</button>
+  </div>
+  <p class="note">Sample teams and scores. Format is subject to change depending on registrations.</p>
+</div>
+<script>
+(function(){
+  var root=document.getElementById("live"),tabs=[].slice.call(root.querySelectorAll("#kc-ctl button[aria-pressed]")),pause=document.getElementById("kc-pause"),
+      playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,seen=true;
+  var decks=[].slice.call(root.querySelectorAll(".kc-shots")).map(function(el){return {el:el,im:[].slice.call(el.children),i:0,left:+el.dataset.every};});
+  function show(d,i){
+    d.i=(i+d.im.length)%d.im.length;d.left=+d.el.dataset.every;
+    d.im.forEach(function(x,k){x.classList.toggle("on",k===d.i);x.setAttribute("aria-hidden",k!==d.i);});
+    var c=d.im[d.i].dataset.cap,f=d.el.closest("figure");
+    if(c&&f){c=c.split("|");f.querySelector("figcaption b").textContent=c[0];f.querySelector("figcaption span").textContent=c[1];}
+    if(d.el.id==="kc-phone")tabs.forEach(function(b,k){b.setAttribute("aria-pressed",k===d.i);});
+  }
+  function label(){pause.textContent=playing?"Pause":"Play";}
+  tabs.forEach(function(b,k){b.addEventListener("click",function(){playing=false;label();show(decks[1],k);});});
+  pause.addEventListener("click",function(){playing=!playing;label();});
+  if("IntersectionObserver" in window){seen=false;new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;}).observe(root);}
+  setInterval(function(){if(playing&&seen&&!document.hidden)decks.forEach(function(d){d.left-=250;if(d.left<=0)show(d,d.i+1);});},250);
+  decks.forEach(function(d){show(d,0);});label();
+})();
+</script>
 </div></section>
 
 <section class="band"><div class="in stack">
