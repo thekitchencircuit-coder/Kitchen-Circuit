@@ -39,7 +39,7 @@ nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{display:flex;align-items:center
 .hero h1{font-size:clamp(46px,9vw,92px)}
 .hero h1 span{display:block;margin:14px auto 24px;font:400 19px/1.55 Barlow,system-ui,sans-serif;color:var(--soft);max-width:44ch}
 .row{display:flex;flex-wrap:wrap;gap:12px}.hero .row{justify-content:center;padding:0}
-.hero svg{display:block;width:100%;height:clamp(250px,38vw,480px)}
+.hero{padding-bottom:clamp(44px,6vw,76px)}.hlogo{display:block;width:clamp(260px,27vw,340px);height:auto;margin:clamp(24px,3vw,36px) auto 0;border-radius:50%;box-shadow:0 0 80px rgba(203,229,58,.22)}
 #next{background:var(--lime);color:#10180a}
 #next .top{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;margin-bottom:28px}
 #next .top p{margin-top:8px;font-size:19px}
@@ -82,27 +82,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <h1>The Kitchen Circuit <span>Pickleball tournaments across the Greater Vancouver Area, with your scores live on your phone.</span></h1>
     <div class="row"><a class="btn main" href="/register">Register for Jan 16–17</a><a class="btn" href="/scores">Live scores</a></div>
   </div>
-  <svg viewBox="0 220 1200 480" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A pickleball flying over the net on a lit court at night">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08100c"/><stop offset=".25" stop-color="#0f281c"/></linearGradient>
-      <linearGradient id="crt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1d6a48"/><stop offset="1" stop-color="#2b9364"/></linearGradient>
-      <radialGradient id="bal" cx=".36" cy=".3" r=".8"><stop stop-color="#f0ff82"/><stop offset=".55" stop-color="#cbe53a"/><stop offset="1" stop-color="#86a013"/></radialGradient>
-      <pattern id="mesh" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 0H11M0 0V11" stroke="#dfeee4" stroke-opacity=".4" stroke-width="1.4"/></pattern>
-    </defs>
-    <path fill="url(#sky)" d="M0 220H1200V700H0z"/>
-    <path fill="#0f281c" d="M0 330H1200V700H0z"/>
-    <path fill="url(#crt)" d="M400 340H800L1140 700H60z"/>
-    <path fill="#cbe53a" fill-opacity=".34" d="M343 400H857L951 500H249z"/>
-    <g fill="none" stroke="#f1f7f2" stroke-width="5"><path d="M400 340H800L1140 700H60z"/><path d="M343 400H857M249 500H951M600 340V400M600 500V700"/></g>
-    <path fill="#06100a" fill-opacity=".45" d="M296 450H904L916 463H284z"/>
-    <path fill="url(#mesh)" d="M290 385H910V450H290z"/>
-    <path fill="#f1f7f2" d="M286 380H914V390H286z"/>
-    <path fill="#c3d2c8" d="M282 374H292V462H282zM908 374H918V462H908z"/>
-    <path d="M190 610Q400 170 770 318" fill="none" stroke="#cbe53a" stroke-width="5" stroke-dasharray="3 17" stroke-linecap="round"/>
-    <ellipse cx="800" cy="575" rx="66" ry="13" fill="#06100a" fill-opacity=".45"/>
-    <circle cx="815" cy="335" r="66" fill="url(#bal)"/>
-    <g fill="#4c5c0c"><circle cx="815" cy="335" r="8.5"/><circle cx="843" cy="319" r="8"/><circle cx="843" cy="351" r="8"/><circle cx="815" cy="367" r="8"/><circle cx="787" cy="351" r="8"/><circle cx="787" cy="319" r="8"/><circle cx="815" cy="303" r="8"/><ellipse cx="866" cy="335" rx="5" ry="8"/><ellipse cx="764" cy="335" rx="5" ry="8"/><ellipse cx="841" cy="290" rx="7" ry="5"/><ellipse cx="789" cy="290" rx="7" ry="5"/><ellipse cx="841" cy="380" rx="7" ry="5"/><ellipse cx="789" cy="380" rx="7" ry="5"/></g>
-  </svg>
+  <img class="hlogo" src="/img/logo-clean.png" width="404" height="404" alt="The Kitchen Circuit logo">
 </section>
 
 <section class="band" id="next"><div class="in">
