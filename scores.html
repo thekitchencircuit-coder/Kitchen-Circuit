@@ -1312,6 +1312,8 @@ function vRoster(){
     function rrow(t,i){var pl=players(t).filter(Boolean);
       return '<tr data-r="'+t+'"><td>'+(i+1)+'</td><td class="l">'+(!sg&&tnm(t)?'<b class="rtn">'+esc(tnm(t))+'</b> ':'')+pl.map(esc).join(' &amp; ')+(!sg&&pl.length<2?' <span class="sub" style="margin:0">&amp; partner to be confirmed</span>':'')+'</td></tr>';}
     if(!named.length)h+='<div class="rp"><table class="rt"><tr><td></td><td class="l"><span class="sub" style="margin:0">No '+U(2)+' yet</span></td></tr></table></div>';
+    else if(!isOpen()){var lbl=function(t){return ((tnm(t)||'')+' '+players(t).filter(Boolean).join(' ')).trim().toLowerCase();},nm=named.slice().sort(function(a,b){return lbl(a).localeCompare(lbl(b));});
+      h+='<div class="rp"><table class="rt"><tr><th>#</th><th class="l">'+(sg?'Player':'Players')+'</th></tr>'+nm.map(rrow).join('')+'</table>'+(open>0?'<p class="sub">'+open+' spot'+(open>1?'s':'')+' still open.</p>':'')+'</div>';}
     else d.pl.forEach(function(p){var pt=(POOLS[p]||[]).filter(function(t){return players(t).some(Boolean);}),po=(POOLS[p]||[]).length-pt.length;if(!pt.length)return;
       h+='<div class="rp"><h3 class="wlh">Pool '+esc(p)+' <span class="pc">'+pt.length+' '+U(pt.length)+'</span></h3><table class="rt"><tr><th>#</th><th class="l">'+(sg?'Player':'Players')+'</th></tr>'+pt.map(rrow).join('')+'</table>'+(po>0?'<p class="sub">'+po+' spot'+(po>1?'s':'')+' still open in Pool '+esc(p)+'.</p>':'')+'</div>';});
     var wl=WL(CFG.divs.indexOf(d));
