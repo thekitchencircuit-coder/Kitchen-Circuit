@@ -49,6 +49,7 @@ button.danger{color:var(--bad)}
 button:disabled{opacity:.55;cursor:default}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-size:1rem}
 .gbtn svg{width:20px;height:20px}
+.wvneed{border:2px solid #e0a800}
 .gsibox{display:flex;justify-content:center;min-height:44px}
 .emor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:var(--muted);font-size:.85rem}.emor:before,.emor:after{content:"";flex:1;border-top:1px solid var(--line)}
 .ebtn{width:100%;margin-top:8px;padding:12px;font-size:1rem}.emlinks{margin-top:8px;font-size:.85rem}.lnk{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
@@ -439,7 +440,7 @@ function vRegs(){
   var h='';
   if(inv.length){h+='<div class="card"><h2>Team invites</h2>'+inv.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
     return '<div class="team"><b>'+esc(r.partner_name)+'</b> invited you to play <b>'+esc(d.name)+'</b> at '+esc(e.name)+(r.team_name?' as "'+esc(r.team_name)+'"':'')+'.'+(r.status==="waitlist"?' <span class="tag warn">Waitlist</span>':'')+'<label class="chk wv"><input type="checkbox" data-iw="'+r.id+'"'+(R.iw&&R.iw[r.id]?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a> and play at my own risk. <span class="req">*</span></span></label><div class="acts"><button class="pri sm" data-act="accept" data-id="'+r.id+'"'+(profileDone()?'':' disabled')+'>Accept</button><button class="sm" data-act="decline" data-id="'+r.id+'">Decline</button></div>'+(profileDone()?'':'<p class="hint">Save your profile first, then accept.</p>')+'</div>';}).join('')+'</div>';}
-  if(mine.length){h+='<div id="paytot">'+payTotalBox()+'</div>';h+='<div class="card"><h2>My divisions</h2>'+mine.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
+  if(mine.length){if(R.me&&!R.me._new&&!R.me.waiver_at&&mine.some(function(r){return r.status!=="withdrawn";}))h+='<div class="card wvneed" id="wvneed"><h2>&#9888;&#65039; Please accept the waiver</h2><p class="hint" style="margin:0 0 8px">Every player needs to accept the waiver before they play.</p><label class="chk wv"><input type="checkbox" data-wvok="1"'+(R.wvok?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a>. I understand pickleball has a risk of injury and I play at my own risk.</span></label><div class="acts"><button class="pri" data-act="wvsign">Accept waiver</button></div></div>';h+='<div id="paytot">'+payTotalBox()+'</div>';h+='<div class="card"><h2>My divisions</h2>'+mine.map(function(r){var e=ev(r.event_id)||{name:r.event_id},d=dv(e,r.division)||{name:r.division};
     var t='<div class="team"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><b>'+esc(d.name)+'</b><div class="sub" style="margin:0">'+esc(e.name)+' · '+esc(fmtDate(e.date))+'</div></div>'+statusTag(r)+'</div>';
     var solo=isSolo(d);if(solo)t+='<p style="margin:8px 0 0">Singles</p>';else t+='<p style="margin:8px 0 0">'+(r.team_name?'<b>'+esc(r.team_name)+'</b> · ':'')+'Partner: '+esc(r.partner_name||r.partner_email||"none yet")+(r.role==="captain"&&!r.accepted&&r.partner_email?' <span class="sub">('+esc(r.partner_email)+' hasn\'t accepted yet)</span>':'')+'</p>';
     if(!solo&&r.role==="captain"&&!r.accepted&&r.partner_email&&R.chg!==r.id)t+=shareBox(r,e,d);
@@ -479,7 +480,7 @@ function rpc(name,args,okMsg){
   R.busy=true;R.msg=null;render();
   return sb.rpc(name,args).then(function(r){R.busy=false;if(r.error){say(errText(r.error));render();return false;}if(okMsg)say(okMsg,true);return load().then(function(){return true;});});
 }
-document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(d&&d.em){R.em[d.em]=t.value;return;}
+document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(d&&d.wvok){R.wvok=t.checked;return;}if(d&&d.em){R.em[d.em]=t.value;return;}
   if(d.tuw){R.tuw=t.checked;return;}
   if(d.lf&&d.ev){R.lf[d.ev]=R.lf[d.ev]||{};R.lf[d.ev][d.lf]=t.value;return;}
   if(d.f==="waiver"&&d.ev){var fw=R.form[d.ev]=R.form[d.ev]||{};fw.waiver=t.checked;if(t.checked&&R.ferr===d.ev){R.ferr=null;render();}return;}
@@ -490,11 +491,12 @@ document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(d&&d
   else if(d.p&&R.me){R.me[d.p]=t.value;if(R.perr&&R.perr[d.p]&&String(t.value).trim()){delete R.perr[d.p];t.classList.remove("bad");var n=t.nextElementSibling;if(n&&n.className==="ferr")n.remove();}}
 });
 document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.lfopen){R.lfOpen=t.open?t.dataset.lfopen:(R.lfOpen===t.dataset.lfopen?null:R.lfOpen);}},true);
-document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
+document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d&&d.wvok){R.wvok=t.checked;return;}if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b||b.disabled)return;var a=b.dataset.act,id=b.dataset.id;
   if(a==="copyinv"){var cv=b.dataset.v;try{navigator.clipboard.writeText(cv).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this message:",cv);}return;}
   if(a==="lfptu"){var ee=ev(b.dataset.ev),dd2=dv(ee,b.dataset.dv),rq=ratingOK(dd2,R.me);if(rq){say(rq);render();return;}R.tu=id;R.tuw=false;R.lfOpen=b.dataset.ev;render();return;}
+  if(a==="wvsign"){if(!R.wvok){say("Tick the box to accept the waiver.");render();return;}var now=new Date().toISOString();sb.from("players").update({waiver_at:now}).eq("id",R.user.id).then(function(x){if(x&&x.error){say(errText(x.error));}else{R.me.waiver_at=now;say("Thanks! Your waiver is accepted.");}render();});return;}
   if(a==="lfpx"){R.tu=null;render();return;}
   if(a==="lfpgo"){if(!R.tuw){say("Tick the waiver box to register.");render();return;}sb.from("players").update({waiver_at:new Date().toISOString()}).eq("id",R.user.id).then(function(){},function(){});
     var who=((R.lfp&&Object.keys(R.lfp).reduce(function(z,k){return z.concat(R.lfp[k]||[]);},[]).filter(function(x){return x.id===id;})[0])||{}).name||"your partner";

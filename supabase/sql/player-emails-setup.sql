@@ -114,6 +114,33 @@ create or replace function public.pm_row(k text, v text) returns text language s
   select '<tr><td style="padding:5px 14px;color:#55625a;width:96px;vertical-align:top">' || k || '</td><td style="padding:5px 14px">' || v || '</td></tr>'
 $$;
 
+-- the partner invite (also used for reminders from the Sign-ups tab)
+create or replace function public.pm_invite(r registrations, p_reminder boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare f record; wl boolean := r.status = 'waitlist'; body text;
+begin
+  f := public.pm_facts(r);
+  if not f.solo and r.p2 is null and coalesce(r.partner_email, '') <> '' and lower(r.partner_email) <> lower(coalesce(f.e1, '')) then
+    body := '<p style="margin:0 0 12px">Hi ' || public.pm_esc(case when coalesce(r.partner_name, '') <> '' then public.pm_first(r.partner_name) else 'there' end) || ',</p>'
+      || '<p style="margin:0 0 14px"><strong>' || public.pm_esc(coalesce(nullif(f.n1, ''), 'A player')) || '</strong> registered you as their partner for <strong>'
+      || public.pm_esc(f.dname) || '</strong> at the ' || public.pm_esc(f.ev_name)
+      || coalesce(' on <strong>' || public.pm_esc(f.ev_when) || '</strong>', '') || coalesce(' at ' || public.pm_esc(split_part(f.venue, ',', 1)), '') || '.'
+      || case when wl then ' The team is on the <strong>waitlist</strong> for now.' else '' end || '</p>'
+      || case when p_reminder then '<p style="margin:0 0 12px"><strong>Your spot isn''t locked in yet.</strong> You still need to accept the invite.</p>' else '' end
+      || '<p style="margin:0 0 6px">To lock in your spot:</p><ol style="margin:0 0 14px;padding-left:20px">'
+      || '<li>Tap the button below and <strong>sign in with this email address</strong> (' || public.pm_esc(lower(r.partner_email)) || '), using Google or an emailed code.</li>'
+      || '<li>Fill in your player profile (name, phone, DUPR ID).</li><li>Tap <strong>Accept</strong> under Team invites.</li></ol>'
+      || public.pm_button('Accept invite')
+      || case when wl or f.amt is null then '' else '<p style="margin:14px 0 6px;font-size:14px">Your share is <strong>$' || f.amt || '</strong>. Your partner can pay for both of you, or you can e-transfer your own share after accepting.</p>' end
+      || case when f.rating is null then '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">This division has no DUPR requirement and isn''t reported to DUPR.</p>'
+         else '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">This division is DUPR rated: ' || public.pm_esc(f.rating) || ' per player. Not rated? You''re welcome too, but you''ll need a free DUPR account: '
+           || '<a href="https://dashboard.dupr.com/signup" style="color:#2f7a12">dashboard.dupr.com/signup</a></p>' end
+      || '<p style="margin:12px 0 0;font-size:13px;color:#55625a">Not expecting this? You can ignore it. Nothing happens until you accept.</p>';
+    perform public.pm_send(array[r.partner_email], case when p_reminder then 'Reminder: ' else '' end || coalesce(nullif(f.n1, ''), 'A player') || ' registered you for ' || f.dname
+      || coalesce(' · ' || to_char((select date from events where id = r.event_id), 'Dy Mon FMDD'), ''), public.pm_wrap(body));
+  end if;
+end $$;
+
 -- 1 + 2: a new registration
 create or replace function public.pm_on_register(r registrations) returns void
 language plpgsql security definer set search_path = public as $$
@@ -148,25 +175,7 @@ begin
   subj := case when wl then 'You''re on the waitlist: ' else 'You''re registered: ' end || f.dname || coalesce(' · ' || to_char((select date from events where id = r.event_id), 'Dy Mon FMDD'), '');
   perform public.pm_send(array[f.e1], subj, public.pm_wrap(body));
 
-  -- partner invite
-  if not f.solo and r.p2 is null and coalesce(r.partner_email, '') <> '' and lower(r.partner_email) <> lower(coalesce(f.e1, '')) then
-    body := '<p style="margin:0 0 12px">Hi ' || public.pm_esc(case when coalesce(r.partner_name, '') <> '' then public.pm_first(r.partner_name) else 'there' end) || ',</p>'
-      || '<p style="margin:0 0 14px"><strong>' || public.pm_esc(coalesce(nullif(f.n1, ''), 'A player')) || '</strong> registered you as their partner for <strong>'
-      || public.pm_esc(f.dname) || '</strong> at the ' || public.pm_esc(f.ev_name)
-      || coalesce(' on <strong>' || public.pm_esc(f.ev_when) || '</strong>', '') || coalesce(' at ' || public.pm_esc(split_part(f.venue, ',', 1)), '') || '.'
-      || case when wl then ' The team is on the <strong>waitlist</strong> for now.' else '' end || '</p>'
-      || '<p style="margin:0 0 6px">To lock in your spot:</p><ol style="margin:0 0 14px;padding-left:20px">'
-      || '<li>Tap the button below and <strong>sign in with this email address</strong> (' || public.pm_esc(lower(r.partner_email)) || '), using Google or an emailed code.</li>'
-      || '<li>Fill in your player profile (name, phone, DUPR ID).</li><li>Tap <strong>Accept</strong> under Team invites.</li></ol>'
-      || public.pm_button('Accept invite')
-      || case when wl or f.amt is null then '' else '<p style="margin:14px 0 6px;font-size:14px">Your share is <strong>$' || f.amt || '</strong>. Your partner can pay for both of you, or you can e-transfer your own share after accepting.</p>' end
-      || case when f.rating is null then '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">This division has no DUPR requirement and isn''t reported to DUPR.</p>'
-         else '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">This division is DUPR rated: ' || public.pm_esc(f.rating) || ' per player. Not rated? You''re welcome too, but you''ll need a free DUPR account: '
-           || '<a href="https://dashboard.dupr.com/signup" style="color:#2f7a12">dashboard.dupr.com/signup</a></p>' end
-      || '<p style="margin:12px 0 0;font-size:13px;color:#55625a">Not expecting this? You can ignore it. Nothing happens until you accept.</p>';
-    perform public.pm_send(array[r.partner_email], coalesce(nullif(f.n1, ''), 'A player') || ' registered you for ' || f.dname
-      || coalesce(' · ' || to_char((select date from events where id = r.event_id), 'Dy Mon FMDD'), ''), public.pm_wrap(body));
-  end if;
+  perform public.pm_invite(r, false);
 end $$;
 
 -- 3: the partner accepted
@@ -231,6 +240,52 @@ begin
   perform set_config('kc.pm_redirect', '', true);
   return 'Samples sent to ' || p_to || ' (confirmation, partner invite, team set). Check your inbox and spam in a minute.';
 end $$;
+
+-- reminders the scorekeepers send from the Sign-ups tab: 'invite' (partner hasn't accepted) or 'waiver' (a player hasn't accepted the waiver)
+create table if not exists public.remind_log (reg_id uuid not null, kind text not null, sent_at timestamptz not null default now(), sent_to text not null default '');
+alter table public.remind_log enable row level security;
+
+create or replace function public.admin_remind(p_id uuid, p_kind text) returns text
+language plpgsql security definer set search_path = public as $$
+declare r registrations; f record; last timestamptz; who text[] := '{}'; names text[] := '{}'; w1 timestamptz; w2 timestamptz; body text;
+begin
+  if not public.is_editor() then raise exception 'not allowed'; end if;
+  select * into r from registrations where id = p_id;
+  if not found or r.status = 'withdrawn' then raise exception 'Team not found'; end if;
+  select max(sent_at) into last from remind_log where reg_id = p_id and kind = p_kind;
+  if last > now() - interval '10 minutes' then return 'Already sent ' || greatest(1, extract(epoch from now() - last)::int / 60) || ' min ago. Try again later.'; end if;
+  f := public.pm_facts(r);
+
+  if p_kind = 'invite' then
+    if f.solo or r.p2 is not null or coalesce(r.partner_email, '') = '' then return 'The partner has already accepted.'; end if;
+    perform public.pm_invite(r, true);
+    who := array[lower(r.partner_email)];
+
+  elsif p_kind = 'waiver' then
+    select waiver_at into w1 from players where id = r.p1;
+    if r.p2 is not null then select waiver_at into w2 from players where id = r.p2; end if;
+    if w1 is null and f.e1 is not null then who := who || f.e1; names := names || public.pm_first(f.n1); end if;
+    if r.p2 is not null and w2 is null and f.e2 is not null then who := who || f.e2; names := names || public.pm_first(f.n2); end if;
+    if array_length(who, 1) is null then return 'Everyone on this team has accepted the waiver.'; end if;
+    body := '<p style="margin:0 0 12px">Hi ' || public.pm_esc(array_to_string(names, ' & ')) || ',</p>'
+      || '<p style="margin:0 0 14px">You''re registered for <strong>' || public.pm_esc(f.dname) || '</strong>'
+      || coalesce(' on <strong>' || public.pm_esc(f.ev_when) || '</strong>', '') || ', but we don''t have your <strong>waiver</strong> yet. Every player needs to accept it before they play.</p>'
+      || '<ol style="margin:0 0 14px;padding-left:20px"><li>Tap the button below and sign in with this email address.</li>'
+      || '<li>Under <strong>My divisions</strong>, tick the box and tap <strong>Accept waiver</strong>.</li></ol>'
+      || public.pm_button('Accept the waiver')
+      || '<p style="margin:12px 0 0;font-size:13px;color:#55625a">It takes 10 seconds and only needs doing once.</p>';
+    perform public.pm_send(who, 'Reminder: please accept the waiver for ' || f.dname, public.pm_wrap(body));
+  else
+    raise exception 'Unknown reminder';
+  end if;
+
+  insert into remind_log (reg_id, kind, sent_to) values (p_id, p_kind, array_to_string(who, ', '));
+  return 'Reminder emailed to ' || array_to_string(who, ', ') || '.';
+end $$;
+
+revoke all on function public.admin_remind(uuid, text) from public, anon;
+grant execute on function public.admin_remind(uuid, text) to authenticated;
+revoke all on function public.pm_invite(registrations, boolean) from public, anon, authenticated;
 
 revoke all on function public.pm_send(text[], text, text) from public, anon, authenticated;
 revoke all on function public.player_mail() from public, anon, authenticated;
