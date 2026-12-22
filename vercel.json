@@ -8,6 +8,7 @@
     { "source": "/home", "destination": "/home.html" },
     { "source": "/register", "destination": "/register.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/unsubscribe", "destination": "/unsubscribe.html" },
     { "source": "/tournaments", "destination": "/tournaments/index.html" },
     { "source": "/tournaments/january-2027-richmond", "destination": "/tournaments/january-2027-richmond.html" },
     { "source": "/results/december-2026-richmond", "destination": "/results/december-2026-richmond.html" }

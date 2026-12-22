@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Unsubscribe · The Kitchen Circuit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1712;color:#f1f7f2;font:17px/1.6 Barlow,system-ui,sans-serif}
+header{background:#08100c;padding:14px max(5vw,16px)}
+header a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:700 25px "Barlow Condensed","Arial Narrow",sans-serif}
+main{max-width:720px;margin:auto;padding:44px 16px 72px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.1}
+h1{font-size:46px;margin:0 0 6px}h2{font-size:27px;margin:34px 0 8px}
+p,ul{margin:0 0 12px}ul{padding-left:22px}li{margin-bottom:6px}
+a{color:#cbe53a}.soft{color:#b3c7ba}
+</style>
+<style>button{font:600 17px Barlow,system-ui,sans-serif;min-height:48px;padding:10px 24px;border-radius:8px;border:0;background:#cbe53a;color:#10180a;cursor:pointer}</style></head>
+<body><header><a href="/">The Kitchen Circuit</a></header>
+<main><h1>Unsubscribe</h1><p id="m" role="status">Stop getting The Kitchen Circuit newsletter? You'll still get emails about tournaments you register for.</p><p><button id="b">Unsubscribe me</button></p></main>
+<script>
+(function(){
+  var t=new URLSearchParams(location.search).get("t")||"",m=document.getElementById("m"),b=document.getElementById("b"),bad="This link isn't complete. Email thekitchencircuit@gmail.com and we'll take you off the list.";
+  if(!/^[0-9a-f-]{36}$/i.test(t)){m.textContent=bad;b.hidden=true;return;}
+  b.onclick=function(){b.disabled=true;
+    fetch("https://yhtlwmkktayzttwrcaqv.supabase.co/rest/v1/rpc/newsletter_leave",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ"},body:JSON.stringify({p_token:t})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(r){b.hidden=true;m.textContent=r==="ok"?"Done. You won't get any more newsletters from us.":bad;})
+      .catch(function(){b.disabled=false;m.textContent="That didn't go through. Try again, or email thekitchencircuit@gmail.com.";});};
+})();
+</script></body></html>

@@ -65,6 +65,17 @@ nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{display:flex;align-items:center
 .win .wt{padding:20px 24px 24px}
 .win h3{color:var(--lime);font-size:32px;margin:4px 0 14px}
 .win p{padding-top:9px}
+#newsletter{background:var(--lime);color:#10180a}
+#newsletter .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 64px;align-items:center}
+#newsletter h2+p{margin-top:10px;font-size:19px}
+#newsletter label{display:block;font-weight:600;margin-bottom:6px}
+.nlrow{display:flex;flex-wrap:wrap;gap:10px}
+.nlrow .btn{font:600 17px Barlow,system-ui,sans-serif;cursor:pointer}
+.nlrow input{flex:1 1 220px;min-height:50px;padding:10px 14px;border:2px solid #10180a;border-radius:8px;background:#fff;color:#10180a;font:inherit}
+.nlrow input:focus-visible,#newsletter .btn:focus-visible{outline-color:#10180a}
+.nlx{position:absolute;left:-9999px}
+.nlmsg{margin-top:10px;font-weight:600}.nlmsg:empty{display:none}
+.nlfine{margin-top:10px;font-size:15px}
 #contact .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px 64px}
 #contact p{margin-top:14px}
 #contact ul{list-style:none;margin:0;padding:0}
@@ -128,6 +139,34 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <article><figure><a href="/img/dec19-mdopen.jpg" target="_blank" rel="noopener" aria-label="Open photo full size"><img src="/img/dec19-mdopen.jpg" width="1400" height="933" loading="lazy" alt="Men's Doubles Open podium on December 19"></a></figure><div class="wt"><span class="soft">Men's Doubles Open</span><h3>Munroe P. &amp; Wilfred T.</h3><p>2nd: Steven &amp; Roy</p><p>3rd: Brad D. &amp; Johnny</p></div></article>
   </div>
 </div></section>
+
+<section class="band" id="newsletter"><div class="in">
+  <div><h2>Hear about the next tournament first</h2><p>New event dates, when registration opens, and results.</p></div>
+  <form id="nl">
+    <label for="nl-email">Email address</label>
+    <div class="nlrow"><input id="nl-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"><button class="btn dark" type="submit">Sign up</button></div>
+    <input class="nlx" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="nlmsg" role="status"></p>
+    <p class="nlfine">By signing up, you agree to get emails from The Kitchen Circuit about our tournaments, registration and results. Unsubscribe any time. <a href="/privacy">Privacy policy</a></p>
+  </form>
+</div></section>
+<script>
+(function(){
+  var f=document.getElementById("nl"),b=f.querySelector("button"),m=f.querySelector(".nlmsg");
+  f.addEventListener("submit",function(e){
+    e.preventDefault();if(f.website.value)return;
+    b.disabled=true;m.textContent="Signing you up...";
+    fetch("https://yhtlwmkktayzttwrcaqv.supabase.co/rest/v1/rpc/newsletter_join",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ"},body:JSON.stringify({p_email:f.email.value})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(r){
+        if(r==="ok"){f.reset();m.textContent="You're on the list. See you on the courts!";}
+        else if(r==="invalid")m.textContent="That email doesn't look right. Check it and try again.";
+        else throw 0;})
+      .catch(function(){m.textContent="That didn't go through. Try again in a few minutes, or email thekitchencircuit@gmail.com.";})
+      .then(function(){b.disabled=false;});
+  });
+})();
+</script>
 
 <section class="band" id="contact"><div class="in">
   <div><h2>The Kitchen Circuit by Vikas &amp; George</h2><p class="soft">Local tournaments, run by local players. DUPR rated and Open divisions for every level, with live scores on your phone.</p><p class="soft">Questions about an event, a refund or finding a partner? Send us a message.</p></div>
