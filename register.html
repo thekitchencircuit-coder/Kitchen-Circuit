@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Kitchen Circuit">
 <meta property="og:title" content="Register · Kitchen Circuit Jan 16-17, 2027">
-<meta property="og:description" content="Pickleball tournament at Zero Zero Pickleball, Richmond. ADVANCED (4.0-4.5) divisions, DUPR rated, plus NON-RATED DUPR 9 MONEYBALL and OPEN MONEYBALL divisions with cash prizes. Doubles, mixed, men's and women's singles. NR players welcome.">
+<meta property="og:description" content="Pickleball tournament at Zero Zero Pickleball, Richmond. ADVANCED (4.0-4.5) divisions, DUPR rated, plus DUPR 9 MONEYBALL and OPEN MONEYBALL divisions with cash prizes. Doubles, mixed, men's and women's singles. NR players welcome.">
 <meta property="og:url" content="https://thekitchencircuit.ca/register">
 <meta property="og:image" content="https://thekitchencircuit.ca/og-register.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -63,6 +63,19 @@ button:disabled{opacity:.55;cursor:default}
 .divs{list-style:none;margin:8px 0 0;padding:0}
 .divs li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.9rem}
 .divs li:first-child{border-top:0}
+.pickh{margin:16px 0 8px;font-weight:800;font-size:1.05rem}
+.dvl{display:flex;flex-direction:column;gap:10px}
+.dvw{border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;scroll-margin-top:12px}
+.dvw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--okbg)}
+.dvc{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;width:100%;padding:14px 14px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dvc:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:14px}
+.dvc.me{cursor:default;opacity:.85}
+.dvn{font-weight:800;font-size:1rem;line-height:1.3;color:var(--ink)}
+.dvn .sub{display:block;font-weight:500;font-size:.82rem;margin-top:3px;color:var(--muted)}
+.dvr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dvgo{font-weight:800;font-size:.9rem;color:var(--accent)}
+.dvf{padding:0 14px 14px;border-top:1px solid var(--line)}
+.dvf>:first-child{margin-top:12px}
 .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
 .team{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
@@ -141,7 +154,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
     <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Yes. Every player needs a free DUPR account, because your DUPR ID is required to register, even if you don't have a rating yet. Create one at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app. Then tick <b>I'm NR</b> on your player profile and give your best self rating.</p></details>
-    <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. NON-RATED DUPR 9 MONEYBALL divisions are not DUPR rated and play for cash prizes: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0). NR players allowed. OPEN MONEYBALL divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
+    <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. DUPR 9 MONEYBALL divisions are not reported to DUPR and play for cash prizes: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0). NR players allowed. OPEN MONEYBALL divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
     <details><summary>How do I join your DUPR club?</summary><p>Players in our DUPR rated (ADVANCED) divisions must join <b>The Kitchen Circuit</b> club on DUPR so their matches can be submitted. It also lets you follow our events and club results: <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">open our DUPR club</a> and tap <b>Join</b>. You'll need to be signed in to DUPR. No account yet? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Create a free one</a>.</p></details>
   </div>
   <div class="card pol" id="policies">
@@ -317,7 +330,7 @@ function clubBox(chk,attr,err,pt){return '<div class="clubreq"><b>&#127942; DUPR
 function divReq(d){var lo=+d.pmin||0,hi=+d.pmax||0,s=[];
   if(lo||hi)s.push((isSolo(d)?"Singles ":"")+"DUPR "+(lo?lo.toFixed(2):"")+(lo&&hi?"–":hi?"up to ":"+")+(hi?hi.toFixed(2):"")+" or NR");
   else if(/open/i.test(d.name||""))s.push("No DUPR requirement · Not reported to DUPR · NR welcome · Cash prizes");
-  if(+d.max)s.push("team DUPR up to "+d.max);if(/moneyball/i.test(d.name||"")&&!/open/i.test(d.name||""))s.push("Not DUPR rated, cash prizes");
+  if(+d.max)s.push("team DUPR up to "+d.max);if(/moneyball/i.test(d.name||"")&&!/open/i.test(d.name||""))s.push("Not reported to DUPR · Cash prizes");
   return s.length?' <span class="sub">· '+esc(s.join(" · "))+'</span>':'';}
 function ratingOK(d,me){var lo=+d.pmin||0,hi=+d.pmax||0;if(!lo&&!hi)return null;var solo=isSolo(d),v=me&&(solo?me.dupr_singles:me.dupr_rating),k=solo?"singles":"doubles";
   if(v==null||v==="")return null; /* NR (not rated) players are welcome in every division */
@@ -395,9 +408,22 @@ function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
   h+=closeLine(e)+refundLine(e)+boardBtn(e)+calLinks(e);
-  h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
+  var canReg=withForm&&e.status==="open"&&!isClosed(e);
+  if(canReg){h+=vPick(e);}
+  else h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
   h+=rosterHTML(e)+lfpHTML(e);
-  if(withForm&&e.status==="open"&&!isClosed(e))h+=vForm(e);
+  return h+'</div>';
+}
+/* tap a division card to register for it; its form opens right under the card */
+function vPick(e){
+  var mine=R.regs.filter(function(r){return r.event_id===e.id&&r.role!=="invite";}).map(function(r){return r.division;});
+  var sel=(R.form[e.id]||{}).div||"";
+  var h='<div class="pickh">Tap a division to register</div><div class="dvl">';
+  (e.divisions||[]).forEach(function(d){var s=spots(e,d),me=mine.indexOf(d.key)>=0,on=sel===d.key&&!me;
+    var cta=me?'<span class="tag ok">&#10003; Registered</span>':'<span class="dvgo">'+(on?'Close &#9650;':(s.full?'Join waitlist &#8250;':'Register &#8250;'))+'</span>';
+    h+='<div class="dvw'+(on?' on':'')+'" id="dv-'+esc(e.id)+'-'+esc(d.key)+'"><button type="button" class="dvc'+(me?' me':'')+'" data-act="pickdiv" data-ev="'+esc(e.id)+'" data-k="'+esc(d.key)+'"'+(me?' disabled':'')+'>'
+      +'<span class="dvn">'+esc(d.name)+divReq(d).replace('">· ','">')+'</span><span class="dvr"><span class="tag '+s.cls+'">'+esc(s.txt)+'</span>'+cta+'</span></button>'
+      +(on?'<div class="dvf">'+vForm(e)+'</div>':'')+'</div>';});
   return h+'</div>';
 }
 function vForm(e){
@@ -405,7 +431,8 @@ function vForm(e){
   var opts=(e.divisions||[]).filter(function(d){return mine.indexOf(d.key)<0;});
   if(!opts.length)return '<p class="sub" style="margin-top:12px">You\'re registered in every division of this event.</p>';
   var f=R.form[e.id]||{};var sel=f.div||"";
-  var h='<h3>Register a team</h3><label>Division</label><select data-f="div" data-ev="'+esc(e.id)+'"><option value="">Choose a division</option>'+opts.map(function(d){var s=spots(e,d);return '<option value="'+esc(d.key)+'"'+(sel===d.key?' selected':'')+'>'+esc(d.name)+' ('+esc(s.txt)+')</option>';}).join('')+'</select>';
+  if(!sel)return '';
+  var h='';
   var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';}
   if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
   var agree='<label class="chk wv"><input type="checkbox" data-f="waiver" data-ev="'+esc(e.id)+'"'+(f.waiver?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a>. I understand pickleball has a risk of injury and I play at my own risk. <span class="req">*</span></span></label>'+(R.ferr===e.id?'<p class="ferr">Tick the waiver box to register.</p>':'')+'<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
@@ -506,6 +533,8 @@ document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.dataset&&t
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(d&&d.wvok){R.wvok=t.checked;return;}if(d.f==="div"&&d.ev){R.form[d.ev]=R.form[d.ev]||{};R.form[d.ev].div=t.value;render();}});
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b||b.disabled)return;var a=b.dataset.act,id=b.dataset.id;
+  if(a==="pickdiv"){var pe=b.dataset.ev,pk=b.dataset.k,pf=R.form[pe]=R.form[pe]||{};pf.div=pf.div===pk?"":pk;R.ferr=null;R.cerr=null;render();
+    if(pf.div){var w=document.getElementById("dv-"+pe+"-"+pk);if(w&&w.scrollIntoView)setTimeout(function(){w.scrollIntoView({behavior:"smooth",block:"start"});},30);}return;}
   if(a==="copyinv"){var cv=b.dataset.v;try{navigator.clipboard.writeText(cv).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this message:",cv);}return;}
   if(a==="lfptu"){var ee=ev(b.dataset.ev),dd2=dv(ee,b.dataset.dv),rq=ratingOK(dd2,R.me);if(rq){say(rq);render();return;}R.tu=id;R.tuw=false;R.lfOpen=b.dataset.ev;render();return;}
   if(a==="wvsign"){if(!R.wvok){say("Tick the box to accept the waiver.");render();return;}var now=new Date().toISOString();sb.from("players").update({waiver_at:now}).eq("id",R.user.id).then(function(x){if(x&&x.error){say(errText(x.error));}else{R.me.waiver_at=now;say("Thanks! Your waiver is accepted.");}render();});return;}
