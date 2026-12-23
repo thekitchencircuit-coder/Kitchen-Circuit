@@ -35,6 +35,10 @@ a{color:var(--accent)}
 .sub{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
 .who{font-size:.8rem;color:var(--muted);text-align:right}
 .sbl{text-decoration:none}
+.hdl{display:flex;align-items:center;gap:14px;min-width:0}.hdl h1{line-height:1.15;font-size:1.5rem}.hdl h1 small{display:block;font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:0}
+.homelogo{flex:none;display:flex;flex-direction:column;align-items:center;text-decoration:none;border-radius:16px}.homelogo img{display:block;width:76px;height:76px;border-radius:50%;box-shadow:0 0 18px rgba(198,241,53,.28);transition:transform .15s}
+.homelogo span{margin-top:-12px;position:relative;padding:2px 10px;border-radius:999px;background:#c6f135;color:#0e1612;font-size:.75rem;font-weight:800;line-height:1.4;white-space:nowrap}.homelogo:hover img{transform:scale(1.05)}
+@media (max-width:640px){header{flex-wrap:wrap}.hdl{flex:1 0 100%}.hdrr{width:100%;flex-wrap:nowrap;justify-content:flex-start}.hdrr .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;order:3}}
 .sbbtn{display:block;text-align:center;margin:10px 0;padding:11px 12px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent);font-weight:800;text-decoration:none}.sbbtn:hover{background:rgba(88,194,138,.1)}
 .hdrr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .thm{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
@@ -126,7 +130,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Kitchen Circuit · Register</h1><div class="hdrr"><a class="thm sbl" href="https://thekitchencircuit.ca/">&#8962; Home</a><a class="thm sbl" href="/scores">&#127942; Scoreboard</a><div class="who" id="who"></div><button class="thm" id="thm" type="button" data-thm="1" aria-label="Change light or dark mode"></button></div></header>
+  <header><div class="hdl"><a class="homelogo" href="https://thekitchencircuit.ca/" aria-label="The Kitchen Circuit home page" title="Home"><img src="/img/logo-clean.png" alt="" width="76" height="76"><span>&#8962; Home</span></a><h1><small>Kitchen Circuit</small> Register</h1></div><div class="hdrr"><a class="thm sbl" href="/scores">&#127942; Scoreboard</a><div class="who" id="who"></div><button class="thm" id="thm" type="button" data-thm="1" aria-label="Change light or dark mode"></button></div></header>
   <div id="app"><p class="sub">Loading…</p></div>
   <div class="card pol" id="faq">
     <h2 style="margin:0 0 4px">Event-day FAQ</h2>
