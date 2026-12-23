@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Kitchen Circuit">
 <meta property="og:title" content="Register · Kitchen Circuit Jan 16-17, 2027">
-<meta property="og:description" content="Pickleball tournament at Zero Zero Pickleball, Richmond. ADVANCED (4.0-4.5) divisions, DUPR rated, plus MONEYBALL and OPEN divisions with cash prizes. Doubles, mixed, men's and women's singles. NR players welcome.">
+<meta property="og:description" content="Pickleball tournament at Zero Zero Pickleball, Richmond. ADVANCED (4.0-4.5) divisions, DUPR rated, plus NON-RATED DUPR 9 MONEYBALL and OPEN MONEYBALL divisions with cash prizes. Doubles, mixed, men's and women's singles. NR players welcome.">
 <meta property="og:url" content="https://thekitchencircuit.ca/register">
 <meta property="og:image" content="https://thekitchencircuit.ca/og-register.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -141,7 +141,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
     <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Yes. Every player needs a free DUPR account, because your DUPR ID is required to register, even if you don't have a rating yet. Create one at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app. Then tick <b>I'm NR</b> on your player profile and give your best self rating.</p></details>
-    <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. NON-RATED DUPR 9 MONEYBALL divisions are not DUPR rated and play for cash prizes: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0). NR players allowed. OPEN divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
+    <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. NON-RATED DUPR 9 MONEYBALL divisions are not DUPR rated and play for cash prizes: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0). NR players allowed. OPEN MONEYBALL divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
     <details><summary>How do I join your DUPR club?</summary><p>Players in our DUPR rated (ADVANCED) divisions must join <b>The Kitchen Circuit</b> club on DUPR so their matches can be submitted. It also lets you follow our events and club results: <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">open our DUPR club</a> and tap <b>Join</b>. You'll need to be signed in to DUPR. No account yet? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Create a free one</a>.</p></details>
   </div>
   <div class="card pol" id="policies">
@@ -317,7 +317,7 @@ function clubBox(chk,attr,err,pt){return '<div class="clubreq"><b>&#127942; DUPR
 function divReq(d){var lo=+d.pmin||0,hi=+d.pmax||0,s=[];
   if(lo||hi)s.push((isSolo(d)?"Singles ":"")+"DUPR "+(lo?lo.toFixed(2):"")+(lo&&hi?"–":hi?"up to ":"+")+(hi?hi.toFixed(2):"")+" or NR");
   else if(/open/i.test(d.name||""))s.push("No DUPR requirement · Not reported to DUPR · NR welcome · Cash prizes");
-  if(+d.max)s.push("team DUPR up to "+d.max);if(/moneyball/i.test(d.name||""))s.push("Not DUPR rated, cash prizes");
+  if(+d.max)s.push("team DUPR up to "+d.max);if(/moneyball/i.test(d.name||"")&&!/open/i.test(d.name||""))s.push("Not DUPR rated, cash prizes");
   return s.length?' <span class="sub">· '+esc(s.join(" · "))+'</span>':'';}
 function ratingOK(d,me){var lo=+d.pmin||0,hi=+d.pmax||0;if(!lo&&!hi)return null;var solo=isSolo(d),v=me&&(solo?me.dupr_singles:me.dupr_rating),k=solo?"singles":"doubles";
   if(v==null||v==="")return null; /* NR (not rated) players are welcome in every division */
