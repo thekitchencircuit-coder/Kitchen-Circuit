@@ -372,9 +372,9 @@ function infoHTML(t){
   String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();var m;
     if(!l){flush();return;}
     if(/subject to change|may change/i.test(l)){flush();dis.push('<div class="dis">'+lk(l)+'</div>');return;}
-    if((m=l.match(/^([^:]{1,34}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){
+    if((m=l.match(/^([^:]{1,44}):\s+(.+)$/))&&!/^https?$/i.test(m[1])){
       if(/^(price|fee|fees|cost|entry)$/i.test(m[1].trim())){price.push(m[2]);return;}
-      if(/ball/i.test(m[1])){ball.push(m[2]);return;}
+      if(/\bballs?\b/i.test(m[1])){ball.push(m[2]);return;}
       if(/division|dupr|rating/i.test(m[1])){dupr.push([m[1],m[2]]);return;}
       if(rows.length)flush();kv.push([m[1],m[2]]);return;}
     if((m=l.match(/^(.{1,30}?)\s+[-\u2013\u2014]\s+(.+)$/))){if(kv.length)flush();rows.push([m[1],m[2]]);return;}
