@@ -49,6 +49,7 @@ button.danger{color:var(--bad)}
 button:disabled{opacity:.55;cursor:default}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-size:1rem}
 .gbtn svg{width:20px;height:20px}
+.drclub a{font-weight:700}
 .wvneed{border:2px solid #e0a800}
 .gsibox{display:flex;justify-content:center;min-height:44px}
 .emor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:var(--muted);font-size:.85rem}.emor:before,.emor:after{content:"";flex:1;border-top:1px solid var(--line)}
@@ -136,6 +137,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
     <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Yes. Every player needs a free DUPR account, because your DUPR ID is required to register, even if you don't have a rating yet. Create one at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app. Then tick <b>I'm NR</b> on your player profile and give your best self rating.</p></details>
     <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) and DUPR 9 divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. DUPR 9: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0), with a cash prize for 1st place. NR players allowed. OPEN divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
+    <details><summary>How do I join your DUPR club?</summary><p>Join <b>The Kitchen Circuit</b> club on DUPR to follow our events and see club results: <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">open our DUPR club</a> and tap <b>Join</b>. You'll need to be signed in to DUPR. No account yet? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Create a free one</a>.</p></details>
   </div>
   <div class="card pol" id="policies">
     <details id="refund"><summary>Refund policy</summary>
@@ -172,7 +174,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     </details>
     <p class="hint">Questions about refunds, privacy or media: <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a></p>
   </div>
-  <p class="foot"><a href="/scores">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#waiver" data-pol="waiver">Waiver</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a> · <a href="#faq">FAQ</a><span id="igl"></span></p>
+  <p class="foot"><a href="/scores">Live scores</a> · <a href="#refund" data-pol="refund">Refund policy</a> · <a href="#privacy" data-pol="privacy">Privacy policy</a> · <a href="#waiver" data-pol="waiver">Waiver</a> · <a href="#media" data-pol="media">Photo &amp; video consent</a> · <a href="#faq">FAQ</a> · <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">DUPR club</a><span id="igl"></span></p>
 </div>
 <script>(function(){var IG="https://www.instagram.com/the.kitchen.circuit/";if(IG){document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("igl");if(s)s.innerHTML=' · <a href="'+IG+'" target="_blank" rel="noopener">Instagram</a>';});}})();
 document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("[data-pol]"):null;if(!a)return;var d=document.getElementById(a.dataset.pol);if(d){e.preventDefault();d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}});</script>
@@ -377,7 +379,7 @@ function infoHTML(t){
   if(price.length)h+='<div class="pricebig"><div class="pl">Price</div>'+price.join(", ").split(/\s*,\s*/).map(function(x){return '<div class="pv">'+esc(x).replace(/(\$\s?\d+(?:\.\d\d)?)/g,'<b>$1</b>')+'</div>';}).join('')+'<div class="pdisc">&#128184; <b>Play more, save more:</b> <b>$10 off</b> your 2nd event and <b>$5 off</b> your 3rd. Applied automatically.</div></div>';
   if(ball.length)h+='<div class="nk ballk"><img class="nki" src="pickleball.svg" alt="" width="34" height="34"><div><div class="nkl">Tournament ball</div><div class="nkv">'+lk(ball.join(", "))+'</div></div></div>';
   if(dupr.length)h+='<div class="nk duprk"><div class="nkl">DUPR requirements</div>'+dupr.map(function(r){var open=/open/i.test(r[0]+" "+r[1])&&!/4\.0/.test(r[0]),nr=!r[0]&&/\bNR\b|not rated/i.test(r[1]);
-      return '<div class="dr'+(open?' dro':nr?' drn':'')+'">'+(r[0]?'<b>'+lk(r[0])+'</b>':'')+'<span>'+lk(r[1].charAt(0).toUpperCase()+r[1].slice(1))+'</span></div>';}).join('')+'</div>';
+      return '<div class="dr'+(open?' dro':nr?' drn':'')+'">'+(r[0]?'<b>'+lk(r[0])+'</b>':'')+'<span>'+lk(r[1].charAt(0).toUpperCase()+r[1].slice(1))+'</span></div>';}).join('')+'<div class="dr drclub"><span>&#127942; <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">Join The Kitchen Circuit club on DUPR</a></span></div></div>';
   h+=det.join('');
   if(fmt.length)h+='<div class="fmtsec"><div class="fmth">Format</div>'+fmt.join('')+'</div>';
   if(fmt.length&&!dis.length)dis.push('<div class="dis">Format is subject to change depending on registrations.</div>');
