@@ -293,7 +293,7 @@ function shareFor(r,who){var e=ev(r.event_id),d=dv(e,r.division),pi=payInfo(e||{
   var nr=who==="me"?myNR(r):[r.partner_n,r.partner_rk],off=active(r)?discFor(nr[0],nr[1]):0;return {base:pi.amt,off:off,amt:pi.amt-off};}
 /* everything this player still needs to e-transfer, across all events */
 function payPlan(){var lines=[],total=0,email="",parts=[],ids=[],sent=0;
-  R.regs.filter(function(r){return active(r)&&!r.paid;}).forEach(function(r){var e=ev(r.event_id)||{},d=dv(e,r.division)||{},solo=isSolo(d),pi=payInfo(e,d);
+  R.regs.filter(function(r){return r.role!=="invite"&&r.status==="pending"&&!r.paid;}).forEach(function(r){var e=ev(r.event_id)||{},d=dv(e,r.division)||{},solo=isSolo(d),pi=payInfo(e,d);
     if(pi.email&&!email)email=pi.email;
     var other=r.pays_both&&r.pays_both!==r.me,mine=r.pays_both&&r.pays_both===r.me;
     if(other){lines.push({r:r,e:e,d:d,covered:true});return;}
@@ -314,16 +314,16 @@ function payTotalBox(){var P=payPlan();if(!P.lines.length)return '';var me=(R.me
   if(!P.ids.length)return h+'<div class="paynote">Nothing to pay: your partner is covering your spot.</div></div>';
   if(P.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(P.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(P.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+P.parts.join(" + "))+'</div>';
-  h+=P.allSent?'<div class="paysent">&#9989; You told us you sent it. We\'ll mark you paid once it arrives.</div>':'<div class="acts"><button class="pri" data-act="paysentall" data-ids="'+P.ids.join(",")+'">I\'ve sent my e-transfer of $'+P.total+'</button></div>';
+  h+=P.allSent?'<div class="paysent">&#9989; You told us you sent it. We\'ll contact you if it doesn\'t arrive.</div>':'<div class="acts"><button class="pri" data-act="paysentall" data-ids="'+P.ids.join(",")+'">I\'ve sent my e-transfer of $'+P.total+'</button></div>';
   h+='<div class="paynote">Multi-event discount applies automatically: <b>$10 off your 2nd event</b> and <b>$5 off your 3rd</b>. Paying for your partner? Tick the box on that team below and their share is added.</div></div>';
   return h;}
 function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
-  var h='<div class="paybig"><div class="payh">&#128176; Payment needed to hold your spot</div>';
+  var h='<div class="paybig"><div class="payh">&#128176; Payment needed to keep your spot</div>';
   if(pi.amt!=null)h+='<div class="payamt">$'+pi.amt+(pi.solo?'':' <span>per player</span>')+'</div>'+(pi.solo?'':'<div class="paysub">$'+(pi.amt*2)+' for your team</div>');
   if(pi.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(pi.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(pi.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+(d.name||"")+(e.date?" · "+addDays(e.date,0):""))+'</div>';
-  h+=r.pay_sent_at?'<div class="paysent">&#9989; You told us you sent it on '+esc(new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'. We\'ll mark you paid once it arrives.</div>':'<div class="acts"><button class="pri" data-act="paysent" data-id="'+esc(r.id)+'">I\'ve sent my e-transfer</button></div>';
-  h+='<div class="paynote">Your spot is held once we receive payment. This box goes away once we mark you as paid.</div>';
+  h+=r.pay_sent_at?'<div class="paysent">&#9989; You told us you sent it on '+esc(new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'. We\'ll contact you if it doesn\'t arrive.</div>':'<div class="acts"><button class="pri" data-act="paysent" data-id="'+esc(r.id)+'">I\'ve sent my e-transfer</button></div>';
+  h+='<div class="paynote">You\'re on the roster. Please send your payment to keep your spot.</div>';
   return h+'<details class="paydet"><summary>Full payment details</summary><div class="pay">'+esc(e.pay)+'</div></details></div>';}
 function isRated(d){return !!d&&/advanced/i.test(d.name||"");}
 function clubBox(chk,attr,err,pt){return '<div class="clubreq"><b>&#127942; DUPR rated division: join our DUPR club</b><p>To get your matches submitted to DUPR, every player must be a member of <b>The Kitchen Circuit</b> club on DUPR. <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">Open the club on DUPR</a> and tap <b>Join</b>.'+(pt?' Your partner needs to join too.':'')+'</p><label class="chk"><input type="checkbox" '+attr+(chk?' checked':'')+'> <span>I\'ve joined The Kitchen Circuit DUPR club. <span class="req">*</span></span></label>'+(err?'<p class="ferr">Join our DUPR club and tick the box to continue.</p>':'')+'</div>';}
@@ -470,7 +470,7 @@ function statusTag(r){
   if(r.status==="waitlist")return '<span class="tag warn">Waitlist</span>';
   if(r.status==="confirmed")return '<span class="tag ok">Confirmed</span>';
   if(!r.accepted&&!regSolo(r))return '<span class="tag warn">Waiting for partner</span>';
-  return r.paid?'<span class="tag ok">Paid · confirming</span>':'<span class="tag warn">Payment due</span>';
+  return r.paid?'<span class="tag ok">Paid</span>':r.pay_sent_at?'<span class="tag ok">Payment sent</span>':'<span class="tag warn">Payment due</span>';
 }
 function vRegs(){
   var inv=R.regs.filter(function(r){return r.role==="invite";}),mine=R.regs.filter(function(r){return r.role!=="invite";});
@@ -547,8 +547,8 @@ document.addEventListener("click",function(e){
     R.lfOpen=evid2;rpc("lfp_add",{p_event:evid2,p_div:ff.div,p_note:ff.note||""},"You're on the list! Players can now team up with you.").then(function(ok){if(ok)R.lf[evid2]={};});return;}
   if(a==="paysentall"){var ids=(b.dataset.ids||"").split(",").filter(Boolean);R.busy=true;render();
     ids.reduce(function(p,x){return p.then(function(ok){return ok===false?false:sb.rpc("mark_pay_sent",{p_id:x}).then(function(r){if(r.error){say(errText(r.error));return false;}return true;});});},Promise.resolve(true))
-      .then(function(ok){R.busy=false;if(ok)say("Thanks! We'll mark you paid once your e-transfer arrives.",true);return load();});return;}
-  if(a==="paysent"){rpc("mark_pay_sent",{p_id:id},"Thanks! We'll mark you paid once your e-transfer arrives.");return;}
+      .then(function(ok){R.busy=false;if(ok)say("Thanks! We'll contact you if your e-transfer doesn't arrive.",true);return load();});return;}
+  if(a==="paysent"){rpc("mark_pay_sent",{p_id:id},"Thanks! We'll contact you if your e-transfer doesn't arrive.");return;}
   if(a==="copypay"){var v=b.dataset.v;try{navigator.clipboard.writeText(v).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy";},1500);});}catch(x){prompt("Copy this email:",v);}return;}
   if(a!=="wd")R.confirm=null;
   if(a==="google"){var back=location.origin+location.pathname;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:back,queryParams:{prompt:"select_account"}}}).then(function(r){if(r.error){say(errText(r.error));render();}});}
