@@ -842,11 +842,11 @@ function tbl(pool,adv){
   });
   return h+'</table>';
 }
-/* division filter chips, shared by Scores, Standings and Playoffs */
+/* division filter chips, shared by Scores, Standings, Playoffs and Teams */
 function divOK(di){return !F.div||F.div===CFG.divs[di].name;}
 function divChips(){
-  if(CFG.divs.length<2)return '';
   if(F.div&&DIVN.indexOf(F.div)<0)F.div="";
+  if(CFG.divs.length<2)return '';
   return '<div class="dchips">'+[""].concat(DIVN).map(function(n){return '<button class="dchip'+(F.div===n?' on':'')+(n&&dkn(n)?' dc-'+dkn(n):'')+'" data-dchip="'+esc(n)+'">'+(n?esc(n):'All divisions')+'</button>';}).join('')+'</div>';
 }
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-dchip]"):null;if(!t)return;F.div=t.dataset.dchip;lsSet("kc_div",F.div||null);render();window.scrollTo(0,0);});
@@ -1335,15 +1335,15 @@ function vPlayerView(){
   return h+'</div>';
 }
 function vTeams(){
-  var all=[];Object.keys(POOLS).forEach(function(p){all=all.concat(POOLS[p]);});
+  var chips=divChips(),fdn=F.div?esc(F.div):'',all=[];Object.keys(POOLS).forEach(function(p){if(divOK(PDIV[p]))all=all.concat(POOLS[p]);});
   var nin=all.filter(function(t){return S.c[t];}).length,pin2=0,ptot=0;all.forEach(function(t){var c=cpOf(t),one=sgl(t);pin2+=(c[0]?1:0)+(!one&&c[1]?1:0);ptot+=one?1:2;});
-  var h='<div class="cki'+(nin===all.length?' done':'')+'">Check-in: <b>'+nin+' of '+all.length+'</b> teams &middot; <b>'+pin2+' of '+ptot+'</b> players</div>';
+  var h=chips+'<div class="cki'+(nin===all.length?' done':'')+'">'+(fdn?fdn+' check-in':'Check-in')+': <b>'+nin+' of '+all.length+'</b> teams &middot; <b>'+pin2+' of '+ptot+'</b> players</div>';
   h+='<input type="search" class="srch" data-srch="1" value="'+esc(SEARCH)+'" placeholder="Search by player, team or code (e.g. A3)" aria-label="Search teams">';
-  h+='<div class="txb" style="margin:6px 0 8px"><button class="cp" data-ckall="1">Check in all</button><button class="cp" data-ckall="0">Uncheck all</button></div>';
+  h+='<div class="txb" style="margin:6px 0 8px"><button class="cp" data-ckall="1">Check in all'+(fdn?' '+fdn:'')+'</button><button class="cp" data-ckall="0">Uncheck all'+(fdn?' '+fdn:'')+'</button></div>';
   if(MVMSG)h+='<div class="mvmsg">'+MVMSG.t+(MVMSG.u?' <button class="cp" data-mvundo="'+MVMSG.u+'">Undo</button>':'')+(MVMSG.bu&&BALUNDO?' <button class="cp" data-balundo="1">Undo</button>':'')+'</div>';
-  h+='<p class="sub">Tick each player as they arrive. A team is checked in when both players are. Type player names in the boxes; they show everywhere. Phone numbers are for texts and only you can see them.</p><p class="sub" id="nores" style="display:none">No team matches that search.</p>';
+  h+='<p class="sub">Tick each player as they arrive. A team is checked in when both players are. Type player names in the boxes; they show everywhere. Phone numbers are for texts and only you can see them.</p><p class="sub" id="nores" style="display:none">No team'+(fdn?' in '+fdn:'')+' matches that search.</p>';
   var lastDi=-1;
-  Object.keys(POOLS).forEach(function(p){
+  Object.keys(POOLS).forEach(function(p){if(!divOK(PDIV[p]))return;
     var pc=POOLS[p].filter(function(t){return S.c[t];}).length,av=poolAvg(p);
     if(PDIV[p]!==lastDi){lastDi=PDIV[p];var dav=divAvgs(lastDi);h+='<div class="drbar"><b>'+esc(DIVN[lastDi])+'</b> team DUPR by pool: '+dav+' <button class="cp" data-bal="'+lastDi+'">Balance pools by DUPR</button></div>';}
     h+='<div class="pw"><h3>'+esc(DIVN[PDIV[p]])+', Pool '+p+' <span class="pc">'+pc+' of '+POOLS[p].length+' checked in'+(av?' &middot; avg DUPR '+av.a.toFixed(2)+(av.n<POOLS[p].filter(hasTeam).length?' ('+av.n+' entered)':''):'')+'</span></h3><div class="tg">';
@@ -1429,7 +1429,7 @@ function wwl(){if(!db){save();return;}var v=JSON.parse(JSON.stringify(S.wl||{}))
 function setWL(di,arr){S.wl=Object.assign({},S.wl||{});if(arr.length)S.wl[di]=arr;else delete S.wl[di];wwl();}
 function vWait(){
   var h='<h2 class="dvh">Waitlists</h2><p class="sub">Add teams waiting for a spot. They show on the Roster under their division. <b>Move in</b> puts a team into the first open spot in that division.</p>';
-  CFG.divs.forEach(function(d,di){
+  CFG.divs.forEach(function(d,di){if(!divOK(di))return;
     var wl=WL(di),sp=openSpot(di);
     h+='<div class="wlb"><h3>'+esc(d.name)+' <span class="pc">'+(wl.length?wl.length+' waiting':'none waiting')+(sp?' &middot; open spot '+sp:' &middot; division full')+'</span></h3>';
     wl.forEach(function(x,i){
@@ -2327,7 +2327,7 @@ document.addEventListener("click",function(e){
   else if(t.dataset&&t.dataset.undo&&canEdit){S.mv=Object.assign({},S.mv);delete S.mv[t.dataset.undo];wmv();render();}
   else if(t.dataset&&t.dataset.txm){TXM=t.dataset.txm;render();}
   else if(t.dataset&&t.dataset.lv!==undefined&&canEdit){S.lv={open:t.dataset.lv==="1"};wlv();render();}
-  else if(t.dataset&&t.dataset.ckall!==undefined&&canEdit){var on=t.dataset.ckall==="1",c={};if(on)Object.keys(POOLS).forEach(function(p){POOLS[p].forEach(function(x){c[x]=true;});});S.c=c;var cpx={};if(on)Object.keys(c).forEach(function(x){cpx[x]=[true,true];});S.cp=cpx;dc=1;wc();render();}
+  else if(t.dataset&&t.dataset.ckall!==undefined&&canEdit){/* only the division being shown */var on=t.dataset.ckall==="1",c=Object.assign({},S.c),cpx=Object.assign({},S.cp);Object.keys(POOLS).forEach(function(p){if(divOK(PDIV[p]))POOLS[p].forEach(function(x){if(on){c[x]=true;cpx[x]=[true,true];}else{delete c[x];delete cpx[x];}});});S.c=c;S.cp=cpx;dc=1;wc();render();}
   else if(t.dataset&&t.dataset.adddv&&canEdit){if(!DRAFT)DRAFT=mkDraft();DRAFT.divs.push({name:"New division",pools:2,size:5,adv:3});render();}
   else if(t.dataset&&t.dataset.rmdv&&canEdit){if(!DRAFT)DRAFT=mkDraft();DRAFT.divs.splice(+t.dataset.rmdv,1);render();}
   else if(t.dataset&&t.dataset.savecfg&&canEdit){if(!DRAFT)DRAFT=mkDraft();if(!anyScore()&&!fmtErrors(DRAFT).length){saveCfg();ST="Format saved.";render();}else render();}
