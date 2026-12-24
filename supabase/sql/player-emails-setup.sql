@@ -114,29 +114,45 @@ create or replace function public.pm_row(k text, v text) returns text language s
   select '<tr><td style="padding:5px 14px;color:#55625a;width:96px;vertical-align:top">' || k || '</td><td style="padding:5px 14px">' || v || '</td></tr>'
 $$;
 
+-- division name for people: 'MD DUPR 9 MONEYBALL' -> 'Men''s Doubles DUPR 9 Moneyball'
+create or replace function public.pm_div(n text) returns text language sql immutable as $$
+  select regexp_replace(regexp_replace(regexp_replace(replace(replace(initcap(lower(coalesce(n, ''))), '''S', '''s'), 'Dupr', 'DUPR'),
+    '^Md\y', 'Men''s Doubles'), '^Wd\y', 'Women''s Doubles'), '^Mxd\y', 'Mixed Doubles')
+$$;
+
 -- the partner invite (also used for reminders from the Sign-ups tab)
 create or replace function public.pm_invite(r registrations, p_reminder boolean) returns void
 language plpgsql security definer set search_path = public as $$
-declare f record; wl boolean := r.status = 'waitlist'; body text;
+declare f record; wl boolean := r.status = 'waitlist'; body text; dn text; dv jsonb; rules text; signup text;
 begin
   f := public.pm_facts(r);
+  dn := public.pm_div(f.dname);
+  select x into dv from events e, jsonb_array_elements(coalesce(e.divisions, '[]'::jsonb)) x where e.id = r.event_id and x ->> 'key' = r.division limit 1;
+  signup := '<a href="https://dashboard.dupr.com/signup" style="color:#2f7a12">dashboard.dupr.com/signup</a>';
+  rules := case
+    when f.rating is null then 'This division has no DUPR requirement and isn''t reported to DUPR. NR (not rated)? You don''t need a DUPR ID, just give an honest self rating on your profile.'
+    -- a rating limit but cash prizes (DUPR 9 Moneyball): not reported, and NR players self rate instead of giving a DUPR ID
+    when f.dname ~* 'moneyball' then 'This is a cash prize division and isn''t reported to DUPR.'
+      || coalesce(' Max DUPR ' || public.pm_num(nullif(nullif(dv ->> 'pmax', ''), '0')::numeric) || ' per player', '')
+      || coalesce(', team total up to ' || public.pm_num(nullif(nullif(dv ->> 'max', ''), '0')::numeric), '') || '.'
+      || '</p><p style="margin:10px 0 4px;font-size:14px"><strong>NR (not rated)?</strong> You don''t need a DUPR ID. Tick "I''m NR" on your profile and give an honest <strong>self rating</strong>, which helps us balance the pools. Rated players need to enter their DUPR ID.'
+    else 'This division is DUPR rated: ' || public.pm_esc(f.rating) || ' per player. NR (not rated) players are welcome too, but every player in this division needs a DUPR ID. Free account: ' || signup
+      || '</p><p style="margin:10px 0 4px;font-size:14px"><strong>Join our DUPR club</strong> before you accept, so your matches can be submitted: <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" style="color:#2f7a12">The Kitchen Circuit on DUPR</a>' end;
   if not f.solo and r.p2 is null and coalesce(r.partner_email, '') <> '' and lower(r.partner_email) <> lower(coalesce(f.e1, '')) then
     body := '<p style="margin:0 0 12px">Hi ' || public.pm_esc(case when coalesce(r.partner_name, '') <> '' then public.pm_first(r.partner_name) else 'there' end) || ',</p>'
       || '<p style="margin:0 0 14px"><strong>' || public.pm_esc(coalesce(nullif(f.n1, ''), 'A player')) || '</strong> registered you as their partner for <strong>'
-      || public.pm_esc(f.dname) || '</strong> at the ' || public.pm_esc(f.ev_name)
+      || public.pm_esc(dn) || '</strong> at the ' || public.pm_esc(f.ev_name)
       || coalesce(' on <strong>' || public.pm_esc(f.ev_when) || '</strong>', '') || coalesce(' at ' || public.pm_esc(split_part(f.venue, ',', 1)), '') || '.'
       || case when wl then ' The team is on the <strong>waitlist</strong> for now.' else '' end || '</p>'
       || case when p_reminder then '<p style="margin:0 0 12px"><strong>Your spot isn''t locked in yet.</strong> You still need to accept the invite.</p>' else '' end
       || '<p style="margin:0 0 6px">To lock in your spot:</p><ol style="margin:0 0 14px;padding-left:20px">'
       || '<li>Tap the button below and <strong>sign in with this email address</strong> (' || public.pm_esc(lower(r.partner_email)) || '), using Google or an emailed code.</li>'
-      || '<li>Fill in your player profile (name, phone, DUPR ID).</li><li>Tap <strong>Accept</strong> under Team invites.</li></ol>'
+      || '<li>Fill in your player profile (name, phone, ' || case when f.rating is not null and f.dname !~* 'moneyball' then 'DUPR ID' else 'and your DUPR ID or a self rating if you''re NR' end || ').</li><li>Tap <strong>Accept</strong> under Team invites.</li></ol>'
       || public.pm_button('Accept invite')
       || case when wl or f.amt is null then '' else '<p style="margin:14px 0 6px;font-size:14px">Your share is <strong>$' || f.amt || '</strong>. Your partner can pay for both of you, or you can e-transfer your own share after accepting.</p>' end
-      || case when f.rating is null then '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">This division has no DUPR requirement and isn''t reported to DUPR.</p>'
-         else '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">This division is DUPR rated: ' || public.pm_esc(f.rating) || ' per player. Not rated? You''re welcome too, but you''ll need a free DUPR account: '
-           || '<a href="https://dashboard.dupr.com/signup" style="color:#2f7a12">dashboard.dupr.com/signup</a></p>' end
+      || '<p style="margin:10px 0 4px;font-size:14px;color:#55625a">' || rules || '</p>'
       || '<p style="margin:12px 0 0;font-size:13px;color:#55625a">Not expecting this? You can ignore it. Nothing happens until you accept.</p>';
-    perform public.pm_send(array[r.partner_email], case when p_reminder then 'Reminder: ' else '' end || coalesce(nullif(f.n1, ''), 'A player') || ' registered you for ' || f.dname
+    perform public.pm_send(array[r.partner_email], case when p_reminder then 'Reminder: ' else '' end || coalesce(nullif(f.n1, ''), 'A player') || ' registered you for ' || dn
       || coalesce(' · ' || to_char((select date from events where id = r.event_id), 'Dy Mon FMDD'), ''), public.pm_wrap(body));
   end if;
 end $$;

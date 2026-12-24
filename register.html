@@ -153,7 +153,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>How do I know when and where I'm playing?</summary><p>Follow the live scoreboard for your event. It shows your court and your next match. We'll also text you if your match is up or there's a delay.</p></details>
     <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
-    <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Yes. Every player needs a free DUPR account, because your DUPR ID is required to register, even if you don't have a rating yet. Create one at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app. Then tick <b>I'm NR</b> on your player profile and give your best self rating.</p></details>
+    <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Only for the ADVANCED divisions. They're DUPR rated, so every player needs a free DUPR account and DUPR ID, even without a rating yet. For DUPR 9 MONEYBALL and OPEN MONEYBALL, NR players don't need a DUPR ID: tick <b>I'm NR</b> on your player profile and give an honest self rating, which we use to balance the pools. Players who have a DUPR rating always need to enter their DUPR ID.</p><p>To get an account, sign up at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app.</p></details>
     <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. DUPR 9 MONEYBALL divisions are not reported to DUPR and play for cash prizes: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0). NR players allowed. OPEN MONEYBALL divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
     <details><summary>How do I join your DUPR club?</summary><p>Players in our DUPR rated (ADVANCED) divisions must join <b>The Kitchen Circuit</b> club on DUPR so their matches can be submitted. It also lets you follow our events and club results: <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">open our DUPR club</a> and tap <b>Join</b>. You'll need to be signed in to DUPR. No account yet? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Create a free one</a>.</p></details>
   </div>
@@ -254,7 +254,12 @@ function vEmailIn(){var m=R.em,h='<div class="emor"><span>or</span></div>';
   if(m.step==="code"){h+='<p class="sub" style="margin:0 0 8px">We sent a sign-in code to <b>'+esc(m.email)+'</b>. It can take a minute, and check your spam or junk folder.</p><label>Code<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" data-em="code" value="'+esc(m.code)+'" placeholder="6-digit code"></label><button class="pri" data-act="emverify"'+(m.busy?' disabled':'')+'>Sign in</button><div class="emlinks"><button class="lnk" data-act="emsend"'+(m.busy?' disabled':'')+'>Send a new code</button> · <button class="lnk" data-act="emback">Use a different email</button></div>';}
   else h+='<label>Email<input type="email" autocomplete="email" data-em="email" value="'+esc(m.email)+'" placeholder="you@icloud.com"></label><button class="ebtn" data-act="emsend"'+(m.busy?' disabled':'')+'>Email me a sign-in code</button><p class="sub" style="margin:6px 0 0">Works with any email: iCloud, Outlook, Yahoo, Shaw, work email. Use the same email your partner will invite.</p>';
   return h;}
-function profileDone(){return R.me&&R.me.name&&R.me.dupr_id;}
+/* worked out when the profile loads, so the form doesn't close while someone is still filling it in */
+function profileDone(){return !!R.pdone;}
+function hasID(m){return !!String((m&&m.dupr_id)||"").trim();}
+/* NR players only need a DUPR ID for the DUPR rated (Advanced) divisions; anyone with a rating always needs one */
+function noID(d){return isRated(d)&&!hasID(R.me);}
+var NOID="Advanced divisions are DUPR rated, so you need a DUPR ID. Tap Edit profile to add yours. No account yet? Create a free one at dashboard.dupr.com/signup.";
 /* NR = no DUPR rating for that format; they give a self rating instead. Older profiles with no rating count as NR. */
 function isNR(m,kind){var f=m["nr_"+kind];if(f===true||f===false)return f;var r=m[kind==="d"?"dupr_rating":"dupr_singles"];return !m._new&&(r==null||r==="");}
 function say(t,ok){R.msg={t:t,ok:!!ok};}
@@ -271,6 +276,7 @@ function load(){
       R.me=res[1].data||null;R.regs=(res[2]&&res[2].data)||[];
       if(!R.me){var md=R.user.user_metadata||{};R.me={id:R.user.id,email:R.user.email,name:md.full_name||md.name||"",phone:"",dupr_id:"",dupr_rating:null,dupr_singles:null,_new:true};}
     }else{R.me=null;R.regs=[];}
+    R.pdone=!!(R.me&&!R.me._new&&R.me.name&&(hasID(R.me)||(isNR(R.me,"d")&&isNR(R.me,"s"))));
     return Promise.all(R.events.map(function(e){return Promise.all([sb.rpc("reg_counts",{p_event:e.id}).then(function(c){var m={};(c.data||[]).forEach(function(x){m[x.division]=x;});R.counts[e.id]=m;}),
       R.user?sb.rpc("event_roster",{p_event:e.id}).then(function(x){R.roster[e.id]=x.error?null:(x.data||[]);},function(){R.roster[e.id]=null;}):Promise.resolve(),
       R.user?sb.rpc("lfp_list",{p_event:e.id}).then(function(x){R.lfp[e.id]=x.error?null:(x.data||[]);},function(){R.lfp[e.id]=null;}):Promise.resolve()]);}));
@@ -433,7 +439,7 @@ function vForm(e){
   var f=R.form[e.id]||{};var sel=f.div||"";
   if(!sel)return '';
   var h='';
-  var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';}
+  var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';if(noID(d))h+='<p class="hint" style="color:var(--bad)">'+esc(NOID)+'</p>';}
   if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
   var agree='<label class="chk wv"><input type="checkbox" data-f="waiver" data-ev="'+esc(e.id)+'"'+(f.waiver?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a>. I understand pickleball has a risk of injury and I play at my own risk. <span class="req">*</span></span></label>'+(R.ferr===e.id?'<p class="ferr">Tick the waiver box to register.</p>':'')+'<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
   if(isRated(d))agree=clubBox(f.club,'data-f="club" data-ev="'+esc(e.id)+'"',R.cerr===e.id,!isSolo(d))+agree;
@@ -453,14 +459,14 @@ function vProfile(){
   h+='<label>Full name'+req+'</label><input data-p="name"'+bad("name")+' value="'+esc(m.name)+'" autocomplete="name">'+er("name");
   h+='<label>Phone number'+req+'</label><input type="tel" data-p="phone"'+bad("phone")+' value="'+esc(m.phone)+'" placeholder="e.g. 604-555-1234" autocomplete="tel">'+er("phone");
   h+='<p class="hint">We text you on event day if your match is up or there\'s a delay.</p>';
-  h+='<label>DUPR ID'+req+'</label><p class="hint" style="margin:0 0 4px">Required for every player, including NR. No DUPR account? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Sign up free at dashboard.dupr.com/signup</a>.</p><input data-p="dupr_id"'+bad("dupr_id")+' value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off">'+er("dupr_id");
+  h+='<label>DUPR ID'+(isNR(m,"d")&&isNR(m,"s")?' (optional if NR)':req)+'</label><p class="hint" style="margin:0 0 4px">Required if you have a DUPR rating, and for everyone in the Advanced divisions. NR in other divisions? Leave it blank and give a self rating below. No DUPR account? <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">Sign up free at dashboard.dupr.com/signup</a>.</p><input data-p="dupr_id"'+bad("dupr_id")+' value="'+esc(m.dupr_id)+'" placeholder="e.g. ABC123" autocomplete="off">'+er("dupr_id");
   var rbox=function(kind,lab){var rk=kind==="d"?"dupr_rating":"dupr_singles",nk="nr_"+kind,sk="self_"+kind,nr=isNR(m,kind),
       x='<div class="rbox">'+(nr?'':'<label>DUPR '+lab+' rating'+req+'</label>');
     if(nr)x+='<label>Self rating ('+lab+')'+req+'</label><input data-p="'+sk+'"'+bad(sk)+' inputmode="decimal" value="'+esc(m[sk]==null?"":m[sk])+'" placeholder="e.g. 3.75" autocomplete="off">'+er(sk);
     else x+='<input data-p="'+rk+'"'+bad(rk)+' inputmode="decimal" value="'+esc(m[rk]==null?"":m[rk])+'" placeholder="e.g. 4.25" autocomplete="off">'+er(rk);
     return x+'<label class="chk"><input type="checkbox" data-p="'+nk+'"'+(nr?' checked':'')+'> I\'m NR (not rated)</label></div>';};
   h+='<div class="row2">'+rbox("d","doubles")+rbox("s","singles")+'</div>';
-  h+='<p class="hint">Find your ratings and DUPR ID (the short code under your name) in the DUPR app. Not rated yet? Tick <b>I\'m NR</b> and give your best self rating. NR players are welcome in every division.</p>';
+  h+='<p class="hint">Find your ratings and DUPR ID (the short code under your name) in the DUPR app. Not rated yet? Tick <b>I\'m NR</b> and give an honest self rating. We use it to balance the pools. NR players are welcome in every division.</p>';
   h+='<p class="hint">Signed in as '+esc(R.user.email)+'.</p>';
   return h+'<div class="acts"><button class="pri" data-act="saveprof"'+(R.busy?' disabled':'')+'>Save profile</button>'+(first?'':'<button data-act="cancelprof">Cancel</button>')+'</div></div>';
 }
@@ -498,13 +504,13 @@ function render(){
   var h='';if(R.msg)h+='<div class="msg '+(R.msg.ok?'ok':'bad')+'">'+esc(R.msg.t)+'</div>';
   if(!R.loaded){document.getElementById("app").innerHTML='<p class="sub">Loading…</p>';return;}
   if(!R.user){
-    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google'+(emailOn()?' or your email':'')+' to set up your player profile, register a team and invite your partner. No new password needed.</p>'+gBtn()+''+(emailOn()?vEmailIn():'')+'<div class="note" style="margin-top:12px"><b>DUPR ID required after sign in.</b> Non-rated players, please register for a free DUPR account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
+    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google'+(emailOn()?' or your email':'')+' to set up your player profile, register a team and invite your partner. No new password needed.</p>'+gBtn()+''+(emailOn()?vEmailIn():'')+'<div class="note" style="margin-top:12px"><b>Have your DUPR ID ready if you\'re rated.</b> NR (not rated) players can give a self rating instead, except in the Advanced divisions, where everyone needs a DUPR ID. Free account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
     h+=R.events.length?R.events.map(function(e){return vEvent(e,false);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
   }else{
     if(!profileDone()||R.editProfile)h+=vProfile();
     h+=vRegs();
     if(profileDone()){
-      if(!R.editProfile)h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>'+esc(R.me.name)+'</b><div class="sub" style="margin:0">DUPR '+esc(R.me.dupr_id)+' · Doubles '+esc(isNR(R.me,"d")?'NR'+(R.me.self_d!=null?' (self '+R.me.self_d+')':''):R.me.dupr_rating)+' · Singles '+esc(isNR(R.me,"s")?'NR'+(R.me.self_s!=null?' (self '+R.me.self_s+')':''):R.me.dupr_singles)+(R.me.phone?' · '+esc(R.me.phone):'')+'</div>'+(R.me.phone?'':'<div class="hint" style="color:var(--bad);margin:2px 0 0">Add your phone number so we can text you on event day.</div>')+'</div><button class="sm" data-act="editprof">Edit profile</button></div>';
+      if(!R.editProfile)h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>'+esc(R.me.name)+'</b><div class="sub" style="margin:0">'+(hasID(R.me)?'DUPR '+esc(R.me.dupr_id):'No DUPR ID')+' · Doubles '+esc(isNR(R.me,"d")?'NR'+(R.me.self_d!=null?' (self '+R.me.self_d+')':''):R.me.dupr_rating)+' · Singles '+esc(isNR(R.me,"s")?'NR'+(R.me.self_s!=null?' (self '+R.me.self_s+')':''):R.me.dupr_singles)+(R.me.phone?' · '+esc(R.me.phone):'')+'</div>'+(R.me.phone?'':'<div class="hint" style="color:var(--bad);margin:2px 0 0">Add your phone number so we can text you on event day.</div>')+'</div><button class="sm" data-act="editprof">Edit profile</button></div>';
       h+=R.events.length?R.events.map(function(e){return vEvent(e,true);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
     }
   }
@@ -569,12 +575,12 @@ document.addEventListener("click",function(e){
       return {nr:nr,v:raw===""||isNaN(+raw)?null:+raw};}
     if(!String(m.name||"").trim())E.name="Enter your full name.";
     if(String(m.phone||"").replace(/[^0-9]/g,"").length<10)E.phone="Enter your phone number (10 digits).";
-    if(!String(m.dupr_id||"").trim())E.dupr_id="Enter your DUPR ID. You need one to play in DUPR events.";
+    if(!hasID(m)&&!(isNR(m,"d")&&isNR(m,"s")))E.dupr_id="Enter your DUPR ID, or tick I'm NR for both doubles and singles.";
     var rd=rat("d","doubles"),rs=rat("s","singles");
     R.perr=E;var ks=Object.keys(E);
     if(ks.length){say("Please fill in all required fields (marked *).");render();var f=document.querySelector('[data-p="'+ks[0]+'"]');if(f){f.scrollIntoView({block:"center"});f.focus();}return;}
     R.busy=true;render();
-    var row={id:R.user.id,email:R.user.email,name:String(m.name).trim().slice(0,60),phone:String(m.phone||"").trim().slice(0,30),dupr_id:String(m.dupr_id).trim().toUpperCase().slice(0,20),dupr_rating:rd.nr?null:rd.v,dupr_singles:rs.nr?null:rs.v,nr_d:rd.nr,self_d:rd.nr?rd.v:null,nr_s:rs.nr,self_s:rs.nr?rs.v:null,updated_at:new Date().toISOString()};
+    var row={id:R.user.id,email:R.user.email,name:String(m.name).trim().slice(0,60),phone:String(m.phone||"").trim().slice(0,30),dupr_id:String(m.dupr_id||"").trim().toUpperCase().slice(0,20),dupr_rating:rd.nr?null:rd.v,dupr_singles:rs.nr?null:rs.v,nr_d:rd.nr,self_d:rd.nr?rd.v:null,nr_s:rs.nr,self_s:rs.nr?rs.v:null,updated_at:new Date().toISOString()};
     sb.from("players").upsert(row).then(function(r){
       if(r.error&&/nr_d|nr_s|self_d|self_s|dupr_singles/.test(r.error.message||"")){["nr_d","self_d","nr_s","self_s"].forEach(function(k){delete row[k];});
         return sb.from("players").upsert(row).then(function(r2){if(r2.error&&/dupr_singles/.test(r2.error.message||"")){delete row.dupr_singles;return sb.from("players").upsert(row);}return r2;});}return r;}).then(function(r){
@@ -583,10 +589,12 @@ document.addEventListener("click",function(e){
   else if(a==="reg"){var evid=b.dataset.ev,f=R.form[evid]||{};
     if(!f.div){say("Choose a division.");render();return;}
     var rq=ratingOK(dv(ev(evid),f.div),R.me);if(rq){say(rq);render();return;}
+    if(noID(dv(ev(evid),f.div))){say(NOID);render();window.scrollTo(0,0);return;}
     if(isRated(dv(ev(evid),f.div))&&!f.club){R.cerr=evid;say("Join our DUPR club and tick the box to register.");render();return;}R.cerr=null;
     if(!f.waiver){R.ferr=evid;say("Tick the waiver box to register.");render();return;}R.ferr=null;
     sb.from("players").update({waiver_at:new Date().toISOString()}).eq("id",R.user.id).then(function(){},function(){});
     rpc("register_team",{p_event:evid,p_div:f.div,p_partner_email:f.pemail||"",p_partner_name:f.pname||"",p_team_name:f.tname||""},(spots(ev(evid),dv(ev(evid),f.div)).full?(isSolo(dv(ev(evid),f.div))?"You're on the waitlist! If a spot opens you'll move up automatically, and we'll text you. No payment needed until then.":"You're on the waitlist! We've emailed your partner an invite to accept. If a spot opens you'll move up automatically, and we'll text you. No payment needed until then."):isSolo(dv(ev(evid),f.div))?"You're registered! We've emailed you a confirmation. Payment details are under My divisions.":"You're registered! We've emailed you a confirmation and sent your partner an invite to accept.")).then(function(ok){if(ok){R.form[evid]={};render();window.scrollTo(0,0);}});}
+  else if(a==="accept"&&(function(){var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id);return ie&&noID(dv(ie,ir.division));})()){say(NOID);render();window.scrollTo(0,0);return;}
   else if(a==="accept"&&(function(){var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id);return ie&&isRated(dv(ie,ir.division))&&!(R.ic&&R.ic[id]);})()){say("Join our DUPR club and tick the box to accept the invite.");render();return;}
   else if(a==="accept"&&!(R.iw&&R.iw[id])){say("Tick the waiver box to accept the invite.");render();return;}
   else if(a==="accept"){sb.from("players").update({waiver_at:new Date().toISOString()}).eq("id",R.user.id).then(function(){},function(){});var ir=(R.regs||[]).filter(function(x){return x.id===id;})[0],ie=ir&&ev(ir.event_id),rq=ie&&ratingOK(dv(ie,ir.division),R.me);if(rq){say(rq);render();return;}rpc("accept_invite",{p_id:id},"You're on the team!");}

@@ -1784,9 +1784,13 @@ function rgScoreDiv(name){var n=String(name||"").trim().toLowerCase();for(var i=
 function rgPname(r,w){return w===1?r.p1_name:(r.p2_name||r.partner_name||"");}
 function rgFlags(r,d){var f=[];
   if(!r.p2_name&&!/singles/i.test((d&&d.name)||""))f.push(r.partner_email?"Partner hasn't accepted ("+r.partner_email+")":"No partner (declined)");
-  if(!r.p1_dupr||(r.p2_name&&!r.p2_dupr))f.push("Missing DUPR ID");
+  /* NR players only need a DUPR ID in the DUPR rated (Advanced) divisions */
+  var adv=/advanced/i.test((d&&d.name)||""),need=function(id,a,b){return !id&&(adv||a!=null||b!=null);};
+  if(need(r.p1_dupr,r.p1_rating,r.p1_singles)||(r.p2_name&&need(r.p2_dupr,r.p2_rating,r.p2_singles)))f.push("Missing DUPR ID");
   var mx=+(d&&d.max)||0;if(mx&&r.p1_rating!=null&&r.p2_rating!=null){var c=+r.p1_rating+ +r.p2_rating;if(c>mx+1e-9)f.push("Team DUPR "+c.toFixed(2)+" is over "+mx);}
-  else if(mx&&r.p2_name)f.push("Rating not entered");
+  else if(mx&&r.p2_name){var s1=r.p1_rating!=null?r.p1_rating:r.p1_self_d,s2=r.p2_rating!=null?r.p2_rating:r.p2_self_d;
+    if(s1==null||s2==null)f.push("Rating not entered");
+    else{var st=+s1+ +s2;f.push("Team total "+st.toFixed(2)+" with self rating"+(st>mx+1e-9?", over "+mx:""));}}
   if(!r.paid&&r.pays_both_name)f.push(r.pays_both_name+" is paying for both players");
   if(!r.paid&&((r.p1_n||0)>=2||(r.p2_n||0)>=2))f.push("Multi-event discount: "+[[r.p1_name,r.p1_n],[r.p2_name,r.p2_n]].filter(function(x){return x[0]&&x[1]>=2;}).map(function(x){return x[0]+" in "+x[1]+" events";}).join(", "));
   if(!r.paid&&r.pay_sent_at)f.push("Says e-transfer sent "+new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}));
