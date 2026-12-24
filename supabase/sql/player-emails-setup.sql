@@ -160,35 +160,50 @@ end $$;
 -- 1 + 2: a new registration
 create or replace function public.pm_on_register(r registrations) returns void
 language plpgsql security definer set search_path = public as $$
-declare f record; wl boolean := r.status = 'waitlist'; pos int; body text; info text; subj text;
+declare f record; wl boolean := r.status = 'waitlist'; pos int; body text; info text; subj text; ed date; rated boolean; club text; refund text;
 begin
   f := public.pm_facts(r);
+  select date into ed from events where id = r.event_id;
+  rated := f.rating is not null and f.dname !~* 'moneyball';
   if wl then
     select count(*) into pos from registrations x where x.event_id = r.event_id and x.division = r.division and x.status = 'waitlist' and x.created_at <= r.created_at;
   end if;
   info := '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f6f8f6;border-radius:8px;font-size:14px;margin:0 0 4px">'
-    || public.pm_row('Division', '<strong>' || public.pm_esc(f.dname) || '</strong>' || coalesce(' · ' || public.pm_esc(f.rating), ''))
+    || public.pm_row('Division', '<strong>' || public.pm_esc(f.dname) || '</strong>' || coalesce(' · ' || nullif(public.pm_esc(f.rating), ''), ''))
     || case when f.ev_when is null then '' else public.pm_row('Date', '<strong>' || public.pm_esc(f.ev_when) || '</strong>' || coalesce(' · starts ' || f.start_at, '')) end
     || case when f.venue is null then '' else public.pm_row('Venue', public.pm_esc(f.venue)) end
-    || case when f.solo then '' else public.pm_row('Partner', coalesce(public.pm_esc(f.n2), public.pm_esc(r.partner_email), 'to be added')
+    || case when f.solo then '' else public.pm_row('Partner', coalesce(nullif(public.pm_esc(f.n2), ''), nullif(public.pm_esc(r.partner_email), ''), 'to be added')
          || case when r.p2 is null then ' · <span style="color:#a15c00;font-weight:bold">invite sent, waiting to accept</span>' else '' end) end
     || case when coalesce(r.team_name, '') = '' then '' else public.pm_row('Team name', public.pm_esc(r.team_name)) end
     || public.pm_row('Status', case when wl then '<strong>Waitlist #' || pos || '</strong>. We''ll let you know if a spot opens.' else 'Pending until payment is received' end)
     || '</table>';
+  -- DUPR rated (Advanced) divisions: results only reach DUPR for members of the TKC club
+  club := case when rated then '<div style="margin:16px 0 0;padding:14px 16px;border:2px solid #2f7a12;border-radius:10px;background:#eef6ea">'
+      || '<div style="font-weight:bold;font-size:16px;margin-bottom:4px">Join our DUPR club</div>'
+      || '<div>This division is DUPR rated. To get your matches submitted to DUPR, '
+      || case when f.solo then 'you need' else 'you and your partner both need' end
+      || ' to be members of <strong>The Kitchen Circuit</strong> club on DUPR. '
+      || '<a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" style="color:#2f7a12;font-weight:bold">Open the club on DUPR</a> and tap Join.</div></div>'
+    else '' end;
+  refund := case when ed is null then 'full refund 14+ days before, 50% at 7–13 days, none within 7 days.'
+    else 'full refund until ' || to_char(ed - 14, 'Dy, Mon FMDD') || ', 50% until ' || to_char(ed - 7, 'Dy, Mon FMDD') || ', no refund after that.' end;
 
   body := '<p style="margin:0 0 12px">Hi ' || public.pm_esc(public.pm_first(f.n1)) || ',</p>'
-    || '<p style="margin:0 0 14px">' || case when wl then 'You''re on the <strong>waitlist</strong> for the ' else 'You''re registered for the ' end
-    || '<strong>' || public.pm_esc(f.ev_name) || '</strong>. Here are your details:</p>' || info
+    || '<p style="margin:0 0 14px">' || case when wl then 'You''re on the <strong>waitlist</strong> for ' else 'You''re registered for ' end
+    || '<strong>' || public.pm_esc(public.pm_div(f.dname)) || '</strong> at the Kitchen Circuit tournament'
+    || coalesce(' on <strong>' || public.pm_esc(f.ev_when) || '</strong>', '')
+    || coalesce(' at ' || public.pm_esc(nullif(trim(split_part(f.venue, ',', 1)), '')), '') || '. Here are your details:</p>' || info
     || case when wl then '<p style="margin:14px 0 0">Please don''t send payment yet. If a spot opens up, we''ll get in touch and you can e-transfer then.</p>'
        else '<div style="margin:16px 0 0;padding:14px 16px;border:2px solid #8fb51c;border-radius:10px;background:#f7fbe9">'
          || '<div style="font-weight:bold;font-size:16px;margin-bottom:4px">E-transfer' || coalesce(' $' || f.amt || ' per player', '') || '</div>'
          || '<div>Send to <strong>' || coalesce(public.pm_esc(f.pay_to), 'the address on the registration page') || '</strong> with your team name or both names in the message. '
          || 'Your exact total, including the multi-event discount or paying for your partner, is on the registration page. Tap <strong>"I''ve sent my e-transfer"</strong> there once it''s sent.</div></div>' end
+    || club
     || '<p style="margin:16px 0 0;font-size:14px">Check-in times will be posted 2 weeks before the event.</p>'
     || public.pm_button('View my registration')
-    || '<p style="margin:16px 0 0;font-size:12px;color:#55625a"><strong>Refunds:</strong> full refund 14+ days before, 50% at 7–13 days, none within 7 days. '
+    || '<p style="margin:16px 0 0;font-size:12px;color:#55625a"><strong>Refunds:</strong> ' || refund || ' '
     || '100% refund if a division is cancelled for low registration.</p>';
-  subj := case when wl then 'You''re on the waitlist: ' else 'You''re registered: ' end || f.dname || coalesce(' · ' || to_char((select date from events where id = r.event_id), 'Dy Mon FMDD'), '');
+  subj := case when wl then 'You''re on the waitlist: ' else 'You''re registered: ' end || f.dname || coalesce(' · ' || to_char(ed, 'Dy Mon FMDD'), '');
   perform public.pm_send(array[f.e1], subj, public.pm_wrap(body));
 
   perform public.pm_invite(r, false);
