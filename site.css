@@ -32,3 +32,4 @@ footer{background:var(--deep);padding:24px max(5vw,16px);color:var(--soft)}
 footer .in{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:space-between;align-items:center}
 footer .row{margin:0}
 footer a{display:inline-flex;align-items:center;min-height:44px}
+.vid{display:inline-flex;align-items:center;min-height:44px;color:var(--lime,#cbe53a);font-weight:600}
