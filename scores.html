@@ -1775,7 +1775,7 @@ function rgLoad(){var sb=rgSB();if(!sb)return;RG.busy=true;
     RG.evs=r.data||[];if(!RG.ev||!RG.evs.some(function(e){return e.id===RG.ev;})){var o=RG.evs.filter(function(e){return e.status==="open";})[0]||RG.evs[0];RG.ev=o?o.id:"";}
     rgRows();});}
 function rgRows(cb){var sb=rgSB();if(!sb||!RG.ev){RG.busy=false;RG.rows=[];refresh();return;}
-  sb.rpc("admin_regs",{p_event:RG.ev}).then(function(r){RG.busy=false;if(r.error){RG.msg="Could not load teams: "+rgErr(r.error);RG.rows=[];}else{RG.rows=r.data||[];if(cb)cb();}refresh();});}
+  sb.rpc("admin_regs2",{p_event:RG.ev}).then(function(r){if(r.error&&/admin_regs2|function/i.test(r.error.message||""))return sb.rpc("admin_regs",{p_event:RG.ev});return r;}).then(function(r){RG.busy=false;if(r.error){RG.msg="Could not load teams: "+rgErr(r.error);RG.rows=[];}else{RG.rows=r.data||[];if(cb)cb();}refresh();});}
 /* which day's board an event belongs to, e.g. 2027-01-17 is jan17 */
 function rgBoard(e){var m=/^\d+-(\d+)-(\d+)/.exec((e&&e.date)||"");return m?["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][m[1]-1]+(+m[2]):"";}
 function rgEv(){return (RG.evs||[]).filter(function(e){return e.id===RG.ev;})[0]||null;}
@@ -1796,9 +1796,19 @@ function rgFlags(r,d){var f=[];
   if(!r.paid&&r.pay_sent_at)f.push("Says e-transfer sent "+new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}));
   if("p1_waiver" in r){if(r.p1_name&&!r.p1_waiver)f.push(r.p1_name+": waiver not accepted");if(r.p2_name&&!r.p2_waiver)f.push(r.p2_name+": waiver not accepted");}
   var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||"");
-  if(lo||hi)[[r.p1_name,solo?r.p1_singles:r.p1_rating],[r.p2_name,solo?null:r.p2_rating]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];
+  if(lo||hi)[[r.p1_name,solo?r.p1_singles:r.p1_rating,r.p1_snap],[r.p2_name,solo?null:r.p2_rating,r.p2_snap]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];
     if(v==null||v==="")return; /* NR is accepted */
+    var at=p[2]&&!p[2].backfill?(solo?p[2].s:p[2].d):null;
+    if(lo&&+v<lo-1e-9&&at!=null&&+at>=lo-1e-9&&!(hi&&+v>hi+1e-9)){f.push(p[0]+": DUPR dropped to "+(+v).toFixed(2)+" after registering, keeps their spot");return;}
     if((lo&&+v<lo-1e-9)||(hi&&+v>hi+1e-9))f.push(p[0]+": DUPR "+(+v).toFixed(2)+" is outside "+(lo||"any")+"–"+(hi||"any"));});
+  /* rating snapshot rule: the HIGHEST rating since registering counts; dropping below the minimum is fine */
+  if("p1_peak_d" in r){var pk=function(w){return solo?(w===1?r.p1_peak_s:r.p2_peak_s):(w===1?r.p1_peak_d:r.p2_peak_d);},cur=function(w){return solo?(w===1?r.p1_singles:r.p2_singles):(w===1?r.p1_rating:r.p2_rating);};
+    [1,2].forEach(function(w){var n=w===1?r.p1_name:r.p2_name;if(!n||(solo&&w===2))return;var v=pk(w),c=cur(w);if(v==null)return;
+      if(hi&&+v>hi+1e-9&&!(c!=null&&+c>hi+1e-9))f.push(n+": DUPR went up to "+(+v).toFixed(2)+" since registering (over "+hi+"), must move up");});
+    var mxp=+(d&&d.max)||0;if(mxp&&r.p2_name){var a=pk(1),b=pk(2);if(a!=null&&b!=null&&+a+ +b>mxp+1e-9&&!(r.p1_rating!=null&&r.p2_rating!=null&&+r.p1_rating+ +r.p2_rating>mxp+1e-9))f.push("Team DUPR went up to "+(+a+ +b).toFixed(2)+" since registering (over "+mxp+"), must move up");}
+    [1,2].forEach(function(w){var n=w===1?r.p1_name:r.p2_name,sn=w===1?r.p1_snap:r.p2_snap;if(!n||!sn||sn.backfill||(solo&&w===2))return;var a=solo?sn.s:sn.d,c=cur(w);
+      if(a!=null&&c!=null&&Math.abs(+a- +c)>1e-9)f.push(n+": rating changed since registering ("+(+a).toFixed(2)+" at sign-up, "+(+c).toFixed(2)+" now)");
+      else if((a==null)!==(c==null))f.push(n+": rating changed since registering ("+(a==null?"NR":(+a).toFixed(2))+" at sign-up, "+(c==null?"NR":(+c).toFixed(2))+" now)");});}
   return f;}
 function rgFit(r,d){var lo=+(d&&d.pmin)||0,hi=+(d&&d.pmax)||0,solo=/singles/i.test((d&&d.name)||""),bad=[];if(!lo&&!hi)return bad;
   [[r.p1_name,solo?r.p1_singles:r.p1_rating],[r.p2_name,solo?null:r.p2_rating]].forEach(function(p,i){if(!p[0]||(solo&&i))return;var v=p[1];if(v==null||v==="")return;
