@@ -105,7 +105,7 @@
 /* Live rosters from registrations. Names and team names only, no sign-in needed. An invited partner is named once they accept. */
 (function(){
   if(!window.supabase||!window.supabase.createClient)return;
-  var DAYS=["2027-01-16","2027-01-17"],$=function(i){return document.getElementById(i);};
+  var jumped=false,DAYS=["2027-01-16","2027-01-17"],$=function(i){return document.getElementById(i);};
   var sb=window.supabase.createClient("https://yhtlwmkktayzttwrcaqv.supabase.co","sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ",{auth:{storageKey:"kc-roster",detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}});
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function full(n){return String(n||"").toLowerCase().replace(/^md\b/,"men's doubles").replace(/^wd\b/,"women's doubles").replace(/^mxd\b/,"mixed doubles").replace(/(^|\s)[a-z]/g,function(c){return c.toUpperCase();}).replace(/\bDupr\b/g,"DUPR");}
@@ -134,6 +134,8 @@
             return '<article><h3>'+esc(day)+'</h3><ul>'+(e.divisions||[]).map(function(d){return division(d,D[i][0],D[i][1]);}).join('')+'</ul></article>';}).join('');
           $("ros-note").textContent=names?"Everyone registered so far. This updates as players sign up.":"Spots filled so far.";
           $("rosters").hidden=false;
+          /* the section starts hidden, so a link to #rosters has to scroll once it shows */
+          if(!jumped&&location.hash==="#rosters"){jumped=true;$("rosters").scrollIntoView();}
         });
       });
     }).catch(function(e){console.error("Rosters did not load",e);});
