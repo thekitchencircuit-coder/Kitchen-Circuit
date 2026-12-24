@@ -46,8 +46,7 @@ begin
     kind := case when new.status = 'waitlist' then 'Waitlist sign-up' else 'New sign-up' end;
   elsif old.status = 'waitlist' and new.status in ('pending', 'confirmed') then kind := 'Moved up from waitlist';
   elsif new.status = 'withdrawn' and old.status <> 'withdrawn' then kind := 'Withdrawn';
-  elsif old.p2 is null and new.p2 is not null then kind := 'Partner accepted';
-  else return new;
+  else return new; -- partner accepted / says payment sent: no email (shown in the Sign-ups tab; changed Dec 24, 2026)
   end if;
 
   select * into ev from events where id = new.event_id;

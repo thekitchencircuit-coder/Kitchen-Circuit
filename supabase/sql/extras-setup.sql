@@ -105,9 +105,7 @@ begin
     kind := case when new.status = 'waitlist' then 'Waitlist sign-up' else 'New sign-up' end;
   elsif old.status = 'waitlist' and new.status in ('pending', 'confirmed') then kind := 'Moved up from waitlist';
   elsif new.status = 'withdrawn' and old.status <> 'withdrawn' then kind := 'Withdrawn';
-  elsif old.p2 is null and new.p2 is not null then kind := 'Partner accepted';
-  elsif old.pay_sent_at is null and new.pay_sent_at is not null then kind := 'Says payment sent';
-  else return new;
+  else return new; -- partner accepted / says payment sent: no email (shown in the Sign-ups tab; changed Dec 24, 2026)
   end if;
 
   select * into ev from events where id = new.event_id;
@@ -135,7 +133,6 @@ begin
     || '<tr><td style="padding:2px 12px 2px 0;color:#666">Division now</td><td>' || act || case when cap > 0 then ' / ' || cap else '' end
          || ' registered · ' || npaid || ' paid' || case when wl > 0 then ' · ' || wl || ' on waitlist' else '' end || '</td></tr>'
     || '</table>'
-    || case when kind = 'Says payment sent' then '<p style="margin:12px 0 0;color:#9a6700"><b>Check your e-transfers,</b> then mark them paid on the Sign-ups tab.</p>' else '' end
     || case when kind = 'Moved up from waitlist' then '<p style="margin:12px 0 0;color:#9a6700"><b>Text them:</b> a spot opened up and they now need to pay to hold it.</p>' else '' end
     || '<p style="margin:14px 0 0"><a href="' || board || '">Open the Sign-ups tab</a></p></div>';
 
