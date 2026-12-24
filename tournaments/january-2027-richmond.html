@@ -82,6 +82,68 @@
   </div>
 </div></section>
 
+<section class="band" id="rosters" hidden><div class="in">
+<style>
+.kc-ros h2+p{margin-top:14px;color:var(--soft)}
+.kc-ros .cards{align-items:start}
+.kc-ros .cards ul{margin-top:12px}
+.kc-ros .cards li.d{display:block;padding:14px 0}
+.kc-dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
+.kc-ros ol{list-style:none;margin:8px 0 0;padding:0}
+.kc-ros ol li{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:10px;padding:6px 0;border:0;overflow-wrap:anywhere}
+.kc-ros ol i{flex:none;width:22px;color:var(--soft);font-style:normal;font-variant-numeric:tabular-nums}
+.kc-ros ol em{display:block;color:var(--soft);font-style:normal}
+.kc-ros ol u{flex:none;margin-left:auto;color:var(--lime);text-decoration:none}
+</style>
+<div class="kc-ros">
+  <h2>Rosters</h2>
+  <p id="ros-note" role="status"></p>
+  <div class="cards" id="ros-cards"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Live rosters from registrations. Names and team names only, no sign-in needed. An invited partner is named once they accept. */
+(function(){
+  if(!window.supabase||!window.supabase.createClient)return;
+  var DAYS=["2027-01-16","2027-01-17"],$=function(i){return document.getElementById(i);};
+  var sb=window.supabase.createClient("https://yhtlwmkktayzttwrcaqv.supabase.co","sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ",{auth:{storageKey:"kc-roster",detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}});
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function full(n){return String(n||"").toLowerCase().replace(/^md\b/,"men's doubles").replace(/^wd\b/,"women's doubles").replace(/^mxd\b/,"mixed doubles").replace(/(^|\s)[a-z]/g,function(c){return c.toUpperCase();}).replace(/\bDupr\b/g,"DUPR");}
+  function ok(r){if(r.error)throw r.error;return r.data||[];}
+  function division(d,counts,L){
+    var solo=d.singles===true||/singles/i.test(d.name||""),c=counts.filter(function(x){return x.division===d.key;})[0]||{teams:0,waitlist:0},cap=+d.cap||0;
+    var h='<li class="d"><div class="kc-dh"><b>'+esc(full(d.name))+'</b><span class="soft">'+c.teams+(cap?' of '+cap:'')+(solo?' players':' teams')+(c.waitlist?', '+c.waitlist+' waitlisted':'')+'</span></div>';
+    var rows=(L||[]).filter(function(r){return r.division===d.key;}),wl=function(r){return r.status==="waitlist"?1:0;};
+    rows.sort(function(a,b){return wl(a)-wl(b);});
+    if(rows.length)h+='<ol>'+rows.map(function(r,i){
+      var who=esc(r.p1_name)+(solo?'':' &amp; '+(r.p2_name?esc(r.p2_name):'partner to be confirmed')),tag=wl(r)?'Waitlist':'';
+      return '<li><i>'+(i+1)+'</i><span>'+(r.team_name?esc(r.team_name)+'<em>'+who+'</em>':who)+'</span>'+(tag?'<u>'+tag+'</u>':'')+'</li>';}).join('')+'</ol>';
+    return h+'</li>';
+  }
+  function load(){
+    return Promise.resolve().then(function(){
+      return sb.from("events").select("id,date,divisions").neq("status","draft").in("date",DAYS).order("date",{ascending:true}).then(ok).then(function(E){
+        return Promise.all(E.map(function(e){return Promise.all([
+          sb.rpc("reg_counts",{p_event:e.id}).then(ok),
+          sb.rpc("public_roster",{p_event:e.id}).then(function(x){return x.error?null:x.data||[];})
+        ]);})).then(function(D){
+          if(!E.length)return;
+          var names=D.every(function(x){return x[1];});
+          $("ros-cards").innerHTML=E.map(function(e,i){
+            var day=new Date(e.date+"T12:00:00").toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"});
+            return '<article><h3>'+esc(day)+'</h3><ul>'+(e.divisions||[]).map(function(d){return division(d,D[i][0],D[i][1]);}).join('')+'</ul></article>';}).join('');
+          $("ros-note").textContent=names?"Everyone registered so far. This updates as players sign up.":"Spots filled so far.";
+          $("rosters").hidden=false;
+        });
+      });
+    }).catch(function(e){console.error("Rosters did not load",e);});
+  }
+  load();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
+})();
+</script>
+</div></section>
+
 <section class="band alt"><div class="in stack">
   <h2>Format</h2>
 <style>
