@@ -393,7 +393,7 @@ button.rgb{padding:8px 12px;border:1px solid var(--line);border-radius:8px;backg
 .rgdiv{margin:14px 0}.rgdiv h4{margin:0 0 6px;font-size:.95rem}
 .rgrow{padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:.88rem}.rgrow.wd{opacity:.55}
 .rgfl{color:#c0392b;font-size:.78rem;margin-top:3px}
-.rgctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.rgctl select{font-size:.82rem;padding:6px}
+.rgctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.rgpef{margin-top:8px;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;display:flex;flex-direction:column;gap:10px}.rgpeg{display:flex;flex-direction:column;gap:6px}.rgpe{display:flex;flex-direction:column;font-size:.8rem;gap:2px}.rgpe input{font:inherit;font-size:.95rem;padding:7px 8px;border-radius:8px;border:1px solid var(--line,#ccc)}.rgctl select{font-size:.82rem;padding:6px}
 .rged{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.rged h4{margin:0 0 6px}
 .rged label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:8px 0 0}.rged label input,.rged label select,.rged textarea{display:block;width:100%;margin-top:3px;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .rg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1843,7 +1843,10 @@ function vSign(){
       if(r.slot&&opts.indexOf(r.slot)<0)opts.unshift(r.slot);
       h+='<div class="rgrow'+(r.status==="withdrawn"?' wd':'')+'"><div class="rgn"><b>'+(r.team_name?esc(r.team_name)+' · ':'')+'</b>'+tk(1)+(/singles/i.test(d.name||"")?'':' &amp; '+tk(2))+'</div>';
       if(fl.length)h+='<div class="rgfl">'+fl.map(esc).join(' · ')+'</div>';
-      if(r.status!=="withdrawn")h+='<div class="rgctl"><select data-rgst="'+r.id+'">'+[["pending","Pending"],["confirmed","Confirmed"],["waitlist","Waitlist"],["withdrawn","Withdrawn"]].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(di>=0?'<select data-rgslot="'+r.id+'"><option value="">Not on roster</option>'+opts.map(function(c){return '<option value="'+c+'"'+(r.slot===c?' selected':'')+'>Roster spot '+c+'</option>';}).join('')+'</select>':r.slot?'<span class="sub">Roster spot '+esc(r.slot)+'</span>':'')+(function(){var b='',solo=/singles/i.test((d&&d.name)||"");if(!solo&&!r.p2_name&&r.partner_email)b+='<button class="cp rgrem" data-rgrem="invite" data-id="'+r.id+'" title="Email the partner their invite again">&#9993; Remind partner</button>';if(("p1_waiver" in r)&&((r.p1_name&&!r.p1_waiver)||(r.p2_name&&!r.p2_waiver)))b+='<button class="cp rgrem" data-rgrem="waiver" data-id="'+r.id+'" title="Email whoever hasn\'t accepted the waiver">&#9993; Waiver reminder</button>';return b;})()+(function(){var mo=rgMoveOpts(e,r,d);return mo.length?'<select data-rgmv="'+r.id+'" aria-label="Move to another division"><option value="">Move to\u2026</option>'+mo.map(function(o){return '<option value="'+esc(o.d.key)+'">'+esc(o.lab)+'</option>';}).join('')+'</select>':'';})()+'</div>';
+      if(r.status!=="withdrawn")h+='<div class="rgctl"><select data-rgst="'+r.id+'">'+[["pending","Pending"],["confirmed","Confirmed"],["waitlist","Waitlist"],["withdrawn","Withdrawn"]].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(di>=0?'<select data-rgslot="'+r.id+'"><option value="">Not on roster</option>'+opts.map(function(c){return '<option value="'+c+'"'+(r.slot===c?' selected':'')+'>Roster spot '+c+'</option>';}).join('')+'</select>':r.slot?'<span class="sub">Roster spot '+esc(r.slot)+'</span>':'')+(function(){var b='',solo=/singles/i.test((d&&d.name)||"");if(!solo&&!r.p2_name&&r.partner_email)b+='<button class="cp rgrem" data-rgrem="invite" data-id="'+r.id+'" title="Email the partner their invite again">&#9993; Remind partner</button>';if(("p1_waiver" in r)&&((r.p1_name&&!r.p1_waiver)||(r.p2_name&&!r.p2_waiver)))b+='<button class="cp rgrem" data-rgrem="waiver" data-id="'+r.id+'" title="Email whoever hasn\'t accepted the waiver">&#9993; Waiver reminder</button>';return b;})()+(function(){var mo=rgMoveOpts(e,r,d);return mo.length?'<select data-rgmv="'+r.id+'" aria-label="Move to another division"><option value="">Move to\u2026</option>'+mo.map(function(o){return '<option value="'+esc(o.d.key)+'">'+esc(o.lab)+'</option>';}).join('')+'</select>':'';})()
+        +(function(){var solo=/singles/i.test((d&&d.name)||"");if(solo||r.p2_name)return '';var c=rows.filter(function(x){return x.id!==r.id&&x.status!=="withdrawn"&&!x.p2_name&&x.p1_name;});
+          return c.length?'<select data-rgmerge="'+r.id+'" aria-label="Merge with another registration"><option value="">Merge with\u2026</option>'+c.map(function(x){return '<option value="'+x.id+'">'+esc(x.p1_name+(x.partner_name?' (invited '+x.partner_name+')':''))+(x.slot?' \u00b7 spot '+esc(x.slot):'')+'</option>';}).join('')+'</select>':'';})()
+        +'<button class="rgb" data-rgact="pedit" data-id="'+r.id+'">'+(RG.pe===r.id?'Close edit':'\u270e Edit details')+'</button></div>'+(RG.pe===r.id?rgEditForm(r,d):'');
       else h+='<div class="sub">Withdrawn'+(r.slot?' · <span class="rgfl">still in roster spot '+esc(r.slot)+'</span> <button class="rgb" data-rgact="unslot" data-id="'+r.id+'">Remove from roster</button>':'')+'</div>';
       h+='</div>';});
     h+='</div>';});
@@ -1858,6 +1861,12 @@ function vSignEdit(){var d=RG.edit,h='<div class="rged"><h4>'+(d._new?'New event
   h+='<div class="rgbar"><button class="rgb" data-rgact="adddiv">Add division</button><button class="rgb" data-rgact="fromcfg">Copy divisions from scoreboard</button></div>';
   h+='<p class="sub">Player DUPR min/max: each player\'s own rating (singles rating for singles divisions). Leave blank for no limit, e.g. OPEN divisions. Leave Max team DUPR blank for no cap. Once teams have registered, rename a division here only if you also rename it on the scoreboard.</p>';
   return h+'<div class="rgbar"><button class="rgb pri" data-rgact="save"'+(RG.busy?' disabled':'')+'>Save event</button><button class="rgb" data-rgact="cancel">Cancel</button></div></div>';}
+function rgEditForm(r,d){var solo=/singles/i.test((d&&d.name)||""),f=function(w,k,lab,v,t){return '<label class="rgpe"><span>'+lab+'</span><input data-rgpe="'+k+'" data-w="'+w+'" '+(t==="n"?'type="number" step="0.001" inputmode="decimal"':'type="text"')+' value="'+esc(v==null?"":String(v))+'"></label>';};
+  var pl=function(w){var n=w===1?r.p1_name:r.p2_name;if(!n)return '';return '<div class="rgpeg"><b>Player '+w+'</b>'+f(w,"name","Name",n)+f(w,"phone","Phone",w===1?r.p1_phone:r.p2_phone)+f(w,"dupr_id","DUPR ID",w===1?r.p1_dupr:r.p2_dupr)
+    +f(w,"dupr_rating","Doubles DUPR",w===1?r.p1_rating:r.p2_rating,"n")+f(w,"dupr_singles","Singles DUPR",w===1?r.p1_singles:r.p2_singles,"n")+'</div>';};
+  var h='<div class="rgpef">'+pl(1)+pl(2)+'<div class="rgpeg"><b>Team</b>'+(solo?'':f(0,"team_name","Team name",r.team_name));
+  if(!solo&&!r.p2_name)h+=f(0,"partner_name","Invited partner's name",r.partner_name)+f(0,"partner_email","Invited partner's email",r.partner_email)+'<p class="sub">Fix the email to the one they sign in with, then tap \u2709 Remind partner to resend the invite.</p>';
+  return h+'</div><p class="sub">Sign-in emails can\'t be changed here. A player who signs in with a different email gets a separate account.</p><button class="rgb" data-rgact="psave" data-id="'+r.id+'">Save changes</button></div>';}
 function rgPlace(r,code){
   var old=r.slot;
   if(old&&old!==code&&players(old).join("|")===[r.p1_name||"",rgPname(r,2)].join("|")){S.pl=Object.assign({},S.pl);delete S.pl[old];if(S.tn&&S.tn[old]){S.tn=Object.assign({},S.tn);delete S.tn[old];}if(S.p[old]){S.p=Object.assign({},S.p);delete S.p[old];}}
@@ -1882,6 +1891,15 @@ document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(!d|
       if(x.error){RG.msg="Could not move: "+rgErr(x.error);rgRows();return;}
       /* the database gives them a spot in the new division; if it didn't (event day, or no open spot), clear the old one here */
       rgRows(function(){var nr=row(rm.id);if(rm.slot&&nr&&!nr.slot)rgPlace(rm,"");RG.msg="Moved "+who+" to "+o.d.name+(nr&&nr.slot?", roster spot "+nr.slot+".":". They have no roster spot yet.");});});}
+  else if(d.rgmerge){var kp=row(d.rgmerge),dp=row(t.value);t.value="";if(!kp||!dp)return;
+    var msg="Merge into one team: "+kp.p1_name+" & "+dp.p1_name+"?\n\nKeeps "+kp.p1_name+"'s registration"+(kp.slot?" (roster spot "+kp.slot+")":"")+" and withdraws "+dp.p1_name+"'s"+(dp.slot?", freeing spot "+dp.slot:"")+".\nBoth players get a \"Your team is set\" email.";
+    if(dp.paid||dp.pay_sent_at)msg+="\n\n"+dp.p1_name+"'s payment status carries over to the merged team.";
+    if(!confirm(msg))return;
+    RG.busy=true;var di0=rgScoreDiv(((rgEv().divisions||[]).filter(function(x){return x.key===kp.division;})[0]||{}).name);
+    rgSB().rpc("admin_merge_team",{p_keep:kp.id,p_dup:dp.id}).then(function(x){RG.busy=false;
+      if(x.error){RG.msg="Could not merge: "+rgErr(x.error);rgRows();return;}
+      if(di0>=0&&dp.slot)rgPlace(dp,"");
+      rgRows(function(){var nk=row(kp.id);if(di0>=0&&nk&&nk.slot)rgPlace(nk,nk.slot);RG.msg="Merged "+kp.p1_name+" & "+dp.p1_name+" into one team"+(dp.slot?"; spot "+dp.slot+" is free.":".");});});}
   else if(d.rgslot){var r3=row(d.rgslot);if(!r3)return;rgPlace(r3,t.value);rgSet(r3,{slot:t.value});}
   else if(d.rgesel&&RG.edit){RG.edit[d.rgesel]=t.value;}
 });
@@ -1891,6 +1909,21 @@ document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(!d||
 });
 document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-rgact]"):null;if(!b||!canEdit||b.disabled)return;var a=b.dataset.rgact,sb=rgSB();
   if(a==="reload"){RG.msg="";rgLoad();render();}
+  else if(a==="pedit"){RG.pe=RG.pe===b.dataset.id?null:b.dataset.id;refresh();}
+  else if(a==="psave"){var rr=RG.rows.filter(function(r){return r.id===b.dataset.id;})[0];if(!rr)return;var box=b.closest(".rgpef"),pp={1:{},2:{}},tp={},bad="";
+    box.querySelectorAll("[data-rgpe]").forEach(function(i){var k=i.dataset.rgpe,w=+i.dataset.w,v=i.value.trim(),cur=w===0?rr[k]:rr[(w===1?"p1_":"p2_")+({name:"name",phone:"phone",dupr_id:"dupr",dupr_rating:"rating",dupr_singles:"singles"})[k]];
+      if((cur==null?"":String(cur))===v)return;
+      if((k==="dupr_rating"||k==="dupr_singles")&&v!==""&&!(+v>=1&&+v<=8))bad="Ratings must be between 1 and 8.";
+      if(k==="partner_email"&&v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))bad="That partner email doesn't look right.";
+      if(w===0)tp[k]=v;else pp[w][k]=v;});
+    if(bad){RG.msg=bad;refresh();return;}
+    var jobs=[];[1,2].forEach(function(w){if(Object.keys(pp[w]).length)jobs.push(sb.rpc("admin_player_edit",{p_reg:rr.id,p_who:w,p_patch:pp[w]}));});
+    if(Object.keys(tp).length)jobs.push(sb.rpc("admin_reg_edit",{p_reg:rr.id,p_patch:tp}));
+    if(!jobs.length){RG.pe=null;RG.msg="Nothing changed.";refresh();return;}
+    RG.busy=true;b.disabled=true;Promise.all(jobs).then(function(res){RG.busy=false;var er=res.filter(function(x){return x.error;})[0];
+      if(er){RG.msg="Could not save: "+rgErr(er.error);rgRows();return;}
+      RG.pe=null;var dv0=(rgEv().divisions||[]).filter(function(x){return x.key===rr.division;})[0]||{},di1=rgScoreDiv(dv0.name);
+      rgRows(function(){var nr=RG.rows.filter(function(r){return r.id===rr.id;})[0];if(di1>=0&&nr&&nr.slot)rgPlace(nr,nr.slot);RG.msg="Saved.";});});}
   else if(a==="unslot"){var ru=RG.rows.filter(function(r){return r.id===b.dataset.id;})[0];if(ru){rgPlace(ru,"");rgSet(ru,{slot:""});}}
   else if(a==="new"){RG.edit={_new:true,name:"",date:"",status:"draft",info:"",pay:"",divisions:CFG.divs.map(function(d){return {name:d.name,cap:divTot(d),max:""};})};render();}
   else if(a==="edit"){var ev=rgEv();RG.edit=JSON.parse(JSON.stringify(ev));render();}
