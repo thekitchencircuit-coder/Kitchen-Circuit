@@ -152,6 +152,7 @@ input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
     <details><summary>What should I bring?</summary><p>Your paddle, court shoes, water and a towel. Tournament balls (Selkirk S2 Pro) are provided.</p></details>
     <details><summary>How do I know when and where I'm playing?</summary><p>Follow the live scoreboard for your event. It shows your court and your next match. We'll also text you if your match is up or there's a delay.</p></details>
     <details><summary>How does scoring work?</summary><p>Each court gets a score sheet. Write your score in your own team's box, and both teams initial the final score. The winning team brings the score sheet, the ball and the basket back to the scorekeeper table. The ball must be in the basket.</p></details>
+    <details><summary>What if my division is full?</summary><p>Join the waitlist: sign in on this page, tap the full division, then tap <b>Join waitlist</b>. You don't pay unless you get a spot. If someone withdraws, the first player or team on the waitlist moves up automatically and we'll text you. With enough interest, we may open more spots.</p></details>
     <details><summary>What if my partner can't make it?</summary><p>You're responsible for finding a substitute. Let us know the sub's name before the event at <a href="mailto:thekitchencircuit@gmail.com">thekitchencircuit@gmail.com</a>.</p></details>
     <details><summary>Do I need a DUPR account if I'm NR (not rated)?</summary><p>Only for the ADVANCED divisions. They're DUPR rated, so every player needs a free DUPR account and DUPR ID, even without a rating yet. For DUPR 9 MONEYBALL and OPEN MONEYBALL, NR players don't need a DUPR ID: tick <b>I'm NR</b> on your player profile and give an honest self rating, which we use to balance the pools. Players who have a DUPR rating always need to enter their DUPR ID.</p><p>To get an account, sign up at <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener">dashboard.dupr.com/signup</a>; it takes about 5 minutes. If DUPR finds an existing profile with your name, claim it instead of making a new one. Your DUPR ID is the short code under your name in the DUPR app.</p></details>
     <details><summary>Is it DUPR rated?</summary><p>The ADVANCED (4.0-4.5) divisions are DUPR rated, and results are submitted to DUPR after the event. ADVANCED: DUPR minimum 3.7, maximum 4.5 per player. DUPR 9 MONEYBALL divisions are not reported to DUPR and play for cash prizes: combined team DUPR up to 9.0 and a maximum of 5.0 per player (e.g. 5.0 + 4.0). NR players allowed. OPEN MONEYBALL divisions have no DUPR requirement, their matches are not reported to DUPR, and they play for cash prizes. NR (not rated) players are welcome in every division.</p></details>
@@ -411,13 +412,14 @@ function infoHTML(t){
   if(fmt.length)h+='<div class="fmtsec"><div class="fmth">Format</div>'+fmt.join('')+'</div>';
   if(fmt.length&&!dis.length)dis.push('<div class="dis">Format is subject to change depending on registrations.</div>');
   return h+dis.join('');}
+var WLNOTE="You don't pay unless you get a spot. With enough interest, we may open more spots.";
 function vEvent(e,withForm){
   var h='<div class="card"><h2>'+esc(e.name)+'</h2><p class="sub">'+esc(fmtDate(e.date))+(e.status==="closed"?' · <span class="tag bad">Registration closed</span>':'')+'</p>';
   if(e.info)h+='<div class="info">'+infoHTML(e.info)+'</div>';
   h+=closeLine(e)+refundLine(e)+boardBtn(e)+calLinks(e);
   var canReg=withForm&&e.status==="open"&&!isClosed(e);
   if(canReg){h+=vPick(e);}
-  else h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
+  else h+='<ul class="divs">'+(e.divisions||[]).map(function(d){var s=spots(e,d);return '<li><span>'+esc(d.name)+divReq(d)+(s.full&&e.status==="open"&&!isClosed(e)?'<span class="hint" style="display:block">'+(R.user?'':'Sign in to join the waitlist. ')+WLNOTE+'</span>':'')+'</span><span class="tag '+s.cls+'">'+esc(s.txt)+'</span></li>';}).join('')+'</ul>';
   h+=rosterHTML(e)+lfpHTML(e);
   return h+'</div>';
 }
@@ -441,7 +443,7 @@ function vForm(e){
   if(!sel)return '';
   var h='';
   var d=dv(e,sel);if(d){var rq=ratingOK(d,R.me);if(rq)h+='<p class="hint" style="color:var(--bad)">'+esc(rq)+'</p>';if(noID(d))h+='<p class="hint" style="color:var(--bad)">'+esc(NOID)+'</p>';}
-  if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if a team withdraws.</p>';
+  if(d&&spots(e,d).full)h+='<p class="hint">This division is full. You\'ll go on the waitlist and move up automatically if '+(isSolo(d)?'a player':'a team')+' withdraws. '+WLNOTE+'</p>';
   var agree='<label class="chk wv"><input type="checkbox" data-f="waiver" data-ev="'+esc(e.id)+'"'+(f.waiver?' checked':'')+'> <span>I accept the <a href="#waiver" data-pol="waiver">waiver</a>. I understand pickleball has a risk of injury and I play at my own risk. <span class="req">*</span></span></label>'+(R.ferr===e.id?'<p class="ferr">Tick the waiver box to register.</p>':'')+'<p class="hint">By registering you agree to the <a href="#refund" data-pol="refund">refund policy</a>, <a href="#privacy" data-pol="privacy">privacy policy</a> and <a href="#media" data-pol="media">photo &amp; video consent</a>.</p>';
   if(isRated(d))agree=clubBox(f.club,'data-f="club" data-ev="'+esc(e.id)+'"',R.cerr===e.id,!isSolo(d))+agree;
   if(isSolo(d)){h+='<p class="hint">Singles: no partner needed. Just tap '+(spots(e,d).full?'Join waitlist':'Register')+'.</p>'+agree;return h+'<div class="acts"><button class="pri" data-act="reg" data-ev="'+esc(e.id)+'"'+(R.busy?' disabled':'')+'>'+(d&&spots(e,d).full?'Join waitlist':'Register')+'</button></div>';}

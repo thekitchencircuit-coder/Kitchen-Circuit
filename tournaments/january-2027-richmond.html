@@ -89,6 +89,8 @@
 .kc-ros .cards ul{margin-top:12px}
 .kc-ros .cards li.d{display:block;padding:14px 0}
 .kc-dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
+.kc-wl{margin:6px 0 0}
+.kc-wl a{color:var(--lime);font-weight:700}
 .kc-ros ol{list-style:none;margin:8px 0 0;padding:0}
 .kc-ros ol li{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:10px;padding:6px 0;border:0;overflow-wrap:anywhere}
 .kc-ros ol i{flex:none;width:22px;color:var(--soft);font-style:normal;font-variant-numeric:tabular-nums}
@@ -111,8 +113,9 @@
   function full(n){return String(n||"").toLowerCase().replace(/^md\b/,"men's doubles").replace(/^wd\b/,"women's doubles").replace(/^mxd\b/,"mixed doubles").replace(/(^|\s)[a-z]/g,function(c){return c.toUpperCase();}).replace(/\bDupr\b/g,"DUPR");}
   function ok(r){if(r.error)throw r.error;return r.data||[];}
   function division(d,counts,L){
-    var solo=d.singles===true||/singles/i.test(d.name||""),c=counts.filter(function(x){return x.division===d.key;})[0]||{teams:0,waitlist:0},cap=+d.cap||0;
-    var h='<li class="d"><div class="kc-dh"><b>'+esc(full(d.name))+'</b><span class="soft">'+c.teams+(cap?' of '+cap:'')+(solo?' players':' teams')+(c.waitlist?', '+c.waitlist+' waitlisted':'')+'</span></div>';
+    var solo=d.singles===true||/singles/i.test(d.name||""),c=counts.filter(function(x){return x.division===d.key;})[0]||{teams:0,waitlist:0},cap=+d.cap||0,isFull=cap>0&&c.teams>=cap;
+    var h='<li class="d"><div class="kc-dh"><b>'+esc(full(d.name))+'</b><span class="soft">'+c.teams+(cap?' of '+cap:'')+(solo?' players':' teams')+(c.waitlist?', '+c.waitlist+' waitlisted':'')+'</span></div>'
+      +(isFull?'<p class="kc-wl"><b>Full.</b> <a href="/register">Join the waitlist</a>. With enough interest, we may open more spots.</p>':'');
     var rows=(L||[]).filter(function(r){return r.division===d.key;}),wl=function(r){return r.status==="waitlist"?1:0;};
     rows.sort(function(a,b){return wl(a)-wl(b);});
     if(rows.length)h+='<ol>'+rows.map(function(r,i){
