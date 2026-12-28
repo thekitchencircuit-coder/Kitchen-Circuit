@@ -17,3 +17,4 @@ alter table dupr_links enable row level security;
 create unique index if not exists dupr_links_dupr_id on dupr_links (dupr_id);
 alter table players add column if not exists dupr_connected boolean not null default false;
 grant select, insert, update, delete on table dupr_links to service_role;
+grant select, insert on table players to service_role;

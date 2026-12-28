@@ -95,7 +95,10 @@ async function connect(me: { id: string; email: string }, userToken: string, ref
     entitlements: ent.body ?? null, entitlements_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   });
   if (error) throw new Error(error.message.includes("dupr_links_dupr_id") ? "That DUPR account is already connected to another player" : "Could not save the DUPR link");
-  await sb.from("players").update({ dupr_id: String(duprId), dupr_rating: doubles, dupr_singles: singles, dupr_connected: true }).eq("id", playerId);
+  // Only the live (production) DUPR link may change a player's TKC profile; test (UAT) IDs stay in dupr_links.
+  if (ENV === "prod") {
+    await sb.from("players").update({ dupr_id: String(duprId), dupr_rating: doubles, dupr_singles: singles, dupr_connected: true }).eq("id", playerId);
+  }
   return { duprId: String(duprId), doubles, singles };
 }
 
