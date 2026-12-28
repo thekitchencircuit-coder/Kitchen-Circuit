@@ -18,3 +18,7 @@ create table if not exists dupr_matches (
 );
 alter table dupr_matches enable row level security;
 grant select, insert, update on table dupr_matches to service_role;
+
+-- Dec 28: DUPR+ (premium) events and event link on uploaded matches
+alter table events add column if not exists dupr_plus boolean not null default false;
+alter table dupr_matches add column if not exists event_id text;

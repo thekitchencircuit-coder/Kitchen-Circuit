@@ -13,6 +13,8 @@
 //   loginUrl      - returns the DUPR login iframe URL (needs only the client key, never the secret)
 //   registerWebhook - registers TKC's fixed rating webhook URL with DUPR (safe to repeat; takes no input)
 //   subscribeAll    - subscribes every connected player to rating changes (takes no input)
+//   eligibility     - a signed-in player: live check of their DUPR link, BASIC_L1 and DUPR+ (premium) status
+// DUPR user tokens are refreshed automatically (x-refresh-token) when DUPR says they've expired.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ENV = (Deno.env.get("DUPR_ENV") ?? "uat").toLowerCase();
@@ -82,9 +84,9 @@ const CLUB_ID = Number(Deno.env.get("DUPR_CLUB_ID") ?? (ENV === "prod" ? "0" : "
 // The organizer's own DUPR club roles, read with their (read-only) DUPR user token from dupr_links.
 async function clubRoles(playerId: string) {
   const sb = createClient(SUPABASE_URL, SERVICE_KEY);
-  const { data: link } = await sb.from("dupr_links").select("access_token, dupr_id").eq("player_id", playerId).maybeSingle();
+  const { data: link } = await sb.from("dupr_links").select("player_id, access_token, refresh_token, dupr_id").eq("player_id", playerId).maybeSingle();
   if (!link) return { connected: false, roles: [] as { clubId: number; clubName: string; role: string }[] };
-  const r = await asUser(link.access_token, "/user/club/membership");
+  const r = await userCall(link, "/user/club/membership");
   const raw = r.body?.results ?? r.body?.result ?? r.body ?? [];
   const list = (Array.isArray(raw) ? raw : (raw?.membership ?? raw?.clubs ?? raw?.memberships ?? [])) as any[];
   const roles = list.map((c) => ({ clubId: Number(c.clubId ?? c.id), clubName: String(c.clubName ?? c.name ?? ""), role: String(c.role ?? c.clubRole ?? "") }));
@@ -100,18 +102,37 @@ async function requireClubAdmin(playerId: string) {
   return mine;
 }
 
-// Every player in a match must be connected to TKC and have DUPR's BASIC_L1 entitlement.
-async function checkPlayers(ids: string[]) {
+// DUPR tournament entitlements: BASIC_L1 is required for everything (missing = restricted/banned); PREMIUM_L1 = DUPR+.
+function tiers(ent: any) {
+  const t = new Set<string>();
+  for (const s of ent?.subscriptions ?? []) {
+    if (s?.status && String(s.status).toLowerCase() !== "active") continue;
+    for (const x of s?.entitlements?.tournaments ?? []) t.add(String(x));
+  }
+  return { basic: t.has("BASIC_L1"), premium: t.has("BASIC_L1") && t.has("PREMIUM_L1") };
+}
+// Re-reads a player's entitlements from DUPR right now (falls back to the last saved copy if DUPR can't be reached).
+async function liveEntitlements(link: any) {
+  const r = await userCall(link, "/subscription/active", "POST").catch(() => null);
+  if (r?.status === 200 && r.body) {
+    const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+    await sb.from("dupr_links").update({ entitlements: r.body, entitlements_at: new Date().toISOString() }).eq("player_id", link.player_id);
+    return r.body;
+  }
+  return link.entitlements;
+}
+// Every player in a match must be connected to TKC and have DUPR's BASIC_L1 entitlement (PREMIUM_L1 for DUPR+ events).
+async function checkPlayers(ids: string[], premium = false) {
   const sb = createClient(SUPABASE_URL, SERVICE_KEY);
-  const { data } = await sb.from("dupr_links").select("dupr_id, entitlements").in("dupr_id", ids);
+  const { data } = await sb.from("dupr_links").select("player_id, dupr_id, access_token, refresh_token, entitlements").in("dupr_id", ids);
   const byId = new Map((data ?? []).map((r: any) => [r.dupr_id, r]));
   const problems: string[] = [];
   for (const id of ids) {
     const r: any = byId.get(id);
     if (!r) { problems.push(`${id} hasn't connected DUPR to TKC`); continue; }
-    const subs = r.entitlements?.subscriptions ?? [];
-    const basic = subs.some((s: any) => (s?.entitlements?.tournaments ?? []).includes("BASIC_L1"));
-    if (!basic) problems.push(`${id} doesn't have DUPR basic eligibility (BASIC_L1)`);
+    const t = tiers(await liveEntitlements(r));
+    if (!t.basic) problems.push(`${id} doesn't have DUPR basic eligibility (BASIC_L1)`);
+    else if (premium && !t.premium) problems.push(`${id} doesn't have DUPR+ (this is a DUPR+ members only event)`);
   }
   return problems;
 }
@@ -151,6 +172,27 @@ async function currentUser(req: Request): Promise<{ id: string; email: string } 
 async function asUser(token: string, path: string, method = "GET") {
   const res = await fetch(`${PUBLIC}${path}`, { method, headers: { Authorization: `Bearer ${token}` } });
   return { status: res.status, body: await res.json().catch(() => null) };
+}
+
+// Same as asUser, but with a saved dupr_links row: if DUPR says the token expired, refresh it once (DUPR rotates the refresh token, so both are saved) and retry.
+async function userCall(link: any, path: string, method = "GET") {
+  let r = await asUser(link.access_token, path, method);
+  if ((r.status === 401 || r.status === 403) && link.refresh_token) {
+    const fresh = await refreshUserToken(link);
+    if (fresh) r = await asUser(fresh, path, method);
+  }
+  return r;
+}
+async function refreshUserToken(link: any): Promise<string | null> {
+  const res = await fetch(`${PUBLIC}/auth/v2.0/refresh`, { headers: { "x-refresh-token": link.refresh_token } });
+  const b: any = await res.json().catch(() => null);
+  const t = b?.result?.accessToken ?? b?.result?.token ?? b?.result ?? b?.accessToken ?? b?.token;
+  if (!res.ok || typeof t !== "string" || !t) return null;
+  const nr = b?.result?.refreshToken ?? b?.refreshToken ?? link.refresh_token;
+  const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+  await sb.from("dupr_links").update({ access_token: t, refresh_token: nr, updated_at: new Date().toISOString() }).eq("player_id", link.player_id);
+  link.access_token = t; link.refresh_token = nr;
+  return t;
 }
 
 async function connect(me: { id: string; email: string }, userToken: string, refreshToken: string) {
@@ -212,6 +254,14 @@ Deno.serve(async (req) => {
       if (!t || !r) return reply({ error: "Missing DUPR tokens" }, 400);
       return reply({ ok: true, ...(await connect(me, t, r)) });
     }
+    if (input.action === "eligibility") {
+      const me = await currentUser(req);
+      if (!me) return reply({ error: "Sign in first" }, 401);
+      const sb0 = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: link } = await sb0.from("dupr_links").select("player_id, dupr_id, access_token, refresh_token, entitlements, doubles, singles").eq("player_id", me.id).maybeSingle();
+      if (!link) return reply({ connected: false, basic: false, premium: false });
+      return reply({ connected: true, duprId: link.dupr_id, doubles: link.doubles, singles: link.singles, ...tiers(await liveEntitlements(link)) });
+    }
     if (!(await isOrganizer(req))) return reply({ error: "Organizers only" }, 403);
     const me = await currentUser(req);
     if (!me) return reply({ error: "Sign in first" }, 401);
@@ -228,7 +278,14 @@ Deno.serve(async (req) => {
         if (!list.length || list.length > 100) return reply({ error: "Send 1 to 100 matches" }, 400);
         await requireClubAdmin(me.id);
         for (const m of list) { const bad = validMatch(m); if (bad) return reply({ error: bad }, 400); }
-        const problems = await checkPlayers([...new Set(list.flatMap((m) => [...m.a, ...m.b]))]);
+        let premium = input.premium === true;
+        const eventId = input.eventId ? String(input.eventId) : null;
+        if (eventId) {
+          const { data: ev } = await sb.from("events").select("dupr_plus").eq("id", eventId).maybeSingle();
+          if (!ev) return reply({ error: `Event ${eventId} not found` }, 400);
+          premium = premium || ev.dupr_plus === true;
+        }
+        const problems = await checkPlayers([...new Set(list.flatMap((m) => [...m.a, ...m.b]))], premium);
         if (problems.length) return reply({ error: problems.join("; ") }, 400);
         const payload = list.map((m) => toDupr(m, m.identifier || `tkc-${ENV}-${crypto.randomUUID()}`));
         const r = await dupr("/match/v1.0/batch", payload);
@@ -243,7 +300,7 @@ Deno.serve(async (req) => {
             identifier: p.identifier, match_code: code, club_id: CLUB_ID, event: p.event, bracket: p.bracket, match_date: p.matchDate,
             format: p.format, team_a: { players: m.a, scores: m.scoresA }, team_b: { players: m.b, scores: m.scoresB },
             status: code ? "uploaded" : "error", last_error: code ? null : JSON.stringify(err ?? r.body).slice(0, 500),
-            created_by: me.email, env: ENV, updated_at: new Date().toISOString(),
+            created_by: me.email, env: ENV, event_id: eventId, updated_at: new Date().toISOString(),
           });
         }
         return reply({ status: r.status, uploaded: results.length, errors, raw: results.length ? undefined : r.body });
@@ -265,6 +322,12 @@ Deno.serve(async (req) => {
           scoresA: (input.scoresA as number[]) ?? row.team_a.scores, scoresB: (input.scoresB as number[]) ?? row.team_b.scores,
         };
         const bad = validMatch(m); if (bad) return reply({ error: bad }, 400);
+        if (input.a || input.b) {
+          let prem = false;
+          if (row.event_id) { const { data: ev } = await sb.from("events").select("dupr_plus").eq("id", row.event_id).maybeSingle(); prem = ev?.dupr_plus === true; }
+          const problems = await checkPlayers([...new Set([...m.a, ...m.b])], prem);
+          if (problems.length) return reply({ error: problems.join("; ") }, 400);
+        }
         const r = await dupr("/match/v1.0/update", { ...toDupr(m, id), matchId: Number(row.match_code) });
         if (r.status === 200) {
           await sb.from("dupr_matches").update({ team_a: { players: m.a, scores: m.scoresA }, team_b: { players: m.b, scores: m.scoresB },

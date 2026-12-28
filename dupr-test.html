@@ -54,12 +54,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}dt{c
         <div>Game 2 <input id="g2a" inputmode="numeric" size="3"> – <input id="g2b" inputmode="numeric" size="3"></div>
         <div>Game 3 <input id="g3a" inputmode="numeric" size="3"> – <input id="g3b" inputmode="numeric" size="3"></div>
       </div>
+      <p><label class="soft"><input type="checkbox" id="prem"> DUPR+ members only event (every player needs DUPR+)</label></p>
       <p><button class="btn" id="send">Send match to DUPR</button></p>
       <div id="mout"></div>
     </div>
     <h3 style="margin:18px 0 6px">Matches sent to DUPR</h3>
     <div id="mlist" class="soft">None yet.</div>
   </div>
+  <p class="soft">DUPR results or match disputes: email <a href="mailto:thekitchencircuit@gmail.com?subject=DUPR%20match%20dispute" style="color:#cde63a">thekitchencircuit@gmail.com</a> with your DUPR ID and the match.</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -130,7 +132,7 @@ $("send").onclick=function(){
     a:[$("a1").value.trim().toUpperCase()].concat(s?[]:[$("a2").value.trim().toUpperCase()]),
     b:[$("b1").value.trim().toUpperCase()].concat(s?[]:[$("b2").value.trim().toUpperCase()]),scoresA:sc[0],scoresB:sc[1]};
   $("send").disabled=true;$("mout").innerHTML="<p class='soft'>Sending…</p>";
-  call({action:"uploadMatches",matches:[m]}).then(function(j){
+  call({action:"uploadMatches",matches:[m],premium:$("prem").checked}).then(function(j){
     $("mout").innerHTML=j.uploaded?"<p class='ok'>Sent to DUPR.</p>":"<p class='bad'>DUPR didn't accept it: "+esc(JSON.stringify(j.errors&&j.errors.length?j.errors:j.raw))+"</p>";
     $("send").disabled=false;listM();
   }).catch(function(e){$("mout").innerHTML="<p class='bad'>"+esc(e.message)+"</p>";$("send").disabled=false;});
