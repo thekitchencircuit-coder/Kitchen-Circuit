@@ -61,12 +61,12 @@ async function isOrganizer(req: Request): Promise<boolean> {
 }
 
 // The signed-in player (Supabase auth user) making this call.
-async function currentUser(req: Request): Promise<string | null> {
+async function currentUser(req: Request): Promise<{ id: string; email: string } | null> {
   const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ")) return null;
   const sb = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data } = await sb.auth.getUser(auth.slice(7));
-  return data?.user?.id ?? null;
+  return data?.user?.id ? { id: data.user.id, email: data.user.email ?? "" } : null;
 }
 
 // Calls DUPR's player-side API with the player's own (read-only) token.
@@ -75,16 +75,20 @@ async function asUser(token: string, path: string, method = "GET") {
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 
-async function connect(playerId: string, userToken: string, refreshToken: string) {
+async function connect(me: { id: string; email: string }, userToken: string, refreshToken: string) {
+  const playerId = me.id;
   const info = await asUser(userToken, "/public/user/info");
   const u = info.body?.results?.[0] ?? info.body?.result ?? null;
   const duprId = u?.duprId ?? u?.dupr_id ?? null;
-  if (info.status !== 200 || !duprId) throw new Error("Could not verify the DUPR login");
+  if (info.status !== 200 || !duprId) throw new Error(`Could not verify the DUPR login (${info.status}${info.body ? ", fields: " + Object.keys(info.body).join("/") : ""})`);
   const ent = await asUser(userToken, "/subscription/active", "POST");
   const num = (v: unknown) => (v == null || v === "NR" || isNaN(Number(v)) ? null : Number(v));
   const doubles = num(u?.ratings?.doubles ?? u?.stats?.doubles);
   const singles = num(u?.ratings?.singles ?? u?.stats?.singles);
   const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+  // Make sure the player has a TKC profile row (first-time sign-ins may not have saved one yet).
+  const { data: existing } = await sb.from("players").select("id").eq("id", playerId).maybeSingle();
+  if (!existing) await sb.from("players").insert({ id: playerId, email: me.email, name: u?.fullName ?? "" });
   const { error } = await sb.from("dupr_links").upsert({
     player_id: playerId, dupr_id: String(duprId), dupr_user_id: u?.id ?? null,
     access_token: userToken, refresh_token: refreshToken, doubles, singles,
@@ -110,11 +114,11 @@ Deno.serve(async (req) => {
       return reply({ url: `${host}/login-external-app/${btoa(KEY)}` });
     }
     if (input.action === "connect") {
-      const pid = await currentUser(req);
-      if (!pid) return reply({ error: "Sign in first" }, 401);
+      const me = await currentUser(req);
+      if (!me) return reply({ error: "Sign in first" }, 401);
       const t = String(input.userToken ?? ""), r = String(input.refreshToken ?? "");
       if (!t || !r) return reply({ error: "Missing DUPR tokens" }, 400);
-      return reply({ ok: true, ...(await connect(pid, t, r)) });
+      return reply({ ok: true, ...(await connect(me, t, r)) });
     }
     if (!(await isOrganizer(req))) return reply({ error: "Organizers only" }, 403);
     switch (input.action) {

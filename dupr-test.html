@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DUPR connect test · The Kitchen Circuit</title>
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b1410;color:#eef3ef}
+.in{max-width:640px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}.soft{color:#9fb0a6;font-size:14px}
+.card{background:#12201a;border:1px solid #23362c;border-radius:14px;padding:18px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;border:0;background:#cde63a;color:#111;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.5;cursor:default}
+.ghost{background:transparent;color:#eef3ef;border:1px solid #4b5b52}
+.ok{color:#9be37a}.bad{color:#ff8f8f}
+#frameWrap{display:none;margin-top:14px;border-radius:12px;overflow:hidden;background:#fff}
+#frameWrap iframe{width:100%;height:640px;border:0;display:block}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}dt{color:#9fb0a6}dd{margin:0;font-weight:600}
+</style>
+</head>
+<body>
+<div class="in">
+  <h1>Connect with DUPR (test)</h1>
+  <p class="soft">Test page on DUPR's test site (UAT). Use one of the TKC test accounts. Nothing here changes the live registration page.</p>
+
+  <div class="card" id="who">Checking sign-in…</div>
+
+  <div class="card">
+    <strong>Step 2: Connect your DUPR account</strong>
+    <p class="soft">Log in with a DUPR test account and approve the sharing screen. DUPR sends your DUPR ID and ratings back to TKC.</p>
+    <button class="btn" id="go" disabled>Connect with DUPR</button>
+    <button class="btn ghost" id="close" style="display:none">Close</button>
+    <div id="frameWrap"></div>
+    <div id="out"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var URL="https://yhtlwmkktayzttwrcaqv.supabase.co",KEY="sb_publishable_Hcm_PozoiTG1ZLhwC4F49A_MXdBKgfZ";
+var FN=URL+"/functions/v1/dupr";
+var sb=window.supabase.createClient(URL,KEY,{auth:{storageKey:"kc-player",persistSession:true}});
+var session=null, duprHost="";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function call(body){
+  var h={"Content-Type":"application/json",apikey:KEY};
+  if(session)h.Authorization="Bearer "+session.access_token;
+  return fetch(FN,{method:"POST",headers:h,body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("Error "+r.status));return j;})});
+}
+sb.auth.getSession().then(function(r){
+  session=r.data&&r.data.session;
+  if(session){
+    $("who").innerHTML="<strong>Step 1: Signed in</strong><p class='soft'>Signed in to TKC as <b>"+esc(session.user.email)+"</b>. <a href='#' id='out1' style='color:#cde63a'>Sign out</a></p>";
+    $("out1").onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.reload()})};
+    $("go").disabled=false;
+  } else {
+    $("who").innerHTML="<strong>Step 1: Sign in to TKC first</strong><p class='soft'>Sign in on the registration page (Google or email code), then come back to this page.</p><a class='btn' href='/register'>Sign in</a>";
+  }
+});
+$("go").onclick=function(){
+  $("out").textContent="";
+  $("go").disabled=true;
+  call({action:"loginUrl"}).then(function(j){
+    duprHost=new window.URL(j.url).origin;
+    $("frameWrap").innerHTML="<iframe src='"+esc(j.url)+"' allow='payment' title='DUPR login'></iframe>";
+    $("frameWrap").style.display="block";$("close").style.display="inline-flex";
+  }).catch(function(e){$("out").innerHTML="<p class='bad'>"+esc(e.message)+"</p>";$("go").disabled=false;});
+};
+$("close").onclick=function(){$("frameWrap").style.display="none";$("frameWrap").innerHTML="";$("close").style.display="none";$("go").disabled=false;};
+window.addEventListener("message",function(ev){
+  if(!duprHost||ev.origin!==duprHost)return;
+  var d=ev.data;
+  if(typeof d==="string"){try{d=JSON.parse(d)}catch(_){return}}
+  if(d&&d.data&&!d.userToken)d=d.data;
+  var t=d&&(d.userToken||d.accessToken), r=d&&d.refreshToken;
+  if(!t||!r)return;
+  $("frameWrap").style.display="none";$("frameWrap").innerHTML="";$("close").style.display="none";
+  $("out").innerHTML="<p class='soft'>Checking with DUPR…</p>";
+  call({action:"connect",userToken:t,refreshToken:r}).then(function(j){
+    $("out").innerHTML="<p class='ok'><b>Connected.</b></p><dl><dt>DUPR ID</dt><dd>"+esc(j.duprId)+"</dd><dt>Doubles</dt><dd>"+esc(j.doubles==null?"NR":j.doubles)+"</dd><dt>Singles</dt><dd>"+esc(j.singles==null?"NR":j.singles)+"</dd></dl>";
+    $("go").disabled=false;$("go").textContent="Reconnect";
+  }).catch(function(e){$("out").innerHTML="<p class='bad'>"+esc(e.message)+"</p>";$("go").disabled=false;});
+});
+})();
+</script>
+</body>
+</html>
