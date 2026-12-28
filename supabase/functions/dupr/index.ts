@@ -232,7 +232,7 @@ Deno.serve(async (req) => {
         if (problems.length) return reply({ error: problems.join("; ") }, 400);
         const payload = list.map((m) => toDupr(m, m.identifier || `tkc-${ENV}-${crypto.randomUUID()}`));
         const r = await dupr("/match/v1.0/batch", payload);
-        const results: any[] = Array.isArray(r.body?.result?.successes) ? r.body.result.successes : (Array.isArray(r.body?.result) ? r.body.result : []);
+        const results: any[] = r.body?.result?.matchCodes ?? r.body?.result?.successes ?? (Array.isArray(r.body?.result) ? r.body.result : []);
         const errors: any[] = r.body?.result?.errors ?? r.body?.errors ?? [];
         for (const p of payload) {
           const ok = results.find((x) => (x?.identifier ?? x?.result?.identifier) === p.identifier);
