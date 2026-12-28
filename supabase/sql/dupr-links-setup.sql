@@ -18,3 +18,9 @@ create unique index if not exists dupr_links_dupr_id on dupr_links (dupr_id);
 alter table players add column if not exists dupr_connected boolean not null default false;
 grant select, insert, update, delete on table dupr_links to service_role;
 grant select, insert on table players to service_role;
+-- Webhook log for DUPR rating events (server-only)
+create table if not exists dupr_webhook_log (id bigserial primary key, event text, dupr_id text, payload jsonb, received_at timestamptz not null default now());
+alter table dupr_webhook_log enable row level security;
+grant select, insert on table dupr_webhook_log to service_role;
+grant usage, select on sequence dupr_webhook_log_id_seq to service_role;
+grant update on table dupr_links to service_role;

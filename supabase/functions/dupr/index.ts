@@ -7,6 +7,8 @@
 //   connect       - a signed-in player sends the tokens from the DUPR login window; we verify them
 //                   with DUPR, store them server-side and set the player's DUPR ID and ratings
 //   loginUrl      - returns the DUPR login iframe URL (needs only the client key, never the secret)
+//   registerWebhook - registers TKC's fixed rating webhook URL with DUPR (safe to repeat; takes no input)
+//   subscribeAll    - subscribes every connected player to rating changes (takes no input)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ENV = (Deno.env.get("DUPR_ENV") ?? "uat").toLowerCase();
@@ -16,6 +18,17 @@ const KEY = Deno.env.get("DUPR_CLIENT_KEY") ?? "";
 const SECRET = Deno.env.get("DUPR_CLIENT_SECRET") ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+// Webhook token derived from the client secret, so no extra secret is needed and nobody has to type one.
+async function hookToken(): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`tkc-webhook:${SECRET}`));
+  return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}
+
+// Subscribe players to DUPR rating changes (DUPR then sends a RATING_SEED with the current rating).
+async function subscribeRatings(duprIds: string[]) {
+  if (!duprIds.length || !SECRET) return null;
+  return await dupr("/user/v1.0/subscribe/webhook-event", { duprIds, topic: "RATING" });
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -95,6 +108,7 @@ async function connect(me: { id: string; email: string }, userToken: string, ref
     entitlements: ent.body ?? null, entitlements_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   });
   if (error) throw new Error(error.message.includes("dupr_links_dupr_id") ? "That DUPR account is already connected to another player" : "Could not save the DUPR link");
+  await subscribeRatings([String(duprId)]).catch(() => null);
   // Only the live (production) DUPR link may change a player's TKC profile; test (UAT) IDs stay in dupr_links.
   if (ENV === "prod") {
     await sb.from("players").update({ dupr_id: String(duprId), dupr_rating: doubles, dupr_singles: singles, dupr_connected: true }).eq("id", playerId);
@@ -115,6 +129,16 @@ Deno.serve(async (req) => {
     if (input.action === "loginUrl") {
       const host = ENV === "prod" ? "https://dashboard.dupr.com" : "https://uat.dupr.gg";
       return reply({ url: `${host}/login-external-app/${btoa(KEY)}` });
+    }
+    if (input.action === "registerWebhook" || input.action === "subscribeAll") {
+      if (input.action === "registerWebhook") {
+        const r = await dupr("/v1.0/webhook", { webhookUrl: `${SUPABASE_URL}/functions/v1/dupr-webhook?k=${await hookToken()}`, topics: ["RATING"] });
+        return reply({ status: r.status, result: r.body?.status ?? r.body?.message ?? null, detail: r.status === 200 ? undefined : r.body });
+      }
+      const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data } = await sb.from("dupr_links").select("dupr_id");
+      const r = await subscribeRatings((data ?? []).map((x: { dupr_id: string }) => x.dupr_id));
+      return reply({ status: r?.status ?? null, result: r?.body?.status ?? r?.body?.message ?? null, detail: r?.status === 200 ? undefined : r?.body });
     }
     if (input.action === "connect") {
       const me = await currentUser(req);
