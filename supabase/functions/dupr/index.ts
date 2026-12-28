@@ -86,9 +86,9 @@ async function clubRoles(playerId: string) {
   if (!link) return { connected: false, roles: [] as { clubId: number; clubName: string; role: string }[] };
   const r = await asUser(link.access_token, "/user/club/membership");
   const raw = r.body?.results ?? r.body?.result ?? r.body ?? [];
-  const list = (Array.isArray(raw) ? raw : (raw?.clubs ?? raw?.memberships ?? [])) as any[];
+  const list = (Array.isArray(raw) ? raw : (raw?.membership ?? raw?.clubs ?? raw?.memberships ?? [])) as any[];
   const roles = list.map((c) => ({ clubId: Number(c.clubId ?? c.id), clubName: String(c.clubName ?? c.name ?? ""), role: String(c.role ?? c.clubRole ?? "") }));
-  return { connected: true, duprId: link.dupr_id, status: r.status, roles };
+  return { connected: true, duprId: link.dupr_id, status: r.status, roles, shape: roles.length ? undefined : JSON.stringify(r.body).slice(0, 600) };
 }
 async function requireClubAdmin(playerId: string) {
   const c = await clubRoles(playerId);
