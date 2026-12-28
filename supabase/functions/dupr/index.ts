@@ -3,7 +3,11 @@
 //   DUPR_CLIENT_KEY, DUPR_CLIENT_SECRET, DUPR_ENV ("uat" or "prod", default "uat")
 // Actions (POST JSON {action, ...}):
 //   ping          - checks the keys by fetching a partner token (returns only ok/env)
-//   createMatches - uploads up to 100 matches in one call (organizer only)
+//   clubRole      - organizer only: the organizer's DUPR club roles (from their connected DUPR account)
+//   uploadMatches - organizer + club Director/Organizer: send up to 100 matches to DUPR, saved in dupr_matches
+//   updateMatch   - organizer + club role: change a match's scores (or players) on DUPR
+//   deleteMatch   - organizer + club role: remove a match from DUPR
+//   listMatches   - organizer only: matches TKC has sent
 //   connect       - a signed-in player sends the tokens from the DUPR login window; we verify them
 //                   with DUPR, store them server-side and set the player's DUPR ID and ratings
 //   loginUrl      - returns the DUPR login iframe URL (needs only the client key, never the secret)
@@ -55,9 +59,9 @@ async function partnerToken(): Promise<string> {
   return token;
 }
 
-async function dupr(path: string, payload: unknown) {
+async function dupr(path: string, payload: unknown, method = "POST") {
   const res = await fetch(`${BASE}${path}`, {
-    method: "POST",
+    method,
     headers: { Authorization: `Bearer ${await partnerToken()}`, "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
@@ -71,6 +75,67 @@ async function isOrganizer(req: Request): Promise<boolean> {
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, { global: { headers: { Authorization: auth } } });
   const { data, error } = await sb.rpc("is_editor");
   return !error && data === true;
+}
+
+const CLUB_ID = Number(Deno.env.get("DUPR_CLUB_ID") ?? (ENV === "prod" ? "0" : "5196420574"));
+
+// The organizer's own DUPR club roles, read with their (read-only) DUPR user token from dupr_links.
+async function clubRoles(playerId: string) {
+  const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: link } = await sb.from("dupr_links").select("access_token, dupr_id").eq("player_id", playerId).maybeSingle();
+  if (!link) return { connected: false, roles: [] as { clubId: number; clubName: string; role: string }[] };
+  const r = await asUser(link.access_token, "/user/club/membership");
+  const raw = r.body?.results ?? r.body?.result ?? r.body ?? [];
+  const list = (Array.isArray(raw) ? raw : (raw?.clubs ?? raw?.memberships ?? [])) as any[];
+  const roles = list.map((c) => ({ clubId: Number(c.clubId ?? c.id), clubName: String(c.clubName ?? c.name ?? ""), role: String(c.role ?? c.clubRole ?? "") }));
+  return { connected: true, duprId: link.dupr_id, status: r.status, roles };
+}
+async function requireClubAdmin(playerId: string) {
+  const c = await clubRoles(playerId);
+  if (!c.connected) throw new Error("Connect your DUPR account first (the club director's account)");
+  const mine = c.roles.find((x) => x.clubId === CLUB_ID);
+  if (!mine || !["DIRECTOR", "ORGANIZER"].includes(mine.role.toUpperCase())) {
+    throw new Error(`Your DUPR account isn't a Director or Organizer of club ${CLUB_ID}`);
+  }
+  return mine;
+}
+
+// Every player in a match must be connected to TKC and have DUPR's BASIC_L1 entitlement.
+async function checkPlayers(ids: string[]) {
+  const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data } = await sb.from("dupr_links").select("dupr_id, entitlements").in("dupr_id", ids);
+  const byId = new Map((data ?? []).map((r: any) => [r.dupr_id, r]));
+  const problems: string[] = [];
+  for (const id of ids) {
+    const r: any = byId.get(id);
+    if (!r) { problems.push(`${id} hasn't connected DUPR to TKC`); continue; }
+    const subs = r.entitlements?.subscriptions ?? [];
+    const basic = subs.some((s: any) => (s?.entitlements?.tournaments ?? []).includes("BASIC_L1"));
+    if (!basic) problems.push(`${id} doesn't have DUPR basic eligibility (BASIC_L1)`);
+  }
+  return problems;
+}
+
+type InMatch = { identifier?: string; event: string; bracket?: string; date: string; format: "SINGLES" | "DOUBLES"; a: string[]; b: string[]; scoresA: number[]; scoresB: number[] };
+function team(ids: string[], scores: number[]) {
+  const t: Record<string, unknown> = { player1: ids[0], player2: ids[1] ?? null };
+  scores.slice(0, 5).forEach((v, i) => { t[`game${i + 1}`] = Number(v); });
+  return t;
+}
+function toDupr(m: InMatch, identifier: string) {
+  return {
+    identifier, event: m.event, bracket: m.bracket ?? "", matchDate: m.date, format: m.format,
+    location: "Richmond, BC", matchType: "SIDEOUT", matchSource: "CLUB", clubId: CLUB_ID, matchPlayType: "TOURNAMENT",
+    teamA: team(m.a, m.scoresA), teamB: team(m.b, m.scoresB),
+  };
+}
+function validMatch(m: InMatch): string | null {
+  const n = m.format === "SINGLES" ? 1 : 2;
+  if (!m.event || !/^\d{4}-\d{2}-\d{2}$/.test(m.date ?? "")) return "Event name and date (yyyy-mm-dd) are required";
+  if (m.a?.length !== n || m.b?.length !== n) return `${m.format} needs ${n} player(s) per team`;
+  if (new Set([...m.a, ...m.b]).size !== n * 2) return "A player can't be on both teams";
+  if (!m.scoresA?.length || m.scoresA.length !== m.scoresB?.length) return "Each game needs a score for both teams";
+  return null;
 }
 
 // The signed-in player (Supabase auth user) making this call.
@@ -148,11 +213,64 @@ Deno.serve(async (req) => {
       return reply({ ok: true, ...(await connect(me, t, r)) });
     }
     if (!(await isOrganizer(req))) return reply({ error: "Organizers only" }, 403);
+    const me = await currentUser(req);
+    if (!me) return reply({ error: "Sign in first" }, 401);
+    const sb = createClient(SUPABASE_URL, SERVICE_KEY);
     switch (input.action) {
-      case "createMatches": {
-        const matches = Array.isArray(input.matches) ? input.matches : [];
-        if (!matches.length || matches.length > 100) return reply({ error: "Send 1 to 100 matches" }, 400);
-        return reply(await dupr("/match/v1.0/batch", matches));
+      case "clubRole":
+        return reply({ clubId: CLUB_ID, ...(await clubRoles(me.id)) });
+      case "listMatches": {
+        const { data } = await sb.from("dupr_matches").select("*").eq("env", ENV).order("created_at", { ascending: false }).limit(200);
+        return reply({ matches: data ?? [] });
+      }
+      case "uploadMatches": {
+        const list = (Array.isArray(input.matches) ? input.matches : []) as InMatch[];
+        if (!list.length || list.length > 100) return reply({ error: "Send 1 to 100 matches" }, 400);
+        await requireClubAdmin(me.id);
+        for (const m of list) { const bad = validMatch(m); if (bad) return reply({ error: bad }, 400); }
+        const problems = await checkPlayers([...new Set(list.flatMap((m) => [...m.a, ...m.b]))]);
+        if (problems.length) return reply({ error: problems.join("; ") }, 400);
+        const payload = list.map((m) => toDupr(m, m.identifier || `tkc-${ENV}-${crypto.randomUUID()}`));
+        const r = await dupr("/match/v1.0/batch", payload);
+        const results: any[] = Array.isArray(r.body?.result?.successes) ? r.body.result.successes : (Array.isArray(r.body?.result) ? r.body.result : []);
+        const errors: any[] = r.body?.result?.errors ?? r.body?.errors ?? [];
+        for (const p of payload) {
+          const ok = results.find((x) => (x?.identifier ?? x?.result?.identifier) === p.identifier);
+          const code = ok?.matchCode ?? ok?.result?.matchCode ?? null;
+          const err = errors.find((x) => x?.identifier === p.identifier);
+          const m = list[payload.indexOf(p)];
+          await sb.from("dupr_matches").upsert({
+            identifier: p.identifier, match_code: code, club_id: CLUB_ID, event: p.event, bracket: p.bracket, match_date: p.matchDate,
+            format: p.format, team_a: { players: m.a, scores: m.scoresA }, team_b: { players: m.b, scores: m.scoresB },
+            status: code ? "uploaded" : "error", last_error: code ? null : JSON.stringify(err ?? r.body).slice(0, 500),
+            created_by: me.email, env: ENV, updated_at: new Date().toISOString(),
+          });
+        }
+        return reply({ status: r.status, uploaded: results.length, errors, raw: results.length ? undefined : r.body });
+      }
+      case "updateMatch":
+      case "deleteMatch": {
+        const id = String(input.identifier ?? "");
+        const { data: row } = await sb.from("dupr_matches").select("*").eq("identifier", id).maybeSingle();
+        if (!row || !row.match_code) return reply({ error: "Match not found or not on DUPR" }, 404);
+        await requireClubAdmin(me.id);
+        if (input.action === "deleteMatch") {
+          const r = await dupr("/match/v1.0/delete", { matchCode: row.match_code, identifier: id }, "DELETE");
+          if (r.status === 200) await sb.from("dupr_matches").update({ status: "deleted", updated_at: new Date().toISOString() }).eq("identifier", id);
+          return reply({ status: r.status, result: r.body?.status ?? null, detail: r.status === 200 ? undefined : r.body });
+        }
+        const m: InMatch = {
+          event: String(input.event ?? row.event), bracket: String(input.bracket ?? row.bracket ?? ""), date: String(input.date ?? row.match_date),
+          format: row.format, a: (input.a as string[]) ?? row.team_a.players, b: (input.b as string[]) ?? row.team_b.players,
+          scoresA: (input.scoresA as number[]) ?? row.team_a.scores, scoresB: (input.scoresB as number[]) ?? row.team_b.scores,
+        };
+        const bad = validMatch(m); if (bad) return reply({ error: bad }, 400);
+        const r = await dupr("/match/v1.0/update", { ...toDupr(m, id), matchId: Number(row.match_code) });
+        if (r.status === 200) {
+          await sb.from("dupr_matches").update({ team_a: { players: m.a, scores: m.scoresA }, team_b: { players: m.b, scores: m.scoresB },
+            event: m.event, bracket: m.bracket, match_date: m.date, status: "updated", last_error: null, updated_at: new Date().toISOString() }).eq("identifier", id);
+        }
+        return reply({ status: r.status, result: r.body?.status ?? null, detail: r.status === 200 ? undefined : r.body });
       }
       default:
         return reply({ error: "Unknown action" }, 400);

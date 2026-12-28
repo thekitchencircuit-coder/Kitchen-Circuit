@@ -16,6 +16,10 @@ h1{font-size:26px;margin:0 0 4px}.soft{color:#9fb0a6;font-size:14px}
 .ok{color:#9be37a}.bad{color:#ff8f8f}
 #frameWrap{display:none;margin-top:14px;border-radius:12px;overflow:hidden;background:#fff}
 #frameWrap iframe{width:100%;height:640px;border:0;display:block}
+input,select{background:#0b1410;color:#eef3ef;border:1px solid #35483e;border-radius:8px;padding:8px;margin:4px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid input{width:100%;box-sizing:border-box}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mrow{border-top:1px solid #23362c;padding:10px 0}.mrow .btn{min-height:34px;padding:0 12px;font-size:13px;margin-right:6px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr}}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}dt{color:#9fb0a6}dd{margin:0;font-weight:600}
 </style>
 </head>
@@ -33,6 +37,28 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}dt{c
     <button class="btn ghost" id="close" style="display:none">Close</button>
     <div id="frameWrap"></div>
     <div id="out"></div>
+  </div>
+
+  <div class="card" id="org" style="display:none">
+    <strong>Step 3 (organizers): send a test match to DUPR</strong>
+    <p class="soft" id="role">Checking your DUPR club role…</p>
+    <div id="mform" style="display:none">
+      <label class="soft">Format <select id="fmt"><option value="DOUBLES">Doubles</option><option value="SINGLES">Singles</option></select></label>
+      <div class="grid">
+        <div><b>Team A</b><input id="a1" placeholder="DUPR ID player 1"><input id="a2" placeholder="DUPR ID player 2"></div>
+        <div><b>Team B</b><input id="b1" placeholder="DUPR ID player 1"><input id="b2" placeholder="DUPR ID player 2"></div>
+      </div>
+      <p class="soft">Scores, one game per box (team A / team B). Leave unplayed games empty.</p>
+      <div class="grid3">
+        <div>Game 1 <input id="g1a" inputmode="numeric" size="3"> – <input id="g1b" inputmode="numeric" size="3"></div>
+        <div>Game 2 <input id="g2a" inputmode="numeric" size="3"> – <input id="g2b" inputmode="numeric" size="3"></div>
+        <div>Game 3 <input id="g3a" inputmode="numeric" size="3"> – <input id="g3b" inputmode="numeric" size="3"></div>
+      </div>
+      <p><button class="btn" id="send">Send match to DUPR</button></p>
+      <div id="mout"></div>
+    </div>
+    <h3 style="margin:18px 0 6px">Matches sent to DUPR</h3>
+    <div id="mlist" class="soft">None yet.</div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -55,6 +81,7 @@ sb.auth.getSession().then(function(r){
     $("who").innerHTML="<strong>Step 1: Signed in</strong><p class='soft'>Signed in to TKC as <b>"+esc(session.user.email)+"</b>. <a href='#' id='out1' style='color:#cde63a'>Sign out</a></p>";
     $("out1").onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.reload()})};
     $("go").disabled=false;
+    orgInit();
   } else {
     $("who").innerHTML="<strong>Step 1: Sign in to TKC first</strong><p class='soft'>Sign in on the registration page (Google or email code), then come back to this page.</p><a class='btn' href='/register'>Sign in</a>";
   }
@@ -80,8 +107,54 @@ window.addEventListener("message",function(ev){
   $("out").innerHTML="<p class='soft'>Checking with DUPR…</p>";
   call({action:"connect",userToken:t,refreshToken:r}).then(function(j){
     $("out").innerHTML="<p class='ok'><b>Connected.</b></p><dl><dt>DUPR ID</dt><dd>"+esc(j.duprId)+"</dd><dt>Doubles</dt><dd>"+esc(j.doubles==null?"NR":j.doubles)+"</dd><dt>Singles</dt><dd>"+esc(j.singles==null?"NR":j.singles)+"</dd></dl>";
-    $("go").disabled=false;$("go").textContent="Reconnect";
+    $("go").disabled=false;$("go").textContent="Reconnect";orgInit();
   }).catch(function(e){$("out").innerHTML="<p class='bad'>"+esc(e.message)+"</p>";$("go").disabled=false;});
+});
+
+function orgInit(){
+  call({action:"clubRole"}).then(function(j){
+    $("org").style.display="block";
+    var mine=(j.roles||[]).filter(function(r){return r.clubId===j.clubId})[0];
+    if(!j.connected){$("role").innerHTML="Connect the club director's DUPR account in Step 2 first.";return;}
+    if(!mine||!/DIRECTOR|ORGANIZER/i.test(mine.role)){$("role").innerHTML="<span class='bad'>Your DUPR account ("+esc(j.duprId)+") isn't a Director or Organizer of test club "+esc(j.clubId)+".</span>";return;}
+    $("role").innerHTML="<span class='ok'>"+esc(mine.role)+"</span> of "+esc(mine.clubName||("club "+j.clubId))+". Matches go to this club.";
+    $("mform").style.display="block";listM();
+  }).catch(function(){ /* not an organizer: hide */ });
+}
+function nums(ids){return ids.map(function(id){var v=$(id).value.trim();return v===""?null:Number(v)})}
+function scores(){var a=nums(["g1a","g2a","g3a"]),b=nums(["g1b","g2b","g3b"]),A=[],B=[];for(var i=0;i<3;i++){if(a[i]==null&&b[i]==null)break;A.push(a[i]||0);B.push(b[i]||0);}return [A,B]}
+$("fmt").onchange=function(){var s=$("fmt").value==="SINGLES";$("a2").style.display=$("b2").style.display=s?"none":"";};
+$("send").onclick=function(){
+  var s=$("fmt").value==="SINGLES",sc=scores();
+  var m={event:"TKC test event",bracket:"Test bracket",date:new Date().toISOString().slice(0,10),format:$("fmt").value,
+    a:[$("a1").value.trim().toUpperCase()].concat(s?[]:[$("a2").value.trim().toUpperCase()]),
+    b:[$("b1").value.trim().toUpperCase()].concat(s?[]:[$("b2").value.trim().toUpperCase()]),scoresA:sc[0],scoresB:sc[1]};
+  $("send").disabled=true;$("mout").innerHTML="<p class='soft'>Sending…</p>";
+  call({action:"uploadMatches",matches:[m]}).then(function(j){
+    $("mout").innerHTML=j.uploaded?"<p class='ok'>Sent to DUPR.</p>":"<p class='bad'>DUPR didn't accept it: "+esc(JSON.stringify(j.errors&&j.errors.length?j.errors:j.raw))+"</p>";
+    $("send").disabled=false;listM();
+  }).catch(function(e){$("mout").innerHTML="<p class='bad'>"+esc(e.message)+"</p>";$("send").disabled=false;});
+};
+function line(t){return esc(t.players.join(" & "))}
+function listM(){
+  call({action:"listMatches"}).then(function(j){
+    var ms=j.matches||[];
+    if(!ms.length){$("mlist").innerHTML="None yet.";return;}
+    $("mlist").innerHTML=ms.map(function(m){
+      var sc=m.team_a.scores.map(function(v,i){return v+"–"+m.team_b.scores[i]}).join(", ");
+      var live=m.status!=="deleted"&&m.match_code;
+      return "<div class='mrow'><b>"+line(m.team_a)+"</b> vs <b>"+line(m.team_b)+"</b> · "+esc(sc)+"<br><span class='soft'>"+esc(m.match_date)+" · "+esc(m.status)+(m.match_code?" · DUPR match "+esc(m.match_code):"")+(m.last_error?" · "+esc(m.last_error):"")+"</span>"+
+        (live?"<div style='margin-top:6px'><button class='btn ghost' data-edit='"+esc(m.identifier)+"'>Edit scores</button><button class='btn ghost' data-del='"+esc(m.identifier)+"'>Delete</button></div>":"")+"</div>";
+    }).join("");
+  });
+}
+$("mlist").addEventListener("click",function(ev){
+  var e=ev.target.getAttribute("data-edit"),d=ev.target.getAttribute("data-del");
+  if(e){var v=window.prompt("New scores, team A–team B per game, comma separated (e.g. 11-7, 9-11, 11-5)");if(!v)return;
+    var A=[],B=[];v.split(",").forEach(function(g){var p=g.split(/[-–]/);if(p.length===2){A.push(Number(p[0]));B.push(Number(p[1]));}});
+    call({action:"updateMatch",identifier:e,scoresA:A,scoresB:B}).then(function(j){if(j.status!==200)window.alert("DUPR: "+JSON.stringify(j.detail||j.result));listM();}).catch(function(x){window.alert(x.message)});}
+  if(d){if(!window.confirm("Delete this match from DUPR?"))return;
+    call({action:"deleteMatch",identifier:d}).then(function(j){if(j.status!==200)window.alert("DUPR: "+JSON.stringify(j.detail||j.result));listM();}).catch(function(x){window.alert(x.message)});}
 });
 })();
 </script>
