@@ -557,7 +557,7 @@ function render(){
   var h='';if(R.msg)h+='<div class="msg '+(R.msg.ok?'ok':'bad')+'">'+esc(R.msg.t)+'</div>';
   if(!R.loaded){document.getElementById("app").innerHTML='<p class="sub">Loading…</p>';return;}
   if(!R.user){
-    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google'+(emailOn()?' or your email':'')+' to set up your player profile, register a team and invite your partner. No new password needed.</p>'+gBtn()+''+(emailOn()?vEmailIn():'')+'<div class="note" style="margin-top:12px"><b>Have your DUPR ID ready if you\'re rated.</b> NR (not rated) players can give a self rating instead, except in the Advanced divisions, where everyone needs a DUPR ID. Free account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
+    h+='<div class="card"><h2>Sign in to register</h2><p class="sub">Sign in with Google'+(emailOn()?' or your email':'')+' to set up your player profile, register a team and invite your partner. No new password needed.</p>'+gBtn()+''+(emailOn()?vEmailIn():'')+'<div class="note" style="margin-top:12px"><b>Have your DUPR ID ready if you\'re rated.</b> NR (not rated) players can give a self rating instead, except in the DUPR rated divisions (Advanced and Intermediate), where everyone needs a DUPR ID. Free account: <a href="https://dashboard.dupr.com/signup" target="_blank" rel="noopener"><b>dashboard.dupr.com/signup</b></a></div></div>';
     h+=R.events.length?R.events.map(function(e){return vEvent(e,false);}).join(''):'<div class="card"><p class="sub" style="margin:0">No events are open for registration right now.</p></div>';
   }else{
     if(!profileDone()||R.editProfile)h+=vProfile();
