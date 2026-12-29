@@ -13,7 +13,9 @@
 //   loginUrl      - returns the DUPR login iframe URL (needs only the client key, never the secret)
 //   registerWebhook - registers TKC's fixed rating webhook URL with DUPR (safe to repeat; takes no input)
 //   subscribeAll    - subscribes every connected player to rating changes (takes no input)
-//   eligibility     - a signed-in player: live check of their DUPR link, BASIC_L1 and DUPR+ (premium) status
+//   eligibility     - a signed-in player: live check of their DUPR link, BASIC_L1 and DUPR+ (premium) status,
+//                     and catches up their ratings from DUPR (in case a webhook was missed)
+//   disconnect      - a signed-in player: unsubscribe from rating updates and remove their DUPR link
 // DUPR user tokens are refreshed automatically (x-refresh-token) when DUPR says they've expired.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -180,12 +182,19 @@ async function userCall(link: any, path: string, method = "GET") {
   if ((r.status === 401 || r.status === 403) && link.refresh_token) {
     const fresh = await refreshUserToken(link);
     if (fresh) r = await asUser(fresh, path, method);
+    else if (link._fatal) {
+      // Refresh token expired or consent revoked: the player has to log in with DUPR again.
+      const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+      await sb.from("dupr_links").update({ needs_reconnect: true, updated_at: new Date().toISOString() }).eq("player_id", link.player_id);
+      link.needs_reconnect = true;
+    }
   }
   return r;
 }
 async function refreshUserToken(link: any): Promise<string | null> {
   const res = await fetch(`${PUBLIC}/auth/v2.0/refresh`, { headers: { "x-refresh-token": link.refresh_token } });
   const b: any = await res.json().catch(() => null);
+  link._fatal = [400, 401, 403, 410].includes(res.status); // DUPR says the refresh token is expired or revoked
   const t = b?.result?.accessToken ?? b?.result?.token ?? b?.result ?? b?.accessToken ?? b?.token;
   if (!res.ok || typeof t !== "string" || !t) return null;
   const nr = b?.result?.refreshToken ?? b?.refreshToken ?? link.refresh_token;
@@ -213,6 +222,7 @@ async function connect(me: { id: string; email: string }, userToken: string, ref
     player_id: playerId, dupr_id: String(duprId), dupr_user_id: u?.id ?? null,
     access_token: userToken, refresh_token: refreshToken, doubles, singles,
     entitlements: ent.body ?? null, entitlements_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    needs_reconnect: false,
   });
   if (error) throw new Error(error.message.includes("dupr_links_dupr_id") ? "That DUPR account is already connected to another player" : "Could not save the DUPR link");
   await subscribeRatings([String(duprId)]).catch(() => null);
@@ -258,9 +268,33 @@ Deno.serve(async (req) => {
       const me = await currentUser(req);
       if (!me) return reply({ error: "Sign in first" }, 401);
       const sb0 = createClient(SUPABASE_URL, SERVICE_KEY);
-      const { data: link } = await sb0.from("dupr_links").select("player_id, dupr_id, access_token, refresh_token, entitlements, doubles, singles").eq("player_id", me.id).maybeSingle();
+      const { data: link } = await sb0.from("dupr_links").select("player_id, dupr_id, access_token, refresh_token, entitlements, doubles, singles, needs_reconnect").eq("player_id", me.id).maybeSingle();
       if (!link) return reply({ connected: false, basic: false, premium: false });
-      return reply({ connected: true, duprId: link.dupr_id, doubles: link.doubles, singles: link.singles, ...tiers(await liveEntitlements(link)) });
+      const ent = await liveEntitlements(link);
+      // Catch up ratings from DUPR (covers any missed webhook).
+      let doubles = link.doubles, singles = link.singles;
+      if (!link.needs_reconnect) {
+        const info = await userCall(link, "/public/user/info").catch(() => null);
+        const u = info?.status === 200 ? (info.body?.results?.[0] ?? info.body?.result ?? null) : null;
+        if (u) {
+          const num = (v: unknown) => (v == null || v === "NR" || isNaN(Number(v)) ? null : Number(v));
+          doubles = num(u?.ratings?.doubles ?? u?.stats?.doubles); singles = num(u?.ratings?.singles ?? u?.stats?.singles);
+          await sb0.from("dupr_links").update({ doubles, singles }).eq("player_id", me.id);
+          if (ENV === "prod") await sb0.from("players").update({ dupr_rating: doubles, dupr_singles: singles }).eq("id", me.id);
+        }
+      }
+      return reply({ connected: true, duprId: link.dupr_id, doubles, singles, needsReconnect: link.needs_reconnect === true, ...tiers(ent) });
+    }
+    if (input.action === "disconnect") {
+      const me = await currentUser(req);
+      if (!me) return reply({ error: "Sign in first" }, 401);
+      const sb0 = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: link } = await sb0.from("dupr_links").select("dupr_id").eq("player_id", me.id).maybeSingle();
+      if (!link) return reply({ ok: true });
+      await dupr("/user/v1.0/subscribe/webhook-event", { duprIds: [link.dupr_id], topic: "RATING" }, "DELETE").catch(() => null);
+      await sb0.from("dupr_links").delete().eq("player_id", me.id);
+      if (ENV === "prod") await sb0.from("players").update({ dupr_connected: false }).eq("id", me.id);
+      return reply({ ok: true });
     }
     if (!(await isOrganizer(req))) return reply({ error: "Organizers only" }, 403);
     const me = await currentUser(req);
