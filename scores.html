@@ -1784,8 +1784,8 @@ function rgScoreDiv(name){var n=String(name||"").trim().toLowerCase();for(var i=
 function rgPname(r,w){return w===1?r.p1_name:(r.p2_name||r.partner_name||"");}
 function rgFlags(r,d){var f=[];
   if(!r.p2_name&&!/singles/i.test((d&&d.name)||""))f.push(r.partner_email?"Partner hasn't accepted ("+r.partner_email+")":"No partner (declined)");
-  /* NR players only need a DUPR ID in the DUPR rated (Advanced) divisions */
-  var adv=/advanced/i.test((d&&d.name)||""),need=function(id,a,b){return !id&&(adv||a!=null||b!=null);};
+  /* NR players only need a DUPR ID in the DUPR rated (Advanced and Intermediate) divisions */
+  var adv=/advanced|intermediate/i.test((d&&d.name)||""),need=function(id,a,b){return !id&&(adv||a!=null||b!=null);};
   if(need(r.p1_dupr,r.p1_rating,r.p1_singles)||(r.p2_name&&need(r.p2_dupr,r.p2_rating,r.p2_singles)))f.push("Missing DUPR ID");
   var mx=+(d&&d.max)||0;if(mx&&r.p1_rating!=null&&r.p2_rating!=null){var c=+r.p1_rating+ +r.p2_rating;if(c>mx+1e-9)f.push("Team DUPR "+c.toFixed(2)+" is over "+mx);}
   else if(mx&&r.p2_name){var s1=r.p1_rating!=null?r.p1_rating:r.p1_self_d,s2=r.p2_rating!=null?r.p2_rating:r.p2_self_d;
