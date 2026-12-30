@@ -319,7 +319,8 @@ function load(){
     R.events=(res[0].data||[]);R.dmode=(res[res.length-1]&&res[res.length-1].data)||"off";
     var dr=R.user&&res[3]&&res[3].data&&res[3].data[0];R.dl=dr?{connected:true,duprId:dr.dupr_id,doubles:dr.doubles,singles:dr.singles,basic:dr.basic,premium:dr.premium,needsReconnect:dr.needs_reconnect}:null;
     if(R.user){
-      R.me=res[1].data||null;R.regs=(res[2]&&res[2].data)||[];
+      var prev=R.me,keep=prev&&prev.id===R.user.id&&(R.editProfile||(prev._new&&!res[1].data));
+      R.me=keep?prev:(res[1].data||null);R.regs=(res[2]&&res[2].data)||[];
       if(!R.me){var md=R.user.user_metadata||{};R.me={id:R.user.id,email:R.user.email,name:md.full_name||md.name||"",phone:"",dupr_id:"",dupr_rating:null,dupr_singles:null,_new:true};}
     }else{R.me=null;R.regs=[];}
     applyDL();if(R.dl&&!R.dchecked){R.dchecked=true;duprFresh().then(function(){render();});}
@@ -667,7 +668,10 @@ document.addEventListener("click",function(e){
   else if(a==="chgcancel"){R.chg=null;render();}
   else if(a==="chgsave"){var nm=document.querySelector('[data-c="name"]'),em=document.querySelector('[data-c="email"]');rpc("change_partner",{p_id:id,p_email:em?em.value:"",p_name:nm?nm.value:""},"New invite sent to your partner.").then(function(ok){if(ok){R.chg=null;render();}});}
 });
-sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){if(/[?&]code=/.test(location.search))history.replaceState(null,"",location.pathname);load();}});
+/* Supabase repeats SIGNED_IN whenever the tab comes back into focus; reloading then wiped forms people were filling in.
+   Reload only when someone signs out or a different person signs in. */
+sb.auth.onAuthStateChange(function(ev,ses){var uid=ses&&ses.user&&ses.user.id;
+  if(ev==="SIGNED_OUT"||(ev==="SIGNED_IN"&&uid!==(R.user&&R.user.id))){if(/[?&]code=/.test(location.search))history.replaceState(null,"",location.pathname);load();}});
 load();
 })();
 </script>
