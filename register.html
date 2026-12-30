@@ -368,15 +368,20 @@ function payTotalBox(){var P=payPlan();if(!P.lines.length)return '';var me=(R.me
   if(P.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(P.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(P.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+P.parts.join(" + "))+'</div>';
   h+=P.allSent?'<div class="paysent">&#9989; You told us you sent it. We\'ll contact you if it doesn\'t arrive.</div>':'<div class="acts"><button class="pri" data-act="paysentall" data-ids="'+P.ids.join(",")+'">I\'ve sent my e-transfer of $'+P.total+'</button></div>';
+  var dues=P.lines.map(function(L){return L.e.pay_due;}).filter(Boolean).sort();h+=dueLine(dues[0]);
   h+='<div class="paynote">Multi-event discount applies automatically: <b>$10 off your 2nd event</b> and <b>$5 off your 3rd</b>. Paying for your partner? Tick the box on that team below and their share is added.</div></div>';
   return h;}
+/* payment due date (events.pay_due); after it passes, new sign-ups pay within 48 hours */
+function dueLine(due){if(!due)return '';var t=new Date(),td=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+("0"+t.getDate()).slice(-2);
+  if(td<=due){var p=due.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]);return '<div class="paynote"><b>Payment due by '+esc(dt.toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric"}))+' at 11:59 PM.</b> Unpaid spots may be released to the waitlist after that.</div>';}
+  return '<div class="paynote"><b>Please pay within 48 hours of registering.</b> Unpaid spots may be released to the waitlist.</div>';}
 function payBox(e,d,r){var pi=payInfo(e,d),me=(R.me&&R.me.name)||"";
   var h='<div class="paybig"><div class="payh">&#128176; Payment needed to keep your spot</div>';
   if(pi.amt!=null)h+='<div class="payamt">$'+pi.amt+(pi.solo?'':' <span>per player</span>')+'</div>'+(pi.solo?'':'<div class="paysub">$'+(pi.amt*2)+' for your team</div>');
   if(pi.email)h+='<div class="paylab">E-transfer to</div><div class="payem"><span>'+esc(pi.email)+'</span><button class="sm" data-act="copypay" data-v="'+esc(pi.email)+'">Copy</button></div>';
   h+='<div class="paylab">In the e-transfer message, write</div><div class="paymsg">'+esc((me||"Your name")+" · "+(d.name||"")+(e.date?" · "+addDays(e.date,0):""))+'</div>';
   h+=r.pay_sent_at?'<div class="paysent">&#9989; You told us you sent it on '+esc(new Date(r.pay_sent_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'. We\'ll contact you if it doesn\'t arrive.</div>':'<div class="acts"><button class="pri" data-act="paysent" data-id="'+esc(r.id)+'">I\'ve sent my e-transfer</button></div>';
-  h+='<div class="paynote">You\'re on the roster. Please send your payment to keep your spot.</div>';
+  h+='<div class="paynote">You\'re on the roster. Please send your payment to keep your spot.</div>'+dueLine(e.pay_due);
   return h+'<details class="paydet"><summary>Full payment details</summary><div class="pay">'+esc(e.pay)+'</div></details></div>';}
 function isRated(d){return !!d&&/advanced|intermediate/i.test(d.name||"");}
 function clubBox(chk,attr,err,pt){return '<div class="clubreq"><b>&#127942; DUPR rated division: join our DUPR club</b><p>To get your matches submitted to DUPR, every player must be a member of <b>The Kitchen Circuit</b> club on DUPR. <a href="https://dashboard.dupr.com/dashboard/browse/clubs/6791830294" target="_blank" rel="noopener">Open the club on DUPR</a> and tap <b>Join</b>.'+(pt?' Your partner needs to join too.':'')+'</p><label class="chk"><input type="checkbox" '+attr+(chk?' checked':'')+'> <span>I\'ve joined The Kitchen Circuit DUPR club. <span class="req">*</span></span></label>'+(err?'<p class="ferr">Join our DUPR club and tick the box to continue.</p>':'')+'</div>';}
